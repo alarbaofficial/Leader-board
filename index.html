@@ -18,7 +18,6 @@
     }
     .font-display { font-family: 'Fredoka', cursive, sans-serif; }
 
-    /* Efek Judul Game Edukasi dengan Outline Gelap */
     .game-title {
       font-family: 'Fredoka', cursive, sans-serif;
       color: #facc15;
@@ -30,11 +29,7 @@
         2px 2px 0 #1e3a8a,
         0 6px 14px rgba(30, 58, 138, 0.35);
     }
-    .game-title-sub {
-      color: #38bdf8;
-    }
 
-    /* Pilar Silinder Podium 3D */
     .cylinder-gold {
       background: linear-gradient(90deg, #eab308 0%, #fef08a 35%, #facc15 70%, #ca8a04 100%);
       border-top: 6px solid #fef9c3;
@@ -63,30 +58,7 @@
 
   <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
-    <!-- BANNER PENGATURAN URL WEB APP -->
-    <div id="setupBanner" class="hidden mb-5 rounded-3xl bg-white/95 border-4 border-amber-400 p-4 sm:p-5 shadow-xl">
-      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-        <div>
-          <p class="font-display text-base sm:text-lg font-bold text-amber-900 flex items-center gap-2">
-            <span>🔗</span>
-            <span id="setupBannerTitle">Hubungkan URL Web App Google Apps Script Terbaru</span>
-          </p>
-          <p id="setupBannerDesc" class="text-xs text-slate-600 mt-0.5">
-            Tempel URL deployment Web App berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-amber-900">/exec</code> yang sudah disetel ke <strong>Anyone</strong>.
-          </p>
-        </div>
-        <form id="setupUrlForm" class="flex flex-col sm:flex-row gap-2 shrink-0">
-          <input id="inputGasUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec"
-            class="px-3.5 py-2.5 rounded-2xl bg-slate-50 border-2 border-amber-300 focus:border-indigo-500 focus:outline-none text-xs font-mono text-slate-800 w-full sm:w-72" />
-          <button type="submit"
-            class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition active:scale-95">
-            Simpan & Hubungkan
-          </button>
-        </form>
-      </div>
-    </div>
-
-    <!-- BARIS ATAS: LIVE BADGE, JUDUL GAME & TOMBOL AKSI -->
+    <!-- HEADER ARENA -->
     <header class="flex flex-col md:flex-row items-center justify-between gap-3 mb-3">
       <div class="flex items-center gap-2.5">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white shadow-md border-2 border-white">
@@ -99,29 +71,26 @@
       </div>
 
       <h1 id="boardTitle" class="game-title text-2xl sm:text-4xl md:text-5xl font-bold text-center tracking-wide uppercase">
-        KLASEMEN PETUALANG <span class="game-title-sub">KELAS 6B</span>
+        KLASEMEN PETUALANG KELAS 6B
       </h1>
 
       <div class="flex items-center gap-2">
-        <button id="btnRefresh" class="px-3 py-2 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
+        <button id="btnRefresh" class="px-3.5 py-2 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
           <span id="refreshIcon">🔄</span>
-          <span>Sync</span>
+          <span>Segarkan</span>
         </button>
         <button id="btnSound" title="Suara Efek" class="w-9 h-9 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white flex items-center justify-center">
           <span id="soundIcon">🔊</span>
         </button>
-        <button id="btnToggleSetup" title="Ganti URL Script" class="px-3 py-2 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white">
-          ⚙️ URL
-        </button>
       </div>
     </header>
 
-    <!-- TICKER BERITA ARENA BIRU (SEPERTI ILUSTRASI) -->
+    <!-- TICKER BERITA ARENA -->
     <div class="rounded-2xl bg-sky-600/90 backdrop-blur-md border-2 border-sky-300/80 px-4 py-2.5 mb-6 shadow-md flex items-center justify-between gap-3 text-white">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="text-lg shrink-0">📣</span>
         <p id="commentaryText" class="text-xs sm:text-sm font-bold truncate">
-          Kejar poinmu! Arena Kelas 6B siap dimulai!
+          Arena siap! Perebutan takhta Top 7 dimulai!
         </p>
       </div>
       <span id="lastSyncTime" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-800/70 text-sky-100 shrink-0 hidden sm:inline-block">
@@ -166,19 +135,19 @@
 
       <div id="emptyState" class="hidden text-center py-10">
         <div class="text-4xl mb-2">🗺️</div>
-        <p id="emptyTitle" class="font-display text-base font-bold text-slate-700">Data siswa belum dimuat</p>
-        <p id="emptySubtitle" class="text-xs text-slate-500 mt-1">Klik tombol <strong>⚙️ URL</strong> di pojok kanan atas dan tempel URL Web App Apps Script Anda yang baru.</p>
+        <p id="emptyTitle" class="font-display text-base font-bold text-slate-700">Data siswa belum terbaca</p>
+        <p id="emptySubtitle" class="text-xs text-slate-500 mt-1">Pastikan URL Web App Apps Script pada kode sudah diisi dan disetel ke Anyone.</p>
       </div>
     </section>
 
   </div>
 
   <script>
-    // TEMPEL URL WEB APP (/exec) TERBARU ANDA DI SINI:
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
-    const STORAGE_URL_KEY = 'AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3';
+    // =========================================================================
+    // TEMPELKAN URL WEB APP (/exec) TERBARU ANDA DI DALAM TANDA KUTIP DI BAWAH:
+    // =========================================================================
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
 
-    let gasWebAppUrl = (localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_GAS_URL).trim();
     let players = [];
     let previousRanks = {};
     let rankChanges = {};
@@ -201,10 +170,6 @@
         return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\\'${sizeClass}\\'>🐱</span>'" />`;
       }
       return `<span class="${sizeClass} leading-none select-none">${escapeHtml(val)}</span>`;
-    }
-
-    function isValidGasUrl(url) {
-      return typeof url === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url.trim());
     }
 
     function escapeHtml(str) {
@@ -236,32 +201,20 @@
       }
     }
 
-    function showSetupBanner() {
-      document.getElementById('inputGasUrl').value = isValidGasUrl(gasWebAppUrl) ? gasWebAppUrl : '';
-      document.getElementById('setupBanner').classList.remove('hidden');
-    }
-
     async function fetchLeaderboard(silent = false) {
       if (isFetching) return;
-      if (!isValidGasUrl(gasWebAppUrl)) {
-        setSyncStatus('error', 'URL Belum Diatur');
-        showSetupBanner();
-        renderAll();
-        return;
-      }
-
       isFetching = true;
+
       if (!silent) {
         setSyncStatus('loading', 'Memuat...');
         document.getElementById('refreshIcon').classList.add('animate-spin');
       }
 
       try {
-        const res = await fetch(`${gasWebAppUrl}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
         const data = await res.json();
 
         if (data && data.status === 'success') {
-          document.getElementById('setupBanner').classList.add('hidden');
           if (data.settings) {
             if (data.settings.board_title) {
               document.getElementById('boardTitle').textContent = data.settings.board_title;
@@ -287,12 +240,11 @@
           document.getElementById('lastSyncTime').textContent = `Update ${t}`;
         } else {
           setSyncStatus('error', 'Error Sheets');
-          showSetupBanner();
+          renderAll();
         }
       } catch (err) {
         console.error(err);
         setSyncStatus('error', 'Gagal Terhubung');
-        showSetupBanner();
         renderAll();
       } finally {
         isFetching = false;
@@ -449,23 +401,9 @@
       setInterval(() => fetchLeaderboard(true), 4000);
 
       document.getElementById('btnRefresh').addEventListener('click', () => fetchLeaderboard(false));
-      document.getElementById('btnToggleSetup').addEventListener('click', () => {
-        const b = document.getElementById('setupBanner');
-        if (b.classList.contains('hidden')) showSetupBanner();
-        else b.classList.add('hidden');
-      });
-
-      document.getElementById('setupUrlForm').addEventListener('submit', e => {
-        e.preventDefault();
-        const val = document.getElementById('inputGasUrl').value.trim();
-        if (!isValidGasUrl(val)) {
-          alert('URL tidak valid. Pastikan diawali https://script.google.com/macros/s/ dan diakhiri /exec');
-          return;
-        }
-        gasWebAppUrl = val;
-        localStorage.setItem(STORAGE_URL_KEY, val);
-        document.getElementById('setupBanner').classList.add('hidden');
-        fetchLeaderboard(false);
+      document.getElementById('btnSound').addEventListener('click', () => {
+        soundEnabled = !soundEnabled;
+        document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
       });
 
       document.getElementById('searchPlayer').addEventListener('input', () => renderAll());
