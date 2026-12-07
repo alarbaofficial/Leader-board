@@ -25,32 +25,30 @@
 </head>
 <body class="antialiased selection:bg-indigo-500 selection:text-white">
 
-  <!-- LAYAR LOGIN PIN ADMIN -->
+  <!-- LAYAR LOGIN ADMIN -->
   <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
     <div class="panel-dark rounded-3xl max-w-sm w-full p-7 shadow-2xl text-center">
       <div class="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-3xl mx-auto mb-4">
         🛡️
       </div>
       <h1 class="font-display text-2xl font-bold text-white">Portal Operator Admin</h1>
-      <p class="text-xs text-slate-400 mt-1 mb-6">Masukkan PIN untuk mengelola poin leaderboard secara real-time.</p>
+      <p class="text-xs text-slate-400 mt-1 mb-6">Masukkan kata sandi / PIN Admin dari tab Settings.</p>
 
       <form id="loginForm" class="space-y-4">
-        <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="••••" required
-          class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-center font-mono text-2xl font-extrabold tracking-[0.4em] text-white" />
-        <p id="loginError" class="hidden text-xs font-bold text-rose-400">❌ PIN tidak sesuai!</p>
+        <input id="pinInput" type="password" maxlength="24" placeholder="Masukkan sandi admin" required
+          class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-center font-mono text-xl font-extrabold tracking-widest text-white" />
+        <p id="loginError" class="hidden text-xs font-bold text-rose-400">❌ Kata sandi / PIN tidak sesuai!</p>
         <button type="submit" id="btnLoginSubmit"
           class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition active:scale-95">
           Masuk ke Ruang Kontrol
         </button>
       </form>
-      <p class="text-[11px] text-slate-500 mt-4">PIN default awal: <span class="text-slate-300 font-mono font-bold">1234</span></p>
     </div>
   </div>
 
   <!-- DASHBOARD KONTROL ADMIN -->
   <div id="adminDashboard" class="hidden max-w-5xl mx-auto px-4 py-6">
 
-    <!-- Top Navbar -->
     <header class="panel-dark rounded-3xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-3">
       <div class="flex items-center gap-3">
         <div class="w-11 h-11 rounded-2xl bg-indigo-600 flex items-center justify-center text-xl shadow-md">🎛️</div>
@@ -61,7 +59,7 @@
               Terhubung
             </span>
           </div>
-          <p class="text-xs text-slate-400">Perubahan langsung tampil di Layar Penonton</p>
+          <p class="text-xs text-slate-400">Perubahan langsung tersimpan ke Google Sheets & Layar Publik</p>
         </div>
       </div>
 
@@ -84,10 +82,10 @@
 
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-      <!-- KOLOM KIRI (7 KOLOM): DAFTAR PESERTA & TOMBOL POIN -->
+      <!-- DAFTAR PESERTA & TOMBOL POIN -->
       <section class="lg:col-span-7 panel-dark rounded-3xl p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-          <h2 class="font-display text-lg font-bold text-white">Kontrol Skor Peserta</h2>
+          <h2 class="font-display text-lg font-bold text-white">Kontrol Skor Peserta (<span id="countBadge">0</span>)</h2>
           <input id="searchInput" type="search" placeholder="🔍 Cari nama peserta..."
             class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs text-white w-full sm:w-56" />
         </div>
@@ -95,10 +93,9 @@
         <div id="adminPlayerList" class="space-y-3"></div>
       </section>
 
-      <!-- KOLOM KANAN (5 KOLOM): TAMBAH PESERTA & PENGATURAN -->
+      <!-- TAMBAH PESERTA & PENGATURAN -->
       <aside class="lg:col-span-5 space-y-5">
 
-        <!-- Tambah Peserta -->
         <div class="panel-dark rounded-3xl p-5">
           <h3 class="font-display text-base font-bold text-white mb-3">➕ Tambah Peserta Baru</h3>
           <form id="addForm" class="space-y-3">
@@ -120,7 +117,6 @@
           </form>
         </div>
 
-        <!-- Pengaturan Papan & PIN -->
         <div class="panel-dark rounded-3xl p-5 space-y-4">
           <h3 class="font-display text-base font-bold text-white">⚙️ Pengaturan Papan</h3>
 
@@ -136,12 +132,12 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Ubah PIN Admin</label>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Ubah Sandi / PIN Admin</label>
             <div class="flex gap-2">
-              <input id="newPinInput" type="text" minlength="4" maxlength="12" placeholder="PIN Baru (min 4 digit)"
+              <input id="newPinInput" type="text" minlength="4" maxlength="24" placeholder="Sandi / PIN Baru"
                 class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs font-mono text-white" />
               <button id="btnSavePin" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shrink-0">
-                Ubah PIN
+                Ubah Sandi
               </button>
             </div>
           </div>
@@ -185,16 +181,16 @@
 
   <script>
     // =========================================================
-    // KONFIGURASI URL GOOGLE APPS SCRIPT
+    // TEMPELKAN URL WEB APP (/exec) TERBARU ANDA DI SINI:
     // =========================================================
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
-    const SESSION_KEY = 'leaderboard_admin_auth_v1';
+    const GAS_WEB_APP_URL = 'TEMPEL_URL_WEB_APP_EXEC_BARU_DI_SINI';
+    const SESSION_KEY = 'leaderboard_admin_auth_v2';
 
     const AVATARS = ['🐱','🐶','🦊','🐼','🐨','🦁','🐯','🐸','🐵','🦄','🐲','🐙','🦖','🐧','🦉','🤖','⭐','🔥'];
     const TITLES = ['Sultan Poin','Si Paling Gas','Ninja Deadline','Sobat Ambis','Kapten Santuy','Sepuh Poin','Raja Plot Twist'];
 
     let players = [];
-    let serverPin = '1234';
+    let serverPin = 'enambe';
     let selectedAvatar = AVATARS[0];
     let modalPlayerId = null;
 
@@ -280,6 +276,7 @@
     }
 
     function renderAdminList() {
+      document.getElementById('countBadge').textContent = players.length;
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const sorted = [...players].sort((a, b) => b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name));
       const filtered = q ? sorted.filter(p => p.name.toLowerCase().includes(q)) : sorted;
@@ -383,13 +380,12 @@
       renderAvatarGrid();
       await loadData();
 
-      // Cek sesi login
       if (sessionStorage.getItem(SESSION_KEY) === 'true') {
         document.getElementById('loginScreen').classList.add('hidden');
         document.getElementById('adminDashboard').classList.remove('hidden');
       }
 
-      document.getElementById('loginForm').addEventListener('submit', async e => {
+      document.getElementById('loginForm').addEventListener('submit', e => {
         e.preventDefault();
         const entered = document.getElementById('pinInput').value.trim();
         if (entered === serverPin) {
@@ -411,7 +407,6 @@
       document.getElementById('btnRefreshAdmin').addEventListener('click', () => loadData());
       document.getElementById('searchInput').addEventListener('input', () => renderAdminList());
 
-      // Tambah Peserta
       document.getElementById('addForm').addEventListener('submit', e => {
         e.preventDefault();
         const name = document.getElementById('newName').value.trim();
@@ -419,7 +414,7 @@
         const title = document.getElementById('newTitle').value.trim() || TITLES[Math.floor(Math.random() * TITLES.length)];
         if (!name) return;
 
-        const newPlayer = { id: 'p_' + Date.now(), name, avatar: selectedAvatar, score, title };
+        const newPlayer = { id: 'P' + (players.length + 1) + '_' + Date.now().toString().slice(-3), name, avatar: selectedAvatar, score, title };
         players.push(newPlayer);
         renderAdminList();
         toast(`✅ ${name} ditambahkan!`);
@@ -434,7 +429,6 @@
         document.getElementById('newTitle').value = '';
       });
 
-      // Simpan Judul
       document.getElementById('btnSaveTitle').addEventListener('click', () => {
         const title = document.getElementById('titleInput').value.trim();
         if (!title) return;
@@ -442,20 +436,18 @@
         sendAction({ action: 'save_settings', settings: { board_title: title } });
       });
 
-      // Ubah PIN
       document.getElementById('btnSavePin').addEventListener('click', () => {
         const np = document.getElementById('newPinInput').value.trim();
         if (np.length < 4) {
-          toast('⚠️ PIN minimal 4 karakter');
+          toast('⚠️ Sandi/PIN minimal 4 karakter');
           return;
         }
         serverPin = np;
         document.getElementById('newPinInput').value = '';
-        toast('🔑 PIN Admin berhasil diubah!');
+        toast('🔑 Sandi Admin berhasil diubah!');
         sendAction({ action: 'save_settings', settings: { admin_pin: np } });
       });
 
-      // Bonus Acak Semua
       document.getElementById('btnBonusAll').addEventListener('click', () => {
         if (!players.length) return;
         players.forEach(p => p.score += Math.floor(Math.random() * 45) + 10);
@@ -465,7 +457,6 @@
         sendAction({ action: 'sync_all', players, settings: { last_commentary: commentary } });
       });
 
-      // Reset Semua ke 0
       document.getElementById('btnResetAll').addEventListener('click', () => {
         if (!confirm('Reset skor SEMUA peserta menjadi 0?')) return;
         players.forEach(p => p.score = 0);
@@ -475,7 +466,6 @@
         sendAction({ action: 'sync_all', players, settings: { last_commentary: commentary } });
       });
 
-      // Modal Poin Kustom
       document.getElementById('btnCloseModal').addEventListener('click', () => {
         const m = document.getElementById('customModal');
         m.classList.add('hidden');
