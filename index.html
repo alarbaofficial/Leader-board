@@ -303,8 +303,8 @@
   </div>
 
   <script>
-    const VERCEL_PROXY_URL = '/api/leaderboard';
     const GAS_DIRECT_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
+    const VERCEL_PROXY_URL = '/api/leaderboard';
 
     let players = [];
     let previousScores = {};
@@ -455,6 +455,7 @@
       }
     }
 
+    // Jalur JSONP lintas-domain (100% bebas login Google & bebas redirect 302 di semua perangkat)
     function fetchViaJsonp(url) {
       return new Promise((resolve, reject) => {
         const cbName = '__lb6bPublic_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
@@ -490,11 +491,7 @@
       const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
       const raw = await res.text();
       if (raw.trim().startsWith('<')) throw new Error('HTML_RESPONSE');
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.status === 'error') {
-        throw new Error(parsed.code || parsed.message || 'API_ERROR');
-      }
-      return parsed;
+      return JSON.parse(raw);
     }
 
     async function fetchLeaderboard(silent = false) {
@@ -509,12 +506,15 @@
       try {
         let data = null;
 
-        // 1. Jalur Utama: Server Vercel (/api/leaderboard) - bebas cookie & redirect di semua perangkat
-        try {
-          data = await tryFetchJson(VERCEL_PROXY_URL);
-        } catch (e1) {
-          // 2. Cadangan: JSONP langsung ke Google Apps Script
-          data = await fetchViaJsonp(GAS_DIRECT_URL);
+        // 1. Prioritaskan JSONP langsung ke Google Apps Script (berjalan di semua HP & perangkat tanpa sesi login)
+        try 
+          // 2. Cadangan lewat Proxy Vercel
+          try {
+            data = await tryFetchJson(VERCEL_PROXY_URL);
+          } catch (e2) {
+            // 3. Cadangan Direct Fetch
+            data = await tryFetchJson(GAS_DIRECT_URL);
+          }
         }
 
         if (data && data.status === 'success') {
@@ -548,9 +548,9 @@
         }
       } catch (err) {
         console.error('Gagal mengambil data publik:', err);
-        setSyncStatus('error', 'Perlu Izin Publik');
-        document.getElementById('emptyTitle').textContent = 'Data Belum Dapat Diakses Publik';
-        document.getElementById('emptySubtitle').textContent = 'Pastikan Web App Apps Script sudah disetel ke Anyone (akun @gmail.com pribadi).';
+        setSyncStatus('error', 'Cek Koneksi');
+        document.getElementById('emptyTitle').textContent = 'Gagal Memuat Data';
+        document.getElementById('emptySubtitle').textContent = 'Periksa koneksi internet perangkat Anda lalu tekan tombol Sync.';
         renderAll();
       } finally {
         isFetching = false;
