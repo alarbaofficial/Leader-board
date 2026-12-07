@@ -144,7 +144,7 @@
 
   <script>
     // =========================================================================
-    // TEMPELKAN URL WEB APP (/exec) TERBARU ANDA DI DALAM TANDA KUTIP DI BAWAH:
+    // WAJIB: TEMPELKAN URL WEB APP (/exec) TERBARU ANDA DI DALAM TANDA KUTIP:
     // =========================================================================
     const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
 
@@ -156,6 +156,7 @@
     let soundEnabled = true;
     let isFetching = false;
 
+    // Lencana Tingkatan Skala Ribuan
     function getTierBadge(score) {
       const s = Number(score) || 0;
       if (s >= 2000) return { label: '👑 Legenda 6B', cls: 'bg-gradient-to-r from-amber-400 to-orange-500 text-white' };
@@ -164,6 +165,7 @@
       return { label: '🌱 Petualang Pemula', cls: 'bg-emerald-500 text-white' };
     }
 
+    // Mendukung Avatar Emoji maupun URL Gambar (https://...)
     function renderAvatar(avatar, sizeClass = 'text-3xl') {
       const val = String(avatar || '🐱').trim();
       if (/^https?:\/\//i.test(val)) {
@@ -184,6 +186,28 @@
       return [...list].sort((a, b) => b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name, 'id'));
     }
 
+    let audioCtx = null;
+    function playChime() {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99].forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.09, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.24);
+        });
+      } catch (e) {}
+    }
+
     function setSyncStatus(state, label) {
       const badge = document.getElementById('syncBadge');
       const dot = document.getElementById('syncDot');
@@ -201,23 +225,69 @@
       }
     }
 
+    // Jalur cadangan JSONP (anti blokir CORS/redirect Google)
+    function fetchViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__lb6bCb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout JSONP'));
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(payload) {
+          cleanup();
+          resolve(payload);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Script JSONP gagal dimuat'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
     async function fetchLeaderboard(silent = false) {
       if (isFetching) return;
-      isFetching = true;
 
+      if (!GAS_WEB_APP_URL || !GAS_WEB_APP_URL.startsWith('https://script.google.com/')) {
+        setSyncStatus('error', 'URL Belum Diisi');
+        renderAll();
+        return;
+      }
+
+      isFetching = true;
       if (!silent) {
         setSyncStatus('loading', 'Memuat...');
         document.getElementById('refreshIcon').classList.add('animate-spin');
       }
 
       try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-        const data = await res.json();
+        let data = null;
+        try {
+          const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+          const text = await res.text();
+          data = JSON.parse(text);
+        } catch (fetchErr) {
+          // Otomatis gunakan JSONP jika fetch terblokir redirect/CORS
+          data = await fetchViaJsonp(GAS_WEB_APP_URL);
+        }
 
         if (data && data.status === 'success') {
           if (data.settings) {
             if (data.settings.board_title) {
               document.getElementById('boardTitle').textContent = data.settings.board_title;
+              document.title = `${data.settings.board_title} 🏆`;
             }
             if (data.settings.last_commentary) {
               document.getElementById('commentaryText').textContent = data.settings.last_commentary;
@@ -243,7 +313,7 @@
           renderAll();
         }
       } catch (err) {
-        console.error(err);
+        console.error('Gagal mengambil data:', err);
         setSyncStatus('error', 'Gagal Terhubung');
         renderAll();
       } finally {
@@ -254,6 +324,12 @@
 
     function renderAll() {
       const sorted = sortPlayers(players);
+
+      const oldRects = {};
+      document.querySelectorAll('.rank-card').forEach(el => {
+        oldRects[el.dataset.id] = el.getBoundingClientRect();
+      });
+
       const currentRanks = {};
       sorted.forEach((p, i) => {
         const r = i + 1;
@@ -264,6 +340,7 @@
       });
 
       if (sorted.length > 0 && lastTop1Id && lastTop1Id !== sorted[0].id) {
+        playChime();
         if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 75, origin: { y: 0.6 } });
       }
       if (sorted.length > 0) lastTop1Id = sorted[0].id;
@@ -271,6 +348,23 @@
       renderTop3(sorted.slice(0, 3));
       renderTop4to7(sorted.slice(3, 7));
       renderList(sorted, currentRanks);
+
+      requestAnimationFrame(() => {
+        document.querySelectorAll('.rank-card').forEach(el => {
+          const prev = oldRects[el.dataset.id];
+          if (!prev) return;
+          const dy = prev.top - el.getBoundingClientRect().top;
+          if (Math.abs(dy) > 1) {
+            el.style.transform = `translateY(${dy}px)`;
+            el.style.transition = 'none';
+            requestAnimationFrame(() => {
+              el.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
+              el.style.transform = '';
+            });
+          }
+        });
+      });
+
       previousRanks = currentRanks;
     }
 
