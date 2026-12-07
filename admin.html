@@ -54,10 +54,10 @@
           <div class="flex items-center gap-2">
             <h1 class="font-display text-lg sm:text-xl font-bold text-slate-900">Ruang Kontrol Arena 6B</h1>
             <span id="adminSyncBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">
-              Memuat...
+              Menghubungkan...
             </span>
           </div>
-          <p class="text-xs text-slate-500">Kelola poin siswa, avatar karakter, dan berita pengumuman arena secara real-time.</p>
+          <p class="text-xs text-slate-500">Kelola poin siswa, foto/avatar karakter, dan berita pengumuman arena secara real-time.</p>
         </div>
       </div>
 
@@ -87,7 +87,7 @@
           📣 Berita Pengumuman Arena (Tampil di Ticker Atas Layar)
         </label>
         <div class="flex flex-col sm:flex-row gap-2">
-          <input id="commentaryInput" type="text" placeholder="Contoh: Selamat! Farhan baru saja meraih +200 poin dari Kuis IPA!"
+          <input id="commentaryInput" type="text" placeholder="Contoh: Selamat! Farhan baru saja meraih +25 poin dari Kuis IPA!"
             class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs sm:text-sm font-semibold" />
           <button id="btnSaveCommentary" class="px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-extrabold text-xs shrink-0 transition active:scale-95">
             Siarkan Berita
@@ -122,21 +122,42 @@
       </div>
 
       <div id="adminPlayerGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+
+      <div id="adminEmptyState" class="hidden text-center py-10">
+        <div class="text-4xl mb-2">📡</div>
+        <p id="adminEmptyTitle" class="font-display text-base font-bold text-slate-700">Data siswa belum terbaca</p>
+        <p id="adminEmptySubtitle" class="text-xs text-slate-500 mt-1">Klik tombol Muat Ulang di atas atau periksa URL deployment Apps Script Anda.</p>
+      </div>
     </section>
 
   </div>
 
-  <!-- MODAL EDIT AVATAR & PROFIL SISWA -->
-  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
-    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-200">
+  <!-- MODAL EDIT AVATAR & UPLOAD GAMBAR SISWA -->
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 my-auto">
       <div class="flex items-center justify-between mb-4">
-        <h3 class="font-display text-lg font-bold text-slate-900">🎨 Ubah Avatar & Profil Karakter</h3>
+        <h3 class="font-display text-lg font-bold text-slate-900">🎨 Ubah Foto / Avatar Karakter</h3>
         <button id="btnCloseEdit" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
       </div>
 
       <input type="hidden" id="editPlayerId" />
 
       <div class="space-y-4">
+        <!-- PRATINJAU AVATAR + TOMBOL UNGGAH FOTO -->
+        <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200">
+          <div id="editAvatarPreview" class="w-16 h-16 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center overflow-hidden shrink-0 shadow">
+            🐱
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-bold text-slate-800 mb-1.5">Unggah Foto / Gambar Karakter</p>
+            <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs cursor-pointer shadow-sm transition active:scale-95">
+              <span>📷 Pilih File Gambar</span>
+              <input id="editAvatarFile" type="file" accept="image/*" class="hidden" />
+            </label>
+            <p class="text-[10px] text-slate-500 mt-1">Otomatis dikompres agar ringan tersimpan di Google Sheets.</p>
+          </div>
+        </div>
+
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Nama Siswa</label>
           <input id="editPlayerName" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-bold" />
@@ -149,14 +170,14 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Avatar Karakter (Klik Salah Satu)</label>
-          <div id="avatarPickerGrid" class="grid grid-cols-8 gap-1.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 max-h-40 overflow-y-auto"></div>
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Atau Pilih Emoji Karakter</label>
+          <div id="avatarPickerGrid" class="grid grid-cols-8 gap-1.5 p-2.5 rounded-2xl bg-slate-50 border border-slate-200 max-h-32 overflow-y-auto"></div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Atau Tempel Emoji / URL Gambar Custom</label>
+          <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Avatar (Emoji / URL / Hasil Unggah)</label>
           <input id="editPlayerAvatar" type="text" placeholder="Contoh: 🦁 atau https://..."
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-bold" />
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-600" />
         </div>
 
         <div class="flex items-center justify-between pt-2 gap-2">
@@ -183,9 +204,9 @@
     const AVATAR_PRESETS = [
       '🦁','🐯','🐺','🦊','🐻','🐼','🐨','🐸',
       '🦅','🦉','🦄','🐲','🦖','🦈','🐬','🐙',
-      '🤖','👾','🦸','🧙','🥷','astronaut','🧑‍🚀','👑',
-      '⚡','🔥','💎','🚀','🛡️','⚔️','🏹','🌟'
-    ].filter(x => x !== 'astronaut');
+      '🤖','👾','🦸','🧙','🥷','🧑‍🚀','👑','⚡',
+      '🔥','💎','🚀','🛡️','⚔️','🏹','🌟','🐱'
+    ];
 
     let players = [];
     let adminPin = 'enambe';
@@ -200,35 +221,120 @@
       window.__toastTimer = setTimeout(() => {
         box.classList.add('hidden');
         box.classList.remove('flex');
-      }, 2800);
+      }, 3000);
     }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
     }
 
-    function renderAvatar(avatar) {
+    function isImageAvatar(val) {
+      return /^(https?:\/\/|data:image\/)/i.test(String(val || '').trim());
+    }
+
+    function renderAvatar(avatar, emojiSize = 'text-2xl') {
       const val = String(avatar || '🐱').trim();
-      if (/^https?:\/\//i.test(val)) {
-        return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover rounded-full" />`;
+      if (isImageAvatar(val)) {
+        return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\\'${emojiSize}\\'>🐱</span>'" />`;
       }
-      return `<span class="text-2xl leading-none">${escapeHtml(val)}</span>`;
+      return `<span class="${emojiSize} leading-none select-none">${escapeHtml(val)}</span>`;
+    }
+
+    function updatePreviewBox(val) {
+      document.getElementById('editAvatarPreview').innerHTML = renderAvatar(val, 'text-4xl');
+    }
+
+    // Kompres foto ke 120x120 px agar ukuran teks Base64 di bawah 12 KB (aman masuk sel Google Sheets)
+    function compressImageToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const img = new Image();
+          img.onload = function() {
+            const size = 120;
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            // Crop tengah berbentuk persegi (center-crop)
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+
+            let dataUrl = canvas.toDataURL('image/webp', 0.72);
+            if (!dataUrl.startsWith('data:image/webp')) {
+              dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+            }
+            resolve(dataUrl);
+          };
+          img.onerror = () => reject(new Error('File gambar tidak dapat dibaca'));
+          img.src = evt.target.result;
+        };
+        reader.onerror = () => reject(new Error('Gagal membaca file'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Jalur pengambilan data 3 lapis (Proxy Vercel -> Direct Fetch -> JSONP)
+    function fetchViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__lbAdminCb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout JSONP'));
+        }, 7000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(payload) {
+          cleanup();
+          resolve(payload);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Script JSONP ditolak'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function tryFetchJson(url) {
+      const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+      const raw = await res.text();
+      if (raw.trim().startsWith('<')) throw new Error('AUTH_REQUIRED');
+      return JSON.parse(raw);
     }
 
     async function loadData() {
       const badge = document.getElementById('adminSyncBadge');
       const icon = document.getElementById('adminRefreshIcon');
+      badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
       badge.textContent = 'Menyinkronkan...';
       icon.classList.add('animate-spin');
 
       try {
         let data = null;
         try {
-          const r1 = await fetch(`${VERCEL_PROXY_URL}?t=${Date.now()}`);
-          data = await r1.json();
-        } catch (e) {
-          const r2 = await fetch(`${GAS_DIRECT_URL}?t=${Date.now()}`);
-          data = await r2.json();
+          data = await tryFetchJson(VERCEL_PROXY_URL);
+        } catch (e1) {
+          if (e1.message === 'AUTH_REQUIRED') throw e1;
+          try {
+            data = await tryFetchJson(GAS_DIRECT_URL);
+          } catch (e2) {
+            if (e2.message === 'AUTH_REQUIRED') throw e2;
+            data = await fetchViaJsonp(GAS_DIRECT_URL);
+          }
         }
 
         if (data && data.status === 'success') {
@@ -238,27 +344,32 @@
               document.getElementById('commentaryInput').value = data.settings.last_commentary;
             }
           }
-          players = (data.players || []).map((p, i) => ({
-            id: String(p.id || ('P' + (i + 1))),
-            name: String(p.name || ('Siswa ' + (i + 1))),
-            avatar: String(p.avatar || '🐱').trim() || '🐱',
-            score: Number(p.score) || 0,
-            title: String(p.title || 'Petualang 6B').trim() || 'Petualang 6B'
-          }));
+          players = Array.isArray(data.players)
+            ? data.players.map((p, i) => ({
+                id: String(p.id || ('P' + (i + 1))),
+                name: String(p.name || ('Siswa ' + (i + 1))),
+                avatar: String(p.avatar || '🐱').trim() || '🐱',
+                score: Number(p.score) || 0,
+                title: String(p.title || 'Petualang 6B').trim() || 'Petualang 6B'
+              }))
+            : [];
           renderAdminList();
           badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-          badge.textContent = 'Terhubung ke Sheets';
+          badge.textContent = `Terhubung (${players.length} Siswa)`;
+        } else {
+          throw new Error('Respons data tidak valid');
         }
       } catch (err) {
+        console.error('Admin loadData error:', err);
         badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
-        badge.textContent = 'Gagal Memuat';
+        badge.textContent = err.message === 'AUTH_REQUIRED' ? 'Perlu Izin Anyone' : 'Gagal Memuat';
+        renderAdminList();
       } finally {
         icon.classList.remove('animate-spin');
       }
     }
 
     async function postToBackend(payload) {
-      // Gunakan no-cors ke GAS_DIRECT_URL agar selalu terkirim tanpa hambatan preflight browser
       await fetch(GAS_DIRECT_URL, {
         method: 'POST',
         mode: 'no-cors',
@@ -277,7 +388,16 @@
         : sorted;
 
       const grid = document.getElementById('adminPlayerGrid');
-      grid.innerHTML = filtered.map((p, idx) => {
+      const emptyEl = document.getElementById('adminEmptyState');
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      grid.innerHTML = filtered.map(p => {
         const rank = sorted.findIndex(x => x.id === p.id) + 1;
         return `
           <div class="rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white p-3.5 transition shadow-sm flex flex-col justify-between gap-3">
@@ -286,7 +406,7 @@
                 <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-display font-bold text-xs flex items-center justify-center shrink-0">
                   #${rank}
                 </span>
-                <button type="button" onclick="openEditModal('${p.id}')" title="Klik untuk ubah avatar & profil"
+                <button type="button" onclick="openEditModal('${p.id}')" title="Klik untuk ubah foto/avatar & profil"
                   class="w-11 h-11 rounded-full bg-white border-2 border-amber-300 hover:border-indigo-500 flex items-center justify-center overflow-hidden shrink-0 shadow-sm transition">
                   ${renderAvatar(p.avatar)}
                 </button>
@@ -299,7 +419,7 @@
               <div class="text-right shrink-0">
                 <p class="font-display text-lg font-bold text-indigo-700">${p.score.toLocaleString('id-ID')}</p>
                 <button type="button" onclick="openEditModal('${p.id}')" class="text-[11px] font-bold text-indigo-600 hover:underline">
-                  🎨 Ubah Avatar
+                  📷 Ubah Gambar
                 </button>
               </div>
             </div>
@@ -360,6 +480,11 @@
       adjustScore(id, val);
     };
 
+    window.selectEmojiAvatar = function(em) {
+      document.getElementById('editPlayerAvatar').value = em;
+      updatePreviewBox(em);
+    };
+
     window.openEditModal = function(id) {
       const p = players.find(item => item.id === id);
       if (!p) return;
@@ -367,6 +492,8 @@
       document.getElementById('editPlayerName').value = p.name;
       document.getElementById('editPlayerTitle').value = p.title;
       document.getElementById('editPlayerAvatar').value = p.avatar;
+      document.getElementById('editAvatarFile').value = '';
+      updatePreviewBox(p.avatar);
 
       const modal = document.getElementById('editModal');
       modal.classList.remove('hidden');
@@ -380,18 +507,35 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
-      // Bangun grid pilihan avatar preset
       const picker = document.getElementById('avatarPickerGrid');
       picker.innerHTML = AVATAR_PRESETS.map(em => `
-        <button type="button" onclick="document.getElementById('editPlayerAvatar').value='${em}'"
+        <button type="button" onclick="selectEmojiAvatar('${em}')"
           class="w-9 h-9 rounded-xl bg-white hover:bg-amber-100 border border-slate-200 text-xl flex items-center justify-center transition">
           ${em}
         </button>
       `).join('');
 
+      // Listener ketika guru memilih file foto/gambar dari perangkat
+      document.getElementById('editAvatarFile').addEventListener('change', async e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        try {
+          showToast('Memproses & mengompres foto...', '⏳');
+          const compressedDataUrl = await compressImageToDataUrl(file);
+          document.getElementById('editPlayerAvatar').value = compressedDataUrl;
+          updatePreviewBox(compressedDataUrl);
+          showToast('Foto siap disimpan! Klik Simpan Karakter.', '📷');
+        } catch (err) {
+          showToast('Gagal memproses file gambar.', '⚠️');
+        }
+      });
+
+      document.getElementById('editPlayerAvatar').addEventListener('input', e => {
+        updatePreviewBox(e.target.value);
+      });
+
       await loadData();
 
-      // Cek sesi login
       if (sessionStorage.getItem('lb6b_admin_auth') === 'true') {
         document.getElementById('loginOverlay').classList.add('hidden');
         document.getElementById('adminApp').classList.remove('hidden');
@@ -467,7 +611,7 @@
 
         closeEditModal();
         renderAdminList();
-        showToast(`Profil & avatar ${name} diperbarui!`, '🎨');
+        showToast(`Profil & gambar ${name} diperbarui!`, '🎨');
 
         await postToBackend({
           action: 'update_profile',
