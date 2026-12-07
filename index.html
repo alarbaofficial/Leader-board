@@ -507,7 +507,8 @@
         let data = null;
 
         // 1. Prioritaskan JSONP langsung ke Google Apps Script (berjalan di semua HP & perangkat tanpa sesi login)
-        try 
+        try {
+        const data = await tryFetchJson(VERCEL_PROXY_URL);
           // 2. Cadangan lewat Proxy Vercel
           try {
             data = await tryFetchJson(VERCEL_PROXY_URL);
