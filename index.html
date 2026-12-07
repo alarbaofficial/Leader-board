@@ -19,7 +19,6 @@
     }
     .font-display { font-family: 'Fredoka', cursive, sans-serif; }
 
-    /* Awan Parallax Dunia Game */
     @keyframes cloudDriftSlow {
       0% { transform: translateX(-180px); }
       100% { transform: translateX(calc(100vw + 180px)); }
@@ -39,7 +38,6 @@
     .cloud-2 { top: 18%; animation: cloudDriftFast 34s linear infinite; animation-delay: -14s; opacity: 0.4; }
     .cloud-3 { top: 31%; animation: cloudDriftSlow 58s linear infinite; animation-delay: -28s; opacity: 0.35; }
 
-    /* Partikel Emas Melayang di Sekitar Podium */
     @keyframes sparkleRise {
       0% { transform: translateY(18px) scale(0.6); opacity: 0; }
       35% { opacity: 1; }
@@ -56,7 +54,6 @@
       animation: sparkleRise 2.8s ease-in-out infinite;
     }
 
-    /* Judul Game RPG Outline */
     .game-title {
       font-family: 'Fredoka', cursive, sans-serif;
       color: #facc15;
@@ -69,7 +66,6 @@
         0 7px 16px rgba(30, 58, 138, 0.38);
     }
 
-    /* Pilar Silinder Podium 3D */
     .cylinder-gold {
       background: linear-gradient(90deg, #eab308 0%, #fef08a 35%, #facc15 70%, #ca8a04 100%);
       border-top: 6px solid #fef9c3;
@@ -86,7 +82,6 @@
       box-shadow: 0 12px 24px rgba(124, 45, 18, 0.28), inset 0 -8px 16px rgba(124, 45, 18, 0.18);
     }
 
-    /* Bingkai Avatar RPG Berdasar Level */
     @keyframes legendGlow {
       0%, 100% { box-shadow: 0 0 0 3px #facc15, 0 0 16px rgba(250, 204, 21, 0.85); }
       50% { box-shadow: 0 0 0 4px #fef08a, 0 0 26px rgba(245, 158, 11, 1); }
@@ -96,7 +91,6 @@
     .frame-knight { border: 3.5px solid #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.45); }
     .frame-novice { border: 3px solid #34d399; }
 
-    /* Pop-up +XP Melayang */
     @keyframes xpFloatUp {
       0% { opacity: 0; transform: translateY(10px) scale(0.7); }
       20% { opacity: 1; transform: translateY(-4px) scale(1.12); }
@@ -129,12 +123,12 @@
 
     .rank-card { will-change: transform; }
 
-    /* Mode Proyektor Layar Penuh */
     body.projector-mode .hide-in-projector { display: none !important; }
     body.projector-mode .arena-container { max-width: 72rem; padding-top: 1rem; }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
+
   <!-- DEKORASI AWAN DUNIA PETUALANGAN -->
   <div class="cloud-bg cloud-1" aria-hidden="true">
     <svg width="150" height="58" viewBox="0 0 150 58" fill="none">
@@ -169,7 +163,8 @@
       <h1 id="boardTitle" class="game-title text-2xl sm:text-4xl md:text-5xl font-bold text-center tracking-wide uppercase">
         KLASEMEN PETUALANG KELAS 6B
       </h1>
-<div class="flex items-center gap-1.5">
+
+      <div class="flex items-center gap-1.5">
         <button id="btnRefresh" class="px-3 py-2 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
           <span id="refreshIcon">🔄</span>
           <span class="hidden sm:inline">Sync</span>
@@ -201,7 +196,7 @@
       </span>
     </div>
 
-    <!-- MISI PETI HARTA KARUN KELAS (COMMUNITY QUEST BAR) -->
+    <!-- MISI PETI HARTA KARUN KELAS -->
     <div class="rounded-2xl bg-white/90 backdrop-blur-md border-2 border-amber-300 px-4 py-2.5 mb-5 shadow-md flex items-center gap-3">
       <div id="questChestIcon" class="text-2xl sm:text-3xl shrink-0 animate-chest select-none">🧰</div>
       <div class="flex-1 min-w-0">
@@ -222,8 +217,6 @@
     <!-- PANGGUNG PODIUM SILINDER 3D TOP 3 -->
     <section class="mb-6 relative">
       <div id="podiumTop3" class="grid grid-cols-3 gap-2 sm:gap-5 items-end max-w-3xl mx-auto pt-4 px-1"></div>
-
-      <!-- KARTU ELITE PERINGKAT #4 - #7 -->
       <div id="podiumTop4to7" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 max-w-4xl mx-auto mt-5 px-1"></div>
     </section>
 
@@ -259,14 +252,14 @@
 
       <div id="emptyState" class="hidden text-center py-10">
         <div class="text-4xl mb-2">🗺️</div>
-        <p id="emptyTitle" class="font-display text-base font-bold text-slate-700">Data siswa belum terbaca</p>
-        <p id="emptySubtitle" class="text-xs text-slate-500 mt-1">Memeriksa sambungan ke Google Apps Script...</p>
+        <p id="emptyTitle" class="font-display text-base font-bold text-slate-700">Memuat data petualang...</p>
+        <p id="emptySubtitle" class="text-xs text-slate-500 mt-1">Menghubungkan ke server Arena Kelas 6B...</p>
       </div>
     </section>
 
   </div>
 
-  <!-- MODAL KARTU KOLEKSI KARAKTER SISWA (SAAT SISWA DIKLIK) -->
+  <!-- MODAL KARTU KOLEKSI KARAKTER SISWA -->
   <div id="playerCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
     <div class="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-indigo-600 via-sky-500 to-amber-100 p-1.5 shadow-2xl">
       <div class="rounded-[22px] bg-white p-6 text-center relative overflow-hidden">
@@ -310,24 +303,22 @@
   </div>
 
   <script>
-    // Jalur Proxy Vercel (utama) & URL Google Apps Script langsung (cadangan)
-    const VERCEL_PROXY_URL = '/api/leaderboard';
     const GAS_DIRECT_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
+    const VERCEL_PROXY_URL = '/api/leaderboard';
 
     let players = [];
     let previousScores = {};
     let previousRanks = {};
     let previousTiers = {};
     let rankChanges = {};
-    let scoreGains = {};     // Menyimpan kenaikan poin terbaru untuk pop-up +XP!
-    let hotStreakIds = {};   // Menandai siswa yang sedang On Fire 🔥
+    let scoreGains = {};
+    let hotStreakIds = {};
     let lastTop1Id = null;
     let lastQuestLevel = 0;
     let filterMode = 'all';
     let soundEnabled = true;
     let isFetching = false;
 
-    // Tingkatan RPG Skala Ribuan
     function getTierInfo(score) {
       const s = Number(score) || 0;
       if (s >= 2000) {
@@ -369,7 +360,8 @@
         pct: Math.round((s / 500) * 100)
       };
     }
-function renderAvatar(avatar, sizeClass = 'text-3xl') {
+
+    function renderAvatar(avatar, sizeClass = 'text-3xl') {
       const val = String(avatar || '🐱').trim();
       if (/^(https?:\/\/|data:image\/)/i.test(val)) {
         return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\\'${sizeClass}\\'>🐱</span>'" />`;
@@ -389,9 +381,6 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
       return [...list].sort((a, b) => b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name, 'id'));
     }
 
-    // =========================================================================
-    // EFEK SUARA ARCADE SYNTHESIZER (KOIN, LEVEL UP & FANFARE)
-    // =========================================================================
     let audioCtx = null;
     function getAudioCtx() {
       if (!soundEnabled) return null;
@@ -408,14 +397,12 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
       const ctx = getAudioCtx();
       if (!ctx) return;
       const now = ctx.currentTime;
-
       const melodies = {
         coin: [987.77, 1318.51],
         levelup: [523.25, 659.25, 783.99, 1046.50],
         fanfare: [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]
       };
       const notes = melodies[type] || melodies.coin;
-
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
@@ -430,7 +417,6 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
       });
     }
 
-    // Animasi Angka Skor Berputar Naik (Rolling Counter)
     function animateRollingNumbers() {
       document.querySelectorAll('.roll-score').forEach(el => {
         const from = Number(el.dataset.from);
@@ -469,14 +455,15 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
       }
     }
 
+    // Jalur JSONP lintas-domain (100% bebas login Google & bebas redirect 302 di semua perangkat)
     function fetchViaJsonp(url) {
       return new Promise((resolve, reject) => {
-        const cbName = '__lb6bCb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+        const cbName = '__lb6bPublic_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
         const script = document.createElement('script');
         const timer = setTimeout(() => {
           cleanup();
           reject(new Error('Timeout JSONP'));
-        }, 7000);
+        }, 8000);
 
         function cleanup() {
           clearTimeout(timer);
@@ -491,7 +478,7 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
 
         script.onerror = function() {
           cleanup();
-          reject(new Error('Script JSONP ditolak'));
+          reject(new Error('Script JSONP gagal'));
         };
 
         const sep = url.includes('?') ? '&' : '?';
@@ -503,7 +490,7 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
     async function tryFetchJson(url) {
       const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
       const raw = await res.text();
-      if (raw.trim().startsWith('<')) throw new Error('AUTH_REQUIRED');
+      if (raw.trim().startsWith('<')) throw new Error('HTML_RESPONSE');
       return JSON.parse(raw);
     }
 
@@ -518,15 +505,17 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
 
       try {
         let data = null;
+
+        // 1. Prioritaskan JSONP langsung ke Google Apps Script (berjalan di semua HP & perangkat tanpa sesi login)
         try {
-          data = await tryFetchJson(VERCEL_PROXY_URL);
+          data = await fetchViaJsonp(GAS_DIRECT_URL);
         } catch (e1) {
-          if (e1.message === 'AUTH_REQUIRED') throw e1;
+          // 2. Cadangan lewat Proxy Vercel
           try {
-            data = await tryFetchJson(GAS_DIRECT_URL);
+            data = await tryFetchJson(VERCEL_PROXY_URL);
           } catch (e2) {
-            if (e2.message === 'AUTH_REQUIRED') throw e2;
-            data = await fetchViaJsonp(GAS_DIRECT_URL);
+            // 3. Cadangan Direct Fetch
+            data = await tryFetchJson(GAS_DIRECT_URL);
           }
         }
 
@@ -556,12 +545,14 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
           setSyncStatus('ok', 'Live Terhubung');
           document.getElementById('lastSyncTime').textContent = `Update ${t}`;
         } else {
-          setSyncStatus('error', 'Error Sheets');
+          setSyncStatus('error', 'Data Kosong');
           renderAll();
         }
       } catch (err) {
-        console.error(err);
-        setSyncStatus('error', err.message === 'AUTH_REQUIRED' ? 'Perlu Izin Anyone' : 'Gagal Terhubung');
+        console.error('Gagal mengambil data publik:', err);
+        setSyncStatus('error', 'Cek Koneksi');
+        document.getElementById('emptyTitle').textContent = 'Gagal Memuat Data';
+        document.getElementById('emptySubtitle').textContent = 'Periksa koneksi internet perangkat Anda lalu tekan tombol Sync.';
         renderAll();
       } finally {
         isFetching = false;
@@ -569,9 +560,6 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
       }
     }
 
-    // =========================================================================
-    // RENDER UTAMA ARENA GAME
-    // =========================================================================
     function renderAll() {
       const sorted = sortPlayers(players);
 
@@ -586,7 +574,6 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
       let anyScoreUp = false;
       let anyLevelUp = false;
 
-      // Reset gain sementara per siklus render
       scoreGains = {};
 
       sorted.forEach((p, i) => {
@@ -612,7 +599,6 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
         }
       });
 
-      // Efek Suara & Confetti
       if (sorted.length > 0 && lastTop1Id && lastTop1Id !== sorted[0].id) {
         playSoundEffect('fanfare');
         if (typeof confetti === 'function') confetti({ particleCount: 95, spread: 80, origin: { y: 0.58 } });
@@ -630,7 +616,6 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
       renderList(sorted, currentRanks);
       animateRollingNumbers();
 
-      // Animasi FLIP pergeseran kartu
       requestAnimationFrame(() => {
         document.querySelectorAll('.rank-card').forEach(el => {
           const prev = oldRects[el.dataset.id];
@@ -652,7 +637,6 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
       previousTiers = currentTiers;
     }
 
-    // Misi Peti Harta Karun Kelas (Kelipatan 25.000 pts)
     function updateCommunityQuest(sorted) {
       const totalScore = sorted.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
       const step = 25000;
@@ -816,9 +800,6 @@ function renderAvatar(avatar, sizeClass = 'text-3xl') {
       }).join('');
     }
 
-    // =========================================================================
-    // KARTU KOLEKSI KARAKTER INTERAKTIF (PLAYER CARD MODAL)
-    // =========================================================================
     window.openPlayerCard = function(id) {
       const sorted = sortPlayers(players);
       const idx = sorted.findIndex(item => item.id === id);
