@@ -126,7 +126,7 @@
       <div id="adminEmptyState" class="hidden text-center py-10">
         <div class="text-4xl mb-2">📡</div>
         <p id="adminEmptyTitle" class="font-display text-base font-bold text-slate-700">Data siswa belum terbaca</p>
-        <p id="adminEmptySubtitle" class="text-xs text-slate-500 mt-1">Klik tombol Muat Ulang di atas atau periksa URL deployment Apps Script Anda.</p>
+        <p id="adminEmptySubtitle" class="text-xs text-slate-500 mt-1">Klik tombol Muat Ulang di atas untuk menyinkronkan data dari Google Sheets.</p>
       </div>
     </section>
 
@@ -154,7 +154,7 @@
               <span>📷 Pilih File Gambar</span>
               <input id="editAvatarFile" type="file" accept="image/*" class="hidden" />
             </label>
-            <p class="text-[10px] text-slate-500 mt-1">Otomatis dikompres agar ringan tersimpan di Google Sheets.</p>
+            <p class="text-[10px] text-slate-500 mt-1">Otomatis dipotong bulat & dikompres ringan ke Google Sheets.</p>
           </div>
         </div>
 
@@ -244,7 +244,6 @@
       document.getElementById('editAvatarPreview').innerHTML = renderAvatar(val, 'text-4xl');
     }
 
-    // Kompres foto ke 120x120 px agar ukuran teks Base64 di bawah 12 KB (aman masuk sel Google Sheets)
     function compressImageToDataUrl(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -257,7 +256,6 @@
             canvas.height = size;
             const ctx = canvas.getContext('2d');
 
-            // Crop tengah berbentuk persegi (center-crop)
             const minSide = Math.min(img.width, img.height);
             const sx = (img.width - minSide) / 2;
             const sy = (img.height - minSide) / 2;
@@ -277,15 +275,14 @@
       });
     }
 
-    // Jalur pengambilan data 3 lapis (Proxy Vercel -> Direct Fetch -> JSONP)
     function fetchViaJsonp(url) {
       return new Promise((resolve, reject) => {
-        const cbName = '__lbAdminCb_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+        const cbName = '__lbAdminPublic_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
         const script = document.createElement('script');
         const timer = setTimeout(() => {
           cleanup();
           reject(new Error('Timeout JSONP'));
-        }, 7000);
+        }, 8000);
 
         function cleanup() {
           clearTimeout(timer);
@@ -300,7 +297,7 @@
 
         script.onerror = function() {
           cleanup();
-          reject(new Error('Script JSONP ditolak'));
+          reject(new Error('Script JSONP gagal'));
         };
 
         const sep = url.includes('?') ? '&' : '?';
@@ -312,8 +309,12 @@
     async function tryFetchJson(url) {
       const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
       const raw = await res.text();
-      if (raw.trim().startsWith('<')) throw new Error('AUTH_REQUIRED');
-      return JSON.parse(raw);
+      if (raw.trim().startsWith('<')) throw new Error('HTML_RESPONSE');
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.status === 'error') {
+        throw new Error(parsed.code || parsed.message || 'API_ERROR');
+      }
+      return parsed;
     }
 
     async function loadData() {
@@ -325,16 +326,13 @@
 
       try {
         let data = null;
+
+        // 1. Jalur Utama: Server Vercel (/api/leaderboard) - bebas cookie & redirect di semua perangkat
         try {
           data = await tryFetchJson(VERCEL_PROXY_URL);
         } catch (e1) {
-          if (e1.message === 'AUTH_REQUIRED') throw e1;
-          try {
-            data = await tryFetchJson(GAS_DIRECT_URL);
-          } catch (e2) {
-            if (e2.message === 'AUTH_REQUIRED') throw e2;
-            data = await fetchViaJsonp(GAS_DIRECT_URL);
-          }
+          // 2. Cadangan: JSONP langsung ke Google Apps Script
+          data = await fetchViaJsonp(GAS_DIRECT_URL);
         }
 
         if (data && data.status === 'success') {
@@ -362,7 +360,7 @@
       } catch (err) {
         console.error('Admin loadData error:', err);
         badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
-        badge.textContent = err.message === 'AUTH_REQUIRED' ? 'Perlu Izin Anyone' : 'Gagal Memuat';
+        badge.textContent = 'Perlu Izin Publik';
         renderAdminList();
       } finally {
         icon.classList.remove('animate-spin');
@@ -370,6 +368,18 @@
     }
 
     async function postToBackend(payload) {
+      // Kirim lewat server Vercel terlebih dahulu agar lebih andal (termasuk payload gambar)
+      try {
+        const res = await fetch(VERCEL_PROXY_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        if (res.ok) return;
+      } catch (e) {
+        // Fallback jika dijalankan lokal di luar Vercel
+      }
+
       await fetch(GAS_DIRECT_URL, {
         method: 'POST',
         mode: 'no-cors',
@@ -515,7 +525,6 @@
         </button>
       `).join('');
 
-      // Listener ketika guru memilih file foto/gambar dari perangkat
       document.getElementById('editAvatarFile').addEventListener('change', async e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
