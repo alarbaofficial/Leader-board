@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Live Leaderboard 🏆</title>
+  <title>Klasemen Petualang Kelas 6B 🏆</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -17,9 +17,9 @@
     body {
       font-family: var(--font-body);
       background:
-        radial-gradient(circle at 10% 8%, rgba(253, 224, 71, 0.32) 0%, transparent 42%),
-        radial-gradient(circle at 90% 12%, rgba(99, 102, 241, 0.24) 0%, transparent 45%),
-        radial-gradient(circle at 50% 95%, rgba(244, 114, 182, 0.2) 0%, transparent 50%),
+        radial-gradient(circle at 12% 8%, rgba(253, 224, 71, 0.35) 0%, transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.22) 0%, transparent 50%),
         #f8fafc;
       min-height: 100vh;
       overflow-x: hidden;
@@ -60,7 +60,7 @@
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
-    <!-- BANNER SETUP URL WEB APP (MUNCUL OTOMATIS JIKA URL BELUM DIISI / ERROR) -->
+    <!-- BANNER KONFIGURASI URL (OTOMATIS MUNCUL JIKA URL BELUM DIISI / ERROR) -->
     <div id="setupBanner" class="hidden mb-6 rounded-3xl bg-amber-50 border-2 border-amber-300 p-5 shadow-lg">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div class="space-y-1">
@@ -69,7 +69,7 @@
             <span id="setupBannerTitle">Hubungkan URL Web App Google Apps Script</span>
           </p>
           <p id="setupBannerDesc" class="text-xs text-amber-800 leading-relaxed">
-            Tempelkan URL deployment Web App Anda yang berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> agar papan klasemen langsung menarik data dari Google Sheets.
+            Tempelkan URL deployment Web App berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> agar papan langsung terhubung dengan Google Sheets Kelas 6B.
           </p>
         </div>
         <form id="setupUrlForm" class="flex flex-col sm:flex-row gap-2 shrink-0 w-full sm:w-auto">
@@ -83,7 +83,7 @@
       </div>
     </div>
 
-    <!-- HEADER UTAMA -->
+    <!-- HEADER ARENA -->
     <header class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-slate-200/70 mb-5 flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex items-center gap-4 text-center md:text-left">
         <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-3xl shadow-md shrink-0 animate-float">
@@ -100,7 +100,7 @@
             </span>
           </div>
           <h1 id="boardTitle" class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
-            Klasemen Sultan Poin
+            Klasemen Petualang Kelas 6B
           </h1>
         </div>
       </div>
@@ -125,7 +125,7 @@
       <div class="flex items-center gap-3 min-w-0">
         <span class="text-xl shrink-0">🎙️</span>
         <p id="commentaryText" class="text-xs sm:text-sm font-bold text-slate-700 truncate">
-          Menunggu pembaruan arena dari Google Sheets...
+          Menunggu pembaruan arena Kelas 6B dari Google Sheets...
         </p>
       </div>
       <span id="lastSyncTime" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0 hidden sm:inline-block">
@@ -138,33 +138,33 @@
       <div class="flex items-center justify-between mb-4 px-1">
         <div class="flex items-center gap-2">
           <span class="text-xl">👑</span>
-          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Podium Kehormatan</h2>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Podium Kehormatan Kelas 6B</h2>
         </div>
         <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
           Top 7 Teratas
         </span>
       </div>
 
-      <!-- Baris 1: Podium Utama Juara 2 - Juara 1 - Juara 3 -->
+      <!-- Podium Utama Juara 2 - Juara 1 - Juara 3 -->
       <div id="podiumTop3" class="grid grid-cols-3 gap-2.5 sm:gap-6 items-end max-w-3xl mx-auto pt-3 px-1"></div>
 
-      <!-- Baris 2: Pilar Elite Peringkat 4 - 7 -->
+      <!-- Pilar Elite Peringkat 4 - 7 -->
       <div id="podiumTop4to7" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto mt-5 px-1"></div>
     </section>
 
-    <!-- SEKSI DAFTAR KLASEMEN LENGKAP -->
+    <!-- SEKSI KLASEMEN LENGKAP -->
     <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-slate-200/60">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3.5 border-b border-slate-100">
         <div class="flex items-center gap-2.5">
           <span class="text-xl">📊</span>
           <h2 class="font-display text-lg sm:text-xl font-bold text-slate-800">Klasemen Lengkap</h2>
           <span id="totalBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
-            0 Peserta
+            0 Siswa
           </span>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <input id="searchPlayer" type="search" placeholder="🔍 Cari nama..."
+          <input id="searchPlayer" type="search" placeholder="🔍 Cari nama siswa..."
             class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none text-xs font-semibold text-slate-700 w-full sm:w-44" />
 
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
@@ -178,14 +178,12 @@
         </div>
       </div>
 
-      <!-- Daftar Kartu Peserta -->
       <div id="leaderboardList" class="space-y-2.5"></div>
 
-      <!-- State Kosong / Loading -->
       <div id="emptyState" class="hidden text-center py-12">
-        <div id="emptyEmoji" class="text-4xl mb-2">📋</div>
-        <p id="emptyTitle" class="font-display text-base font-bold text-slate-600">Belum ada data peserta yang ditampilkan</p>
-        <p id="emptySubtitle" class="text-xs text-slate-400 mt-0.5">Pastikan URL Web App Apps Script sudah terhubung dengan benar.</p>
+        <div class="text-4xl mb-2">📋</div>
+        <p id="emptyTitle" class="font-display text-base font-bold text-slate-600">Belum ada data siswa yang ditampilkan</p>
+        <p id="emptySubtitle" class="text-xs text-slate-400 mt-0.5">Pastikan URL Web App Apps Script sudah terhubung.</p>
       </div>
     </section>
 
@@ -193,12 +191,10 @@
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI URL GOOGLE APPS SCRIPT
-    //    Ganti defaultUrl di bawah dengan URL /exec Anda jika ingin permanen
-    //    untuk semua pengunjung tanpa perlu mengisi lewat tombol ⚙️ URL.
+    // GANTI DENGAN URL WEB APP (/exec) TERBARU ANDA:
     // =========================================================================
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
-    const STORAGE_URL_KEY = 'leaderboard_gas_webapp_url_v1';
+    const DEFAULT_GAS_URL = 'TEMPEL_URL_WEB_APP_EXEC_ANDA_DI_SINI';
+    const STORAGE_URL_KEY = 'leaderboard_gas_webapp_url_6b';
 
     let gasWebAppUrl = (localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_GAS_URL).trim();
 
@@ -206,13 +202,28 @@
     let previousRanks = {};
     let rankChanges = {};
     let lastTop1Id = null;
-    let filterMode = 'all'; // Default menampilkan SEMUA peserta (1 - Akhir)
+    let filterMode = 'all';
     let soundEnabled = true;
     let isFetching = false;
 
-    // =========================================================================
-    // 2. AUDIO NOTIFIKASI HALUS SAAT PERINGKAT #1 BERGANTI
-    // =========================================================================
+    // Lencana Tingkatan Skala Ribuan
+    function getTierBadge(score) {
+      const s = Number(score) || 0;
+      if (s >= 2000) return { label: '👑 Legenda 6B', cls: 'bg-amber-100 text-amber-800 border-amber-300' };
+      if (s >= 1000) return { label: '🔥 Master Tantangan', cls: 'bg-purple-100 text-purple-800 border-purple-200' };
+      if (s >= 500)  return { label: '⚡ Ksatria Aktif', cls: 'bg-sky-100 text-sky-800 border-sky-200' };
+      return { label: '🌱 Petualang Pemula', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+    }
+
+    // Mendukung Avatar Emoji maupun URL Gambar (https://...)
+    function renderAvatarContent(avatar, sizeClass = 'text-2xl') {
+      const val = String(avatar || '🐱').trim();
+      if (/^https?:\/\//i.test(val)) {
+        return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\\'${sizeClass}\\'>🐱</span>'" />`;
+      }
+      return `<span class="${sizeClass} leading-none select-none">${escapeHtml(val)}</span>`;
+    }
+
     let audioCtx = null;
     function playChime() {
       if (!soundEnabled) return;
@@ -235,9 +246,6 @@
       } catch (e) {}
     }
 
-    // =========================================================================
-    // 3. HELPER STATUS, FORMAT & VALIDASI
-    // =========================================================================
     function isValidGasUrl(url) {
       return typeof url === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url.trim());
     }
@@ -289,40 +297,6 @@
       });
     }
 
-    // =========================================================================
-    // 4. PENGAMBILAN DATA DARI GOOGLE SHEETS (FETCH + JSONP FALLBACK)
-    // =========================================================================
-    function fetchViaJsonp(url) {
-      return new Promise((resolve, reject) => {
-        const cbName = '__lbJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
-        const script = document.createElement('script');
-        const timeout = setTimeout(() => {
-          cleanup();
-          reject(new Error('Timeout JSONP'));
-        }, 9000);
-
-        function cleanup() {
-          clearTimeout(timeout);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = function(payload) {
-          cleanup();
-          resolve(payload);
-        };
-
-        script.onerror = function() {
-          cleanup();
-          reject(new Error('Gagal memuat script JSONP'));
-        };
-
-        const sep = url.includes('?') ? '&' : '?';
-        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
-        document.body.appendChild(script);
-      });
-    }
-
     async function fetchLeaderboard(silent = false) {
       if (isFetching) return;
 
@@ -343,19 +317,11 @@
       }
 
       try {
-        let data = null;
-
-        try {
-          const res = await fetch(`${gasWebAppUrl}?t=${Date.now()}`, {
-            method: 'GET',
-            redirect: 'follow'
-          });
-          const rawText = await res.text();
-          data = JSON.parse(rawText);
-        } catch (fetchErr) {
-          // Cadangan JSONP jika fetch terblokir kebijakan lokal
-          data = await fetchViaJsonp(gasWebAppUrl);
-        }
+        const res = await fetch(`${gasWebAppUrl}?t=${Date.now()}`, {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const data = await res.json();
 
         if (data && data.status === 'success') {
           hideSetupBanner();
@@ -373,10 +339,10 @@
           players = Array.isArray(data.players)
             ? data.players.map((p, idx) => ({
                 id: String(p.id || ('P' + (idx + 1))),
-                name: String(p.name || ('Peserta ' + (idx + 1))),
+                name: String(p.name || ('Siswa ' + (idx + 1))),
                 avatar: String(p.avatar || '🐱').trim() || '🐱',
                 score: Number(p.score) || 0,
-                title: String(p.title || 'Peserta Arena').trim() || 'Peserta Arena'
+                title: String(p.title || 'Petualang 6B').trim() || 'Petualang 6B'
               }))
             : [];
 
@@ -387,18 +353,14 @@
           setSyncStatus('ok', 'Live Terhubung');
           document.getElementById('lastSyncTime').textContent = `Update ${timeStr}`;
         } else {
-          setSyncStatus('error', 'Error dari Sheets');
-          showSetupBanner(
-            'Apps Script Mengembalikan Pesan Error',
-            `Detail: <strong>${escapeHtml(data?.message || 'Tidak diketahui')}</strong>. Pastikan tab <code>Leaderboard</code> dan <code>Settings</code> tersedia.`
-          );
+          setSyncStatus('error', 'Error Sheets');
         }
       } catch (err) {
-        console.error('Gagal koneksi:', err);
+        console.error(err);
         setSyncStatus('error', 'Gagal Terhubung');
         showSetupBanner(
           'Tidak Dapat Membaca Data dari Google Apps Script',
-          'Pastikan URL berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> benar, serta di Apps Script sudah di-deploy dengan <strong>Who has access: Anyone</strong>.'
+          'Pastikan URL berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> benar dan akses Web App disetel ke <strong>Anyone</strong>.'
         );
         renderAll();
       } finally {
@@ -407,9 +369,6 @@
       }
     }
 
-    // =========================================================================
-    // 5. RENDER TAMPILAN PODIUM TOP 7 & DAFTAR KLASEMEN
-    // =========================================================================
     function renderAll() {
       const sorted = sortPlayers(players);
 
@@ -483,8 +442,8 @@
         return `
           <div class="flex flex-col items-center text-center min-w-0">
             <span class="text-2xl sm:text-3xl mb-1 ${slot.rank === 1 ? 'animate-crown' : ''}">${slot.icon}</span>
-            <div class="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-white shadow-md border-4 ${slot.ring} flex items-center justify-center text-3xl sm:text-4xl shrink-0">
-              ${slot.p.avatar}
+            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white shadow-md border-4 ${slot.ring} flex items-center justify-center overflow-hidden shrink-0">
+              ${renderAvatarContent(slot.p.avatar, 'text-3xl sm:text-4xl')}
             </div>
             <div class="mt-2 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold ${slot.pill} max-w-full truncate">
               ${escapeHtml(slot.p.name)}
@@ -522,7 +481,9 @@
               <span class="text-[10px] font-bold text-slate-400 truncate">${escapeHtml(p.title)}</span>
             </div>
             <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-2xl shrink-0">${p.avatar}</div>
+              <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center overflow-hidden shrink-0">
+                ${renderAvatarContent(p.avatar, 'text-2xl')}
+              </div>
               <div class="min-w-0">
                 <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(p.name)}</p>
                 <p class="font-display font-bold text-sm sm:text-base text-indigo-700 leading-tight">
@@ -536,7 +497,7 @@
     }
 
     function renderList(sorted, ranks) {
-      document.getElementById('totalBadge').textContent = `${sorted.length} Peserta`;
+      document.getElementById('totalBadge').textContent = `${sorted.length} Siswa`;
       const listEl = document.getElementById('leaderboardList');
       const emptyEl = document.getElementById('emptyState');
       const query = document.getElementById('searchPlayer').value.trim().toLowerCase();
@@ -552,22 +513,13 @@
       if (items.length === 0) {
         listEl.innerHTML = '';
         emptyEl.classList.remove('hidden');
-        if (sorted.length === 0) {
-          document.getElementById('emptyTitle').textContent = 'Belum ada data peserta yang terbaca';
-          document.getElementById('emptySubtitle').textContent = 'Periksa koneksi URL Web App Google Apps Script di bagian atas.';
-        } else if (query) {
-          document.getElementById('emptyTitle').textContent = `Tidak ditemukan nama "${query}"`;
-          document.getElementById('emptySubtitle').textContent = 'Coba kata kunci pencarian lain.';
-        } else {
-          document.getElementById('emptyTitle').textContent = 'Tidak ada peserta di bawah peringkat 7';
-          document.getElementById('emptySubtitle').textContent = 'Klik tab "Semua (1–Akhir)" untuk melihat seluruh peserta.';
-        }
         return;
       }
 
       emptyEl.classList.add('hidden');
       listEl.innerHTML = items.map(p => {
         const rank = ranks[p.id];
+        const tier = getTierBadge(p.score);
         const delta = rankChanges[p.id] || 0;
         const deltaBadge = delta > 0
           ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-700 w-9 text-center shrink-0">▲${delta}</span>`
@@ -592,14 +544,19 @@
                 #${rank}
               </div>
               ${deltaBadge}
-              <div class="w-11 h-11 rounded-2xl bg-indigo-50/80 flex items-center justify-center text-2xl shrink-0">
-                ${p.avatar}
+              <div class="w-11 h-11 rounded-full bg-indigo-50/80 flex items-center justify-center overflow-hidden shrink-0 border border-indigo-100">
+                ${renderAvatarContent(p.avatar, 'text-2xl')}
               </div>
               <div class="min-w-0">
                 <p class="font-bold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(p.name)}</p>
-                <span class="inline-block text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md mt-0.5">
-                  ${escapeHtml(p.title)}
-                </span>
+                <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
+                  <span class="inline-block text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md border ${tier.cls}">
+                    ${tier.label}
+                  </span>
+                  <span class="inline-block text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
+                    ${escapeHtml(p.title)}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -614,15 +571,11 @@
       }).join('');
     }
 
-    // =========================================================================
-    // 6. INISIALISASI EVENT LISTENERS
-    // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       fetchLeaderboard(false);
       setInterval(() => fetchLeaderboard(true), 4000);
 
       document.getElementById('btnRefresh').addEventListener('click', () => fetchLeaderboard(false));
-
       document.getElementById('btnSound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
@@ -633,7 +586,7 @@
         if (banner.classList.contains('hidden')) {
           showSetupBanner(
             'Pengaturan URL Web App Google Apps Script',
-            'Ubah atau perbarui URL deployment <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> yang terhubung ke spreadsheet Anda.'
+            'Ubah atau perbarui URL deployment <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> yang terhubung ke spreadsheet Kelas 6B.'
           );
         } else {
           hideSetupBanner();
