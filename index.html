@@ -8,156 +8,141 @@
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root {
-      --font-display: 'Fredoka', cursive, sans-serif;
-      --font-body: 'Plus Jakarta Sans', sans-serif;
-    }
     body {
-      font-family: var(--font-body);
-      background:
-        radial-gradient(circle at 12% 8%, rgba(253, 224, 71, 0.35) 0%, transparent 42%),
-        radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.25) 0%, transparent 45%),
-        radial-gradient(circle at 50% 95%, rgba(56, 189, 248, 0.22) 0%, transparent 50%),
-        #f8fafc;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #fef3c7 78%, #fde68a 100%);
       min-height: 100vh;
       overflow-x: hidden;
     }
-    .font-display { font-family: var(--font-display); }
+    .font-display { font-family: 'Fredoka', cursive, sans-serif; }
 
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-6px); }
+    /* Efek Judul Game Edukasi dengan Outline Gelap */
+    .game-title {
+      font-family: 'Fredoka', cursive, sans-serif;
+      color: #facc15;
+      text-shadow:
+        0 3px 0 #1e3a8a,
+        -2px -2px 0 #1e3a8a,
+        2px -2px 0 #1e3a8a,
+        -2px 2px 0 #1e3a8a,
+        2px 2px 0 #1e3a8a,
+        0 6px 14px rgba(30, 58, 138, 0.35);
     }
-    @keyframes crownBounce {
-      0%, 100% { transform: rotate(-8deg) scale(1); }
-      50% { transform: rotate(8deg) scale(1.12); }
-    }
-    @keyframes goldAura {
-      0%, 100% { box-shadow: 0 12px 28px -6px rgba(234, 179, 8, 0.45), 0 0 0 3px rgba(250, 204, 21, 0.45); }
-      50% { box-shadow: 0 18px 38px -4px rgba(234, 179, 8, 0.72), 0 0 0 5px rgba(250, 204, 21, 0.8); }
+    .game-title-sub {
+      color: #38bdf8;
     }
 
-    .animate-float { animation: floatSlow 3.4s ease-in-out infinite; }
-    .animate-crown { animation: crownBounce 2.4s ease-in-out infinite; }
-    .glow-gold { animation: goldAura 3s ease-in-out infinite; }
+    /* Pilar Silinder Podium 3D */
+    .cylinder-gold {
+      background: linear-gradient(90deg, #eab308 0%, #fef08a 35%, #facc15 70%, #ca8a04 100%);
+      border-top: 6px solid #fef9c3;
+      box-shadow: 0 14px 28px rgba(161, 98, 7, 0.35);
+    }
+    .cylinder-silver {
+      background: linear-gradient(90deg, #94a3b8 0%, #f1f5f9 35%, #cbd5e1 70%, #64748b 100%);
+      border-top: 6px solid #ffffff;
+      box-shadow: 0 12px 22px rgba(51, 65, 85, 0.25);
+    }
+    .cylinder-bronze {
+      background: linear-gradient(90deg, #c2410c 0%, #fed7aa 35%, #fb923c 70%, #9a3412 100%);
+      border-top: 6px solid #ffedd5;
+      box-shadow: 0 12px 22px rgba(124, 45, 18, 0.28);
+    }
+
+    @keyframes crownFloat {
+      0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
+      50% { transform: translateY(-6px) rotate(6deg) scale(1.1); }
+    }
+    .animate-crown { animation: crownFloat 2.4s ease-in-out infinite; }
     .rank-card { will-change: transform; }
-
-    .glass-card {
-      background: rgba(255, 255, 255, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1.5px solid rgba(255, 255, 255, 0.95);
-    }
-
-    .podium-1 { background: linear-gradient(180deg, #fef08a 0%, #facc15 55%, #eab308 100%); }
-    .podium-2 { background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 60%, #94a3b8 100%); }
-    .podium-3 { background: linear-gradient(180deg, #fed7aa 0%, #fb923c 60%, #ea580c 100%); }
   </style>
 </head>
-<body class="text-slate-800 antialiased selection:bg-amber-300 selection:text-slate-900">
+<body class="text-slate-800 antialiased">
 
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
-    <!-- BANNER KONFIGURASI URL (OTOMATIS MUNCUL JIKA URL BELUM DIISI / ERROR) -->
-    <div id="setupBanner" class="hidden mb-6 rounded-3xl bg-amber-50 border-2 border-amber-300 p-5 shadow-lg">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1">
-          <p class="font-display text-base sm:text-lg font-bold text-amber-950 flex items-center gap-2">
+    <!-- BANNER PENGATURAN URL WEB APP -->
+    <div id="setupBanner" class="hidden mb-5 rounded-3xl bg-white/95 border-4 border-amber-400 p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div>
+          <p class="font-display text-base sm:text-lg font-bold text-amber-900 flex items-center gap-2">
             <span>🔗</span>
-            <span id="setupBannerTitle">Hubungkan URL Web App Google Apps Script</span>
+            <span id="setupBannerTitle">Hubungkan URL Web App Google Apps Script Terbaru</span>
           </p>
-          <p id="setupBannerDesc" class="text-xs text-amber-800 leading-relaxed">
-            Tempelkan URL deployment Web App berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> agar papan langsung terhubung dengan Google Sheets Kelas 6B.
+          <p id="setupBannerDesc" class="text-xs text-slate-600 mt-0.5">
+            Tempel URL deployment Web App berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono text-amber-900">/exec</code> yang sudah disetel ke <strong>Anyone</strong>.
           </p>
         </div>
-        <form id="setupUrlForm" class="flex flex-col sm:flex-row gap-2 shrink-0 w-full sm:w-auto">
+        <form id="setupUrlForm" class="flex flex-col sm:flex-row gap-2 shrink-0">
           <input id="inputGasUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec"
-            class="px-3.5 py-2.5 rounded-xl bg-white border-2 border-amber-300 focus:border-indigo-500 focus:outline-none text-xs font-mono text-slate-800 w-full sm:w-80" />
+            class="px-3.5 py-2.5 rounded-2xl bg-slate-50 border-2 border-amber-300 focus:border-indigo-500 focus:outline-none text-xs font-mono text-slate-800 w-full sm:w-72" />
           <button type="submit"
-            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition active:scale-95 shrink-0">
+            class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition active:scale-95">
             Simpan & Hubungkan
           </button>
         </form>
       </div>
     </div>
 
-    <!-- HEADER ARENA -->
-    <header class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-slate-200/70 mb-5 flex flex-col md:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-4 text-center md:text-left">
-        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-3xl shadow-md shrink-0 animate-float">
-          🏆
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500 text-white">
-              <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span> LIVE
-            </span>
-            <span id="syncBadge" class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">
-              <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-sky-500 animate-pulse"></span>
-              <span id="syncText">Menghubungkan...</span>
-            </span>
-          </div>
-          <h1 id="boardTitle" class="font-display text-2xl sm:text-3xl md:text-4xl font-bold text-slate-900 tracking-tight leading-tight">
-            Klasemen Petualang Kelas 6B
-          </h1>
-        </div>
+    <!-- BARIS ATAS: LIVE BADGE, JUDUL GAME & TOMBOL AKSI -->
+    <header class="flex flex-col md:flex-row items-center justify-between gap-3 mb-3">
+      <div class="flex items-center gap-2.5">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white shadow-md border-2 border-white">
+          <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> LIVE
+        </span>
+        <span id="syncBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/90 text-sky-800 shadow-sm">
+          <span id="syncDot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
+          <span id="syncText">Menghubungkan...</span>
+        </span>
       </div>
 
-      <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
-        <button id="btnRefresh" class="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shadow-sm transition active:scale-95 flex items-center gap-1.5">
+      <h1 id="boardTitle" class="game-title text-2xl sm:text-4xl md:text-5xl font-bold text-center tracking-wide uppercase">
+        KLASEMEN PETUALANG <span class="game-title-sub">KELAS 6B</span>
+      </h1>
+
+      <div class="flex items-center gap-2">
+        <button id="btnRefresh" class="px-3 py-2 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
           <span id="refreshIcon">🔄</span>
-          <span>Segarkan</span>
+          <span>Sync</span>
         </button>
-        <button id="btnSound" title="Suara Notifikasi" class="w-10 h-10 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center">
+        <button id="btnSound" title="Suara Efek" class="w-9 h-9 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white flex items-center justify-center">
           <span id="soundIcon">🔊</span>
         </button>
-        <button id="btnToggleSetup" title="Pengaturan URL Script" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition active:scale-95 flex items-center gap-1">
-          <span>⚙️</span>
-          <span class="hidden sm:inline">URL</span>
+        <button id="btnToggleSetup" title="Ganti URL Script" class="px-3 py-2 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white">
+          ⚙️ URL
         </button>
       </div>
     </header>
 
-    <!-- TICKER KOMENTATOR LIVE -->
-    <div class="glass-card rounded-2xl px-4 py-3 mb-7 shadow-sm border-amber-200/80 bg-gradient-to-r from-amber-50/90 via-white to-indigo-50/90 flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="text-xl shrink-0">🎙️</span>
-        <p id="commentaryText" class="text-xs sm:text-sm font-bold text-slate-700 truncate">
-          Menunggu pembaruan arena Kelas 6B dari Google Sheets...
+    <!-- TICKER BERITA ARENA BIRU (SEPERTI ILUSTRASI) -->
+    <div class="rounded-2xl bg-sky-600/90 backdrop-blur-md border-2 border-sky-300/80 px-4 py-2.5 mb-6 shadow-md flex items-center justify-between gap-3 text-white">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span class="text-lg shrink-0">📣</span>
+        <p id="commentaryText" class="text-xs sm:text-sm font-bold truncate">
+          Kejar poinmu! Arena Kelas 6B siap dimulai!
         </p>
       </div>
-      <span id="lastSyncTime" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0 hidden sm:inline-block">
+      <span id="lastSyncTime" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-800/70 text-sky-100 shrink-0 hidden sm:inline-block">
         --:--:--
       </span>
     </div>
 
-    <!-- SEKSI PODIUM TOP 7 -->
-    <section class="mb-8">
-      <div class="flex items-center justify-between mb-4 px-1">
-        <div class="flex items-center gap-2">
-          <span class="text-xl">👑</span>
-          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">Podium Kehormatan Kelas 6B</h2>
-        </div>
-        <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
-          Top 7 Teratas
-        </span>
-      </div>
+    <!-- PANGGUNG PODIUM SILINDER 3D TOP 3 -->
+    <section class="mb-6">
+      <div id="podiumTop3" class="grid grid-cols-3 gap-2 sm:gap-5 items-end max-w-3xl mx-auto pt-4 px-1"></div>
 
-      <!-- Podium Utama Juara 2 - Juara 1 - Juara 3 -->
-      <div id="podiumTop3" class="grid grid-cols-3 gap-2.5 sm:gap-6 items-end max-w-3xl mx-auto pt-3 px-1"></div>
-
-      <!-- Pilar Elite Peringkat 4 - 7 -->
-      <div id="podiumTop4to7" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto mt-5 px-1"></div>
+      <!-- KARTU ELITE PERINGKAT #4 - #7 -->
+      <div id="podiumTop4to7" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5 max-w-4xl mx-auto mt-5 px-1"></div>
     </section>
 
-    <!-- SEKSI KLASEMEN LENGKAP -->
-    <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-slate-200/60">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3.5 border-b border-slate-100">
-        <div class="flex items-center gap-2.5">
-          <span class="text-xl">📊</span>
-          <h2 class="font-display text-lg sm:text-xl font-bold text-slate-800">Klasemen Lengkap</h2>
+    <!-- DAFTAR KLASEMEN LENGKAP -->
+    <section class="rounded-3xl bg-white/85 backdrop-blur-md border-2 border-white p-4 sm:p-6 shadow-xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200/80">
+        <div class="flex items-center gap-2">
+          <span class="text-xl">🏅</span>
+          <h2 class="font-display text-lg sm:text-xl font-bold text-slate-800">Papan Peringkat Kelas 6B</h2>
           <span id="totalBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
             0 Siswa
           </span>
@@ -165,13 +150,12 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <input id="searchPlayer" type="search" placeholder="🔍 Cari nama siswa..."
-            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none text-xs font-semibold text-slate-700 w-full sm:w-44" />
-
+            class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-700 w-full sm:w-44" />
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-            <button id="tabAll" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition">
+            <button id="tabAll" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm">
               Semua (1–Akhir)
             </button>
-            <button id="tabFrom8" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+            <button id="tabFrom8" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900">
               Peringkat 8+
             </button>
           </div>
@@ -180,24 +164,21 @@
 
       <div id="leaderboardList" class="space-y-2.5"></div>
 
-      <div id="emptyState" class="hidden text-center py-12">
-        <div class="text-4xl mb-2">📋</div>
-        <p id="emptyTitle" class="font-display text-base font-bold text-slate-600">Belum ada data siswa yang ditampilkan</p>
-        <p id="emptySubtitle" class="text-xs text-slate-400 mt-0.5">Pastikan URL Web App Apps Script sudah terhubung.</p>
+      <div id="emptyState" class="hidden text-center py-10">
+        <div class="text-4xl mb-2">🗺️</div>
+        <p id="emptyTitle" class="font-display text-base font-bold text-slate-700">Data siswa belum dimuat</p>
+        <p id="emptySubtitle" class="text-xs text-slate-500 mt-1">Klik tombol <strong>⚙️ URL</strong> di pojok kanan atas dan tempel URL Web App Apps Script Anda yang baru.</p>
       </div>
     </section>
 
   </div>
 
   <script>
-    // =========================================================================
-    // GANTI DENGAN URL WEB APP (/exec) TERBARU ANDA:
-    // =========================================================================
-    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
+    // TEMPEL URL WEB APP (/exec) TERBARU ANDA DI SINI:
+    const DEFAULT_GAS_URL = 'TEMPEL_URL_WEB_APP_EXEC_BARU_DI_SINI';
     const STORAGE_URL_KEY = 'leaderboard_gas_webapp_url_6b';
 
     let gasWebAppUrl = (localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_GAS_URL).trim();
-
     let players = [];
     let previousRanks = {};
     let rankChanges = {};
@@ -206,17 +187,15 @@
     let soundEnabled = true;
     let isFetching = false;
 
-    // Lencana Tingkatan Skala Ribuan
     function getTierBadge(score) {
       const s = Number(score) || 0;
-      if (s >= 2000) return { label: '👑 Legenda 6B', cls: 'bg-amber-100 text-amber-800 border-amber-300' };
-      if (s >= 1000) return { label: '🔥 Master Tantangan', cls: 'bg-purple-100 text-purple-800 border-purple-200' };
-      if (s >= 500)  return { label: '⚡ Ksatria Aktif', cls: 'bg-sky-100 text-sky-800 border-sky-200' };
-      return { label: '🌱 Petualang Pemula', cls: 'bg-emerald-100 text-emerald-800 border-emerald-200' };
+      if (s >= 2000) return { label: '👑 Legenda 6B', cls: 'bg-gradient-to-r from-amber-400 to-orange-500 text-white' };
+      if (s >= 1000) return { label: '🔮 Master Tantangan', cls: 'bg-purple-600 text-white' };
+      if (s >= 500)  return { label: '⚡ Ksatria Aktif', cls: 'bg-sky-500 text-white' };
+      return { label: '🌱 Petualang Pemula', cls: 'bg-emerald-500 text-white' };
     }
 
-    // Mendukung Avatar Emoji maupun URL Gambar (https://...)
-    function renderAvatarContent(avatar, sizeClass = 'text-2xl') {
+    function renderAvatar(avatar, sizeClass = 'text-3xl') {
       const val = String(avatar || '🐱').trim();
       if (/^https?:\/\//i.test(val)) {
         return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\\'${sizeClass}\\'>🐱</span>'" />`;
@@ -224,66 +203,12 @@
       return `<span class="${sizeClass} leading-none select-none">${escapeHtml(val)}</span>`;
     }
 
-    let audioCtx = null;
-    function playChime() {
-      if (!soundEnabled) return;
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        [523.25, 659.25, 783.99].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-          gain.gain.setValueAtTime(0.09, now + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.08);
-          osc.stop(now + idx * 0.08 + 0.24);
-        });
-      } catch (e) {}
-    }
-
     function isValidGasUrl(url) {
       return typeof url === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url.trim());
     }
 
-    function setSyncStatus(state, label) {
-      const badge = document.getElementById('syncBadge');
-      const dot = document.getElementById('syncDot');
-      const text = document.getElementById('syncText');
-      text.textContent = label;
-
-      if (state === 'ok') {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
-      } else if (state === 'loading') {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-500 animate-ping';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
-        dot.className = 'w-1.5 h-1.5 rounded-full bg-rose-500';
-      }
-    }
-
-    function showSetupBanner(title, desc) {
-      const banner = document.getElementById('setupBanner');
-      if (title) document.getElementById('setupBannerTitle').textContent = title;
-      if (desc) document.getElementById('setupBannerDesc').innerHTML = desc;
-      document.getElementById('inputGasUrl').value = isValidGasUrl(gasWebAppUrl) ? gasWebAppUrl : '';
-      banner.classList.remove('hidden');
-    }
-
-    function hideSetupBanner() {
-      document.getElementById('setupBanner').classList.add('hidden');
-    }
-
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      })[m]);
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
     }
 
     function formatNumber(n) {
@@ -291,45 +216,55 @@
     }
 
     function sortPlayers(list) {
-      return [...list].sort((a, b) => {
-        if (b.score !== a.score) return b.score - a.score;
-        return a.name.localeCompare(b.name, 'id');
-      });
+      return [...list].sort((a, b) => b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name, 'id'));
+    }
+
+    function setSyncStatus(state, label) {
+      const badge = document.getElementById('syncBadge');
+      const dot = document.getElementById('syncDot');
+      const text = document.getElementById('syncText');
+      text.textContent = label;
+      if (state === 'ok') {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-emerald-700 shadow-sm';
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+      } else if (state === 'loading') {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-amber-700 shadow-sm';
+        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 shadow-sm';
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+      }
+    }
+
+    function showSetupBanner() {
+      document.getElementById('inputGasUrl').value = isValidGasUrl(gasWebAppUrl) ? gasWebAppUrl : '';
+      document.getElementById('setupBanner').classList.remove('hidden');
     }
 
     async function fetchLeaderboard(silent = false) {
       if (isFetching) return;
-
       if (!isValidGasUrl(gasWebAppUrl)) {
         setSyncStatus('error', 'URL Belum Diatur');
-        showSetupBanner(
-          'URL Web App Apps Script Belum Diisi',
-          'Masukkan URL deployment Web App berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> pada kolom di samping.'
-        );
+        showSetupBanner();
         renderAll();
         return;
       }
 
       isFetching = true;
       if (!silent) {
-        setSyncStatus('loading', 'Memperbarui...');
+        setSyncStatus('loading', 'Memuat...');
         document.getElementById('refreshIcon').classList.add('animate-spin');
       }
 
       try {
-        const res = await fetch(`${gasWebAppUrl}?t=${Date.now()}`, {
-          method: 'GET',
-          redirect: 'follow'
-        });
+        const res = await fetch(`${gasWebAppUrl}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
         const data = await res.json();
 
         if (data && data.status === 'success') {
-          hideSetupBanner();
-
+          document.getElementById('setupBanner').classList.add('hidden');
           if (data.settings) {
             if (data.settings.board_title) {
               document.getElementById('boardTitle').textContent = data.settings.board_title;
-              document.title = `${data.settings.board_title} 🏆`;
             }
             if (data.settings.last_commentary) {
               document.getElementById('commentaryText').textContent = data.settings.last_commentary;
@@ -337,9 +272,9 @@
           }
 
           players = Array.isArray(data.players)
-            ? data.players.map((p, idx) => ({
-                id: String(p.id || ('P' + (idx + 1))),
-                name: String(p.name || ('Siswa ' + (idx + 1))),
+            ? data.players.map((p, i) => ({
+                id: String(p.id || ('P' + (i + 1))),
+                name: String(p.name || ('Siswa ' + (i + 1))),
                 avatar: String(p.avatar || '🐱').trim() || '🐱',
                 score: Number(p.score) || 0,
                 title: String(p.title || 'Petualang 6B').trim() || 'Petualang 6B'
@@ -347,21 +282,17 @@
             : [];
 
           renderAll();
-          const timeStr = new Date().toLocaleTimeString('id-ID', {
-            hour: '2-digit', minute: '2-digit', second: '2-digit'
-          });
+          const t = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           setSyncStatus('ok', 'Live Terhubung');
-          document.getElementById('lastSyncTime').textContent = `Update ${timeStr}`;
+          document.getElementById('lastSyncTime').textContent = `Update ${t}`;
         } else {
           setSyncStatus('error', 'Error Sheets');
+          showSetupBanner();
         }
       } catch (err) {
         console.error(err);
         setSyncStatus('error', 'Gagal Terhubung');
-        showSetupBanner(
-          'Tidak Dapat Membaca Data dari Google Apps Script',
-          'Pastikan URL berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> benar dan akses Web App disetel ke <strong>Anyone</strong>.'
-        );
+        showSetupBanner();
         renderAll();
       } finally {
         isFetching = false;
@@ -371,91 +302,62 @@
 
     function renderAll() {
       const sorted = sortPlayers(players);
-
-      const oldRects = {};
-      document.querySelectorAll('.rank-card').forEach(el => {
-        oldRects[el.dataset.id] = el.getBoundingClientRect();
-      });
-
       const currentRanks = {};
       sorted.forEach((p, i) => {
-        const rank = i + 1;
-        currentRanks[p.id] = rank;
-        if (previousRanks[p.id] !== undefined && previousRanks[p.id] !== rank) {
-          rankChanges[p.id] = previousRanks[p.id] - rank;
+        const r = i + 1;
+        currentRanks[p.id] = r;
+        if (previousRanks[p.id] !== undefined && previousRanks[p.id] !== r) {
+          rankChanges[p.id] = previousRanks[p.id] - r;
         }
       });
 
-      if (sorted.length > 0) {
-        if (lastTop1Id && lastTop1Id !== sorted[0].id) {
-          playChime();
-          if (typeof confetti === 'function') {
-            confetti({ particleCount: 75, spread: 75, origin: { y: 0.6 } });
-          }
-        }
-        lastTop1Id = sorted[0].id;
+      if (sorted.length > 0 && lastTop1Id && lastTop1Id !== sorted[0].id) {
+        if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 75, origin: { y: 0.6 } });
       }
+      if (sorted.length > 0) lastTop1Id = sorted[0].id;
 
       renderTop3(sorted.slice(0, 3));
       renderTop4to7(sorted.slice(3, 7));
       renderList(sorted, currentRanks);
-
-      requestAnimationFrame(() => {
-        document.querySelectorAll('.rank-card').forEach(el => {
-          const prev = oldRects[el.dataset.id];
-          if (!prev) return;
-          const dy = prev.top - el.getBoundingClientRect().top;
-          if (Math.abs(dy) > 1) {
-            el.style.transform = `translateY(${dy}px)`;
-            el.style.transition = 'none';
-            requestAnimationFrame(() => {
-              el.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
-              el.style.transform = '';
-            });
-          }
-        });
-      });
-
       previousRanks = currentRanks;
     }
 
     function renderTop3(top3) {
       const container = document.getElementById('podiumTop3');
-      const layout = [
-        { p: top3[1], rank: 2, height: 'h-24 sm:h-28', style: 'podium-2', icon: '🥈', pill: 'bg-slate-200 text-slate-800', ring: 'border-slate-300' },
-        { p: top3[0], rank: 1, height: 'h-32 sm:h-36', style: 'podium-1 glow-gold', icon: '👑', pill: 'bg-amber-300 text-amber-950', ring: 'border-amber-400' },
-        { p: top3[2], rank: 3, height: 'h-20 sm:h-24', style: 'podium-3', icon: '🥉', pill: 'bg-orange-200 text-orange-950', ring: 'border-orange-300' }
+      const slots = [
+        { p: top3[1], rank: 2, h: 'h-28 sm:h-32', cyl: 'cylinder-silver', badge: 'bg-slate-600 text-white', ring: 'border-slate-300' },
+        { p: top3[0], rank: 1, h: 'h-36 sm:h-44', cyl: 'cylinder-gold', badge: 'bg-amber-600 text-white', ring: 'border-amber-300' },
+        { p: top3[2], rank: 3, h: 'h-24 sm:h-28', cyl: 'cylinder-bronze', badge: 'bg-orange-800 text-white', ring: 'border-orange-300' }
       ];
 
-      container.innerHTML = layout.map(slot => {
-        if (!slot.p) {
+      container.innerHTML = slots.map(s => {
+        if (!s.p) {
           return `
-            <div class="flex flex-col items-center opacity-40">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/80 border-2 border-dashed border-slate-300 flex items-center justify-center text-xl mb-3">?</div>
-              <div class="w-full ${slot.height} rounded-t-3xl bg-white/60 border-2 border-dashed border-slate-300 flex items-center justify-center font-display font-bold text-slate-400 text-sm">
-                #${slot.rank}
-              </div>
+            <div class="flex flex-col items-center opacity-55">
+              <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white/80 border-4 border-dashed border-white flex items-center justify-center text-2xl font-bold text-slate-400 mb-2">?</div>
+              <div class="w-full ${s.h} ${s.cyl} rounded-t-3xl flex items-center justify-center font-display text-2xl font-bold text-slate-700/60">#${s.rank}</div>
             </div>
           `;
         }
-
+        const shortName = s.p.name.split(' ')[0];
         return `
           <div class="flex flex-col items-center text-center min-w-0">
-            <span class="text-2xl sm:text-3xl mb-1 ${slot.rank === 1 ? 'animate-crown' : ''}">${slot.icon}</span>
-            <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white shadow-md border-4 ${slot.ring} flex items-center justify-center overflow-hidden shrink-0">
-              ${renderAvatarContent(slot.p.avatar, 'text-3xl sm:text-4xl')}
+            ${s.rank === 1 ? '<span class="text-3xl sm:text-4xl mb-1 animate-crown">👑</span>' : '<span class="h-7 sm:h-9"></span>'}
+            <div class="relative w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg border-4 ${s.ring} flex items-center justify-center overflow-hidden z-10 -mb-3">
+              ${renderAvatar(s.p.avatar, 'text-3xl sm:text-5xl')}
             </div>
-            <div class="mt-2 px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-extrabold ${slot.pill} max-w-full truncate">
-              ${escapeHtml(slot.p.name)}
-            </div>
-            <div class="font-display font-bold text-base sm:text-xl text-slate-900 mt-0.5 mb-2.5">
-              ${formatNumber(slot.p.score)} <span class="text-[11px] font-sans font-bold text-slate-500">pts</span>
-            </div>
-            <div class="w-full ${slot.height} ${slot.style} rounded-t-3xl shadow-md border-t-2 border-white/80 flex flex-col items-center justify-center px-2">
-              <span class="font-display text-3xl sm:text-5xl font-bold text-slate-900/80 leading-none">#${slot.rank}</span>
-              <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wide text-slate-900/70 mt-1 truncate max-w-full">
-                ${escapeHtml(slot.p.title)}
+            <div class="w-full ${s.h} ${s.cyl} rounded-t-3xl pt-5 pb-3 px-2 flex flex-col items-center justify-between">
+              <span class="w-7 h-7 rounded-full ${s.badge} font-display font-bold text-xs flex items-center justify-center shadow">
+                ${s.rank}
               </span>
+              <div class="w-full">
+                <p class="font-display font-bold text-sm sm:text-lg text-slate-900 uppercase truncate" title="${escapeHtml(s.p.name)}">
+                  ${escapeHtml(shortName)}
+                </p>
+                <p class="font-extrabold text-xs sm:text-base text-slate-900/90">
+                  ${formatNumber(s.p.score)} <span class="text-[10px] font-bold">pts</span>
+                </p>
+              </div>
             </div>
           </div>
         `;
@@ -464,33 +366,26 @@
 
     function renderTop4to7(slice) {
       const container = document.getElementById('podiumTop4to7');
-      container.innerHTML = [0, 1, 2, 3].map(idx => {
-        const p = slice[idx];
-        const rank = idx + 4;
+      container.innerHTML = [0, 1, 2, 3].map(i => {
+        const p = slice[i];
+        const rank = i + 4;
         if (!p) {
-          return `
-            <div class="rounded-2xl bg-white/60 border-2 border-dashed border-slate-200 p-3.5 text-center opacity-50 flex flex-col items-center justify-center min-h-[88px]">
-              <span class="font-display font-bold text-xs text-slate-400">Kursi #${rank}</span>
-            </div>
-          `;
+          return `<div class="rounded-2xl bg-white/60 border-2 border-dashed border-white p-3 text-center text-xs font-bold text-slate-500">Kursi #${rank}</div>`;
         }
+        const pct = Math.min(100, Math.max(15, Math.round((p.score % 500) / 5)));
         return `
-          <div class="glass-card rounded-2xl p-3.5 shadow-sm border border-indigo-100/90 flex flex-col justify-between">
-            <div class="flex items-center justify-between gap-1 mb-2">
-              <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-display font-bold text-[11px]">#${rank} Elite</span>
-              <span class="text-[10px] font-bold text-slate-400 truncate">${escapeHtml(p.title)}</span>
-            </div>
-            <div class="flex items-center gap-2.5">
-              <div class="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center overflow-hidden shrink-0">
-                ${renderAvatarContent(p.avatar, 'text-2xl')}
+          <div class="rounded-2xl bg-white/95 border-2 border-amber-200 p-3 shadow-md flex flex-col justify-between">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="font-display font-bold text-xs text-indigo-700">#${rank}</span>
+                <span class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(p.name.split(' ')[0])}</span>
               </div>
-              <div class="min-w-0">
-                <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(p.name)}</p>
-                <p class="font-display font-bold text-sm sm:text-base text-indigo-700 leading-tight">
-                  ${formatNumber(p.score)} <span class="text-[10px] font-sans font-bold text-slate-400">pts</span>
-                </p>
-              </div>
+              <span class="text-sm">⭐</span>
             </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden mb-1">
+              <div class="h-full bg-gradient-to-r from-emerald-400 to-green-500 rounded-full" style="width: ${pct}%"></div>
+            </div>
+            <p class="text-[11px] font-extrabold text-right text-slate-600">${formatNumber(p.score)} pts</p>
           </div>
         `;
       }).join('');
@@ -500,15 +395,10 @@
       document.getElementById('totalBadge').textContent = `${sorted.length} Siswa`;
       const listEl = document.getElementById('leaderboardList');
       const emptyEl = document.getElementById('emptyState');
-      const query = document.getElementById('searchPlayer').value.trim().toLowerCase();
+      const q = document.getElementById('searchPlayer').value.trim().toLowerCase();
 
       let items = filterMode === 'from8' ? sorted.slice(7) : sorted;
-      if (query) {
-        items = items.filter(p =>
-          p.name.toLowerCase().includes(query) ||
-          p.title.toLowerCase().includes(query)
-        );
-      }
+      if (q) items = items.filter(p => p.name.toLowerCase().includes(q) || p.title.toLowerCase().includes(q));
 
       if (items.length === 0) {
         listEl.innerHTML = '';
@@ -521,50 +411,33 @@
         const rank = ranks[p.id];
         const tier = getTierBadge(p.score);
         const delta = rankChanges[p.id] || 0;
-        const deltaBadge = delta > 0
-          ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-700 w-9 text-center shrink-0">▲${delta}</span>`
+        const arrow = delta > 0
+          ? `<span class="text-emerald-600 font-extrabold text-xs">▲${delta}</span>`
           : delta < 0
-            ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold bg-rose-100 text-rose-700 w-9 text-center shrink-0">▼${Math.abs(delta)}</span>`
-            : `<span class="text-[11px] font-bold text-slate-300 w-9 text-center shrink-0">—</span>`;
-
-        const rankStyle = rank === 1
-          ? 'bg-amber-300 text-amber-950'
-          : rank === 2
-            ? 'bg-slate-200 text-slate-800'
-            : rank === 3
-              ? 'bg-orange-200 text-orange-950'
-              : rank <= 7
-                ? 'bg-indigo-100 text-indigo-700'
-                : 'bg-slate-100 text-slate-700';
+            ? `<span class="text-rose-500 font-extrabold text-xs">▼${Math.abs(delta)}</span>`
+            : `<span class="text-emerald-500 font-extrabold text-xs">▲</span>`;
 
         return `
-          <div data-id="${p.id}" class="rank-card flex items-center justify-between gap-3 p-3 sm:p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:border-indigo-200 transition">
-            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl ${rankStyle} font-display font-bold text-sm flex items-center justify-center shrink-0">
-                #${rank}
-              </div>
-              ${deltaBadge}
-              <div class="w-11 h-11 rounded-full bg-indigo-50/80 flex items-center justify-center overflow-hidden shrink-0 border border-indigo-100">
-                ${renderAvatarContent(p.avatar, 'text-2xl')}
+          <div data-id="${p.id}" class="rank-card flex items-center justify-between gap-3 px-4 py-3 rounded-full bg-white border-2 border-amber-100 shadow-sm hover:border-indigo-300 transition">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-7 text-center font-display font-bold text-base text-slate-700 shrink-0">${rank}</span>
+              <div class="w-10 h-10 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center overflow-hidden shrink-0">
+                ${renderAvatar(p.avatar, 'text-2xl')}
               </div>
               <div class="min-w-0">
                 <p class="font-bold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(p.name)}</p>
-                <div class="flex flex-wrap items-center gap-1.5 mt-0.5">
-                  <span class="inline-block text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-md border ${tier.cls}">
-                    ${tier.label}
-                  </span>
-                  <span class="inline-block text-[10px] sm:text-[11px] font-semibold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">
-                    ${escapeHtml(p.title)}
-                  </span>
-                </div>
+                <p class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(p.title)}</p>
               </div>
             </div>
 
-            <div class="text-right shrink-0 pl-2">
-              <span class="font-display font-bold text-lg sm:text-2xl text-indigo-700 block leading-none">
-                ${formatNumber(p.score)}
+            <div class="flex items-center gap-2 sm:gap-4 shrink-0">
+              <span class="hidden sm:inline-block px-3 py-1 rounded-full text-[11px] font-extrabold shadow-sm ${tier.cls}">
+                ${tier.label}
               </span>
-              <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400">poin</span>
+              ${arrow}
+              <span class="font-display font-bold text-base sm:text-xl text-slate-900 min-w-[78px] text-right">
+                ${formatNumber(p.score)} <span class="text-xs font-sans font-bold text-slate-500">pts</span>
+              </span>
             </div>
           </div>
         `;
@@ -576,52 +449,36 @@
       setInterval(() => fetchLeaderboard(true), 4000);
 
       document.getElementById('btnRefresh').addEventListener('click', () => fetchLeaderboard(false));
-      document.getElementById('btnSound').addEventListener('click', () => {
-        soundEnabled = !soundEnabled;
-        document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-      });
-
       document.getElementById('btnToggleSetup').addEventListener('click', () => {
-        const banner = document.getElementById('setupBanner');
-        if (banner.classList.contains('hidden')) {
-          showSetupBanner(
-            'Pengaturan URL Web App Google Apps Script',
-            'Ubah atau perbarui URL deployment <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> yang terhubung ke spreadsheet Kelas 6B.'
-          );
-        } else {
-          hideSetupBanner();
-        }
+        const b = document.getElementById('setupBanner');
+        if (b.classList.contains('hidden')) showSetupBanner();
+        else b.classList.add('hidden');
       });
 
       document.getElementById('setupUrlForm').addEventListener('submit', e => {
         e.preventDefault();
         const val = document.getElementById('inputGasUrl').value.trim();
         if (!isValidGasUrl(val)) {
-          alert('Format URL tidak valid. Pastikan diawali https://script.google.com/macros/s/ dan diakhiri /exec');
+          alert('URL tidak valid. Pastikan diawali https://script.google.com/macros/s/ dan diakhiri /exec');
           return;
         }
         gasWebAppUrl = val;
         localStorage.setItem(STORAGE_URL_KEY, val);
-        hideSetupBanner();
+        document.getElementById('setupBanner').classList.add('hidden');
         fetchLeaderboard(false);
       });
 
       document.getElementById('searchPlayer').addEventListener('input', () => renderAll());
-
-      const tabAll = document.getElementById('tabAll');
-      const tabFrom8 = document.getElementById('tabFrom8');
-
-      tabAll.addEventListener('click', () => {
+      document.getElementById('tabAll').addEventListener('click', () => {
         filterMode = 'all';
-        tabAll.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
-        tabFrom8.className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('tabAll').className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm';
+        document.getElementById('tabFrom8').className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600';
         renderAll();
       });
-
-      tabFrom8.addEventListener('click', () => {
+      document.getElementById('tabFrom8').addEventListener('click', () => {
         filterMode = 'from8';
-        tabFrom8.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
-        tabAll.className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('tabFrom8').className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm';
+        document.getElementById('tabAll').className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600';
         renderAll();
       });
     });
