@@ -159,9 +159,9 @@
 
   <script>
     // =========================================================
-    // KONFIGURASI URL GOOGLE APPS SCRIPT
+    // TEMPELKAN URL WEB APP (/exec) TERBARU ANDA DI SINI:
     // =========================================================
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
+    const GAS_WEB_APP_URL = 'TEMPEL_URL_WEB_APP_EXEC_BARU_DI_SINI';
 
     let players = [];
     let previousRanks = {};
@@ -170,7 +170,6 @@
     let filterMode = 'from8';
     let soundEnabled = true;
 
-    // Audio Notifikasi Halus saat Peringkat 1 Berganti
     let audioCtx = null;
     function playChime() {
       if (!soundEnabled) return;
@@ -270,7 +269,6 @@
     function renderAll() {
       const sorted = sortPlayers(players);
 
-      // Rekam posisi lama untuk animasi FLIP
       const oldRects = {};
       document.querySelectorAll('.rank-card').forEach(el => {
         oldRects[el.dataset.id] = el.getBoundingClientRect();
@@ -285,7 +283,6 @@
         }
       });
 
-      // Efek konfeti jika pemimpin puncak (#1) berganti
       if (sorted.length > 0) {
         if (lastTop1Id && lastTop1Id !== sorted[0].id) {
           playChime();
@@ -300,7 +297,6 @@
       renderTop4to7(sorted.slice(3, 7));
       renderList(sorted, currentRanks);
 
-      // Jalankan animasi pergeseran kartu
       requestAnimationFrame(() => {
         document.querySelectorAll('.rank-card').forEach(el => {
           const prev = oldRects[el.dataset.id];
