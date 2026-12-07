@@ -17,9 +17,9 @@
     body {
       font-family: var(--font-body);
       background:
-        radial-gradient(circle at 12% 10%, rgba(253, 224, 71, 0.35) 0%, transparent 40%),
-        radial-gradient(circle at 88% 15%, rgba(129, 140, 248, 0.28) 0%, transparent 45%),
-        radial-gradient(circle at 50% 90%, rgba(244, 114, 182, 0.22) 0%, transparent 50%),
+        radial-gradient(circle at 10% 8%, rgba(253, 224, 71, 0.32) 0%, transparent 42%),
+        radial-gradient(circle at 90% 12%, rgba(99, 102, 241, 0.24) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(244, 114, 182, 0.2) 0%, transparent 50%),
         #f8fafc;
       min-height: 100vh;
       overflow-x: hidden;
@@ -35,17 +35,17 @@
       50% { transform: rotate(8deg) scale(1.12); }
     }
     @keyframes goldAura {
-      0%, 100% { box-shadow: 0 12px 30px -6px rgba(234, 179, 8, 0.45), 0 0 0 3px rgba(250, 204, 21, 0.4); }
-      50% { box-shadow: 0 18px 40px -4px rgba(234, 179, 8, 0.7), 0 0 0 5px rgba(250, 204, 21, 0.75); }
+      0%, 100% { box-shadow: 0 12px 28px -6px rgba(234, 179, 8, 0.45), 0 0 0 3px rgba(250, 204, 21, 0.45); }
+      50% { box-shadow: 0 18px 38px -4px rgba(234, 179, 8, 0.72), 0 0 0 5px rgba(250, 204, 21, 0.8); }
     }
 
-    .animate-float { animation: floatSlow 3.5s ease-in-out infinite; }
+    .animate-float { animation: floatSlow 3.4s ease-in-out infinite; }
     .animate-crown { animation: crownBounce 2.4s ease-in-out infinite; }
     .glow-gold { animation: goldAura 3s ease-in-out infinite; }
     .rank-card { will-change: transform; }
 
-    .card-surface {
-      background: rgba(255, 255, 255, 0.9);
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
       border: 1.5px solid rgba(255, 255, 255, 0.95);
@@ -56,18 +56,41 @@
     .podium-3 { background: linear-gradient(180deg, #fed7aa 0%, #fb923c 60%, #ea580c 100%); }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="text-slate-800 antialiased selection:bg-amber-300 selection:text-slate-900">
 
   <div class="max-w-5xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
 
+    <!-- BANNER SETUP URL WEB APP (MUNCUL OTOMATIS JIKA URL BELUM DIISI / ERROR) -->
+    <div id="setupBanner" class="hidden mb-6 rounded-3xl bg-amber-50 border-2 border-amber-300 p-5 shadow-lg">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="space-y-1">
+          <p class="font-display text-base sm:text-lg font-bold text-amber-950 flex items-center gap-2">
+            <span>🔗</span>
+            <span id="setupBannerTitle">Hubungkan URL Web App Google Apps Script</span>
+          </p>
+          <p id="setupBannerDesc" class="text-xs text-amber-800 leading-relaxed">
+            Tempelkan URL deployment Web App Anda yang berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> agar papan klasemen langsung menarik data dari Google Sheets.
+          </p>
+        </div>
+        <form id="setupUrlForm" class="flex flex-col sm:flex-row gap-2 shrink-0 w-full sm:w-auto">
+          <input id="inputGasUrl" type="url" required placeholder="https://script.google.com/macros/s/.../exec"
+            class="px-3.5 py-2.5 rounded-xl bg-white border-2 border-amber-300 focus:border-indigo-500 focus:outline-none text-xs font-mono text-slate-800 w-full sm:w-80" />
+          <button type="submit"
+            class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-md transition active:scale-95 shrink-0">
+            Simpan & Hubungkan
+          </button>
+        </form>
+      </div>
+    </div>
+
     <!-- HEADER UTAMA -->
-    <header class="card-surface rounded-3xl p-5 sm:p-6 shadow-lg shadow-slate-200/70 mb-5 flex flex-col sm:flex-row items-center justify-between gap-4">
-      <div class="flex items-center gap-4 text-center sm:text-left">
+    <header class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-slate-200/70 mb-5 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-4 text-center md:text-left">
         <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-3xl shadow-md shrink-0 animate-float">
           🏆
         </div>
         <div>
-          <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2 mb-1">
+          <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-1">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold uppercase tracking-wider bg-rose-500 text-white">
               <span class="w-1.5 h-1.5 rounded-full bg-white animate-ping"></span> LIVE
             </span>
@@ -82,7 +105,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex flex-wrap items-center justify-center gap-2 shrink-0">
         <button id="btnRefresh" class="px-3.5 py-2.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-xs shadow-sm transition active:scale-95 flex items-center gap-1.5">
           <span id="refreshIcon">🔄</span>
           <span>Segarkan</span>
@@ -90,15 +113,19 @@
         <button id="btnSound" title="Suara Notifikasi" class="w-10 h-10 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold text-sm shadow-sm transition active:scale-95 flex items-center justify-center">
           <span id="soundIcon">🔊</span>
         </button>
+        <button id="btnToggleSetup" title="Pengaturan URL Script" class="px-3 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs transition active:scale-95 flex items-center gap-1">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">URL</span>
+        </button>
       </div>
     </header>
 
     <!-- TICKER KOMENTATOR LIVE -->
-    <div class="card-surface rounded-2xl px-4 py-3 mb-7 shadow-sm border-amber-200/80 bg-gradient-to-r from-amber-50/90 via-white to-indigo-50/90 flex items-center justify-between gap-3">
+    <div class="glass-card rounded-2xl px-4 py-3 mb-7 shadow-sm border-amber-200/80 bg-gradient-to-r from-amber-50/90 via-white to-indigo-50/90 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
         <span class="text-xl shrink-0">🎙️</span>
         <p id="commentaryText" class="text-xs sm:text-sm font-bold text-slate-700 truncate">
-          Memuat pembaruan arena dari Google Sheets...
+          Menunggu pembaruan arena dari Google Sheets...
         </p>
       </div>
       <span id="lastSyncTime" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0 hidden sm:inline-block">
@@ -118,16 +145,16 @@
         </span>
       </div>
 
-      <!-- Podium Utama: Juara 2 - Juara 1 - Juara 3 -->
-      <div id="podiumTop3" class="grid grid-cols-3 gap-3 sm:gap-6 items-end max-w-3xl mx-auto pt-3 px-1"></div>
+      <!-- Baris 1: Podium Utama Juara 2 - Juara 1 - Juara 3 -->
+      <div id="podiumTop3" class="grid grid-cols-3 gap-2.5 sm:gap-6 items-end max-w-3xl mx-auto pt-3 px-1"></div>
 
-      <!-- Pilar Elite: Peringkat 4 - 7 -->
+      <!-- Baris 2: Pilar Elite Peringkat 4 - 7 -->
       <div id="podiumTop4to7" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto mt-5 px-1"></div>
     </section>
 
     <!-- SEKSI DAFTAR KLASEMEN LENGKAP -->
-    <section class="card-surface rounded-3xl p-5 sm:p-6 shadow-lg shadow-slate-200/60">
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-100">
+    <section class="glass-card rounded-3xl p-5 sm:p-6 shadow-lg shadow-slate-200/60">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3.5 border-b border-slate-100">
         <div class="flex items-center gap-2.5">
           <span class="text-xl">📊</span>
           <h2 class="font-display text-lg sm:text-xl font-bold text-slate-800">Klasemen Lengkap</h2>
@@ -136,40 +163,56 @@
           </span>
         </div>
 
-        <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-          <button id="tabFrom8" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition">
-            Peringkat 8+
-          </button>
-          <button id="tabAll" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
-            Semua (1–Akhir)
-          </button>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="searchPlayer" type="search" placeholder="🔍 Cari nama..."
+            class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 focus:border-indigo-500 focus:bg-white focus:outline-none text-xs font-semibold text-slate-700 w-full sm:w-44" />
+
+          <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
+            <button id="tabAll" class="px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition">
+              Semua (1–Akhir)
+            </button>
+            <button id="tabFrom8" class="px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
+              Peringkat 8+
+            </button>
+          </div>
         </div>
       </div>
 
+      <!-- Daftar Kartu Peserta -->
       <div id="leaderboardList" class="space-y-2.5"></div>
 
+      <!-- State Kosong / Loading -->
       <div id="emptyState" class="hidden text-center py-12">
-        <div class="text-4xl mb-2">✨</div>
-        <p class="font-display text-base font-bold text-slate-600">Tidak ada peserta tambahan di bawah peringkat 7</p>
-        <p class="text-xs text-slate-400 mt-0.5">Klik tab "Semua (1–Akhir)" untuk melihat seluruh peserta.</p>
+        <div id="emptyEmoji" class="text-4xl mb-2">📋</div>
+        <p id="emptyTitle" class="font-display text-base font-bold text-slate-600">Belum ada data peserta yang ditampilkan</p>
+        <p id="emptySubtitle" class="text-xs text-slate-400 mt-0.5">Pastikan URL Web App Apps Script sudah terhubung dengan benar.</p>
       </div>
     </section>
 
   </div>
 
   <script>
-    // =========================================================
-    // TEMPELKAN URL WEB APP (/exec) TERBARU ANDA DI SINI:
-    // =========================================================
-    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
+    // =========================================================================
+    // 1. KONFIGURASI URL GOOGLE APPS SCRIPT
+    //    Ganti defaultUrl di bawah dengan URL /exec Anda jika ingin permanen
+    //    untuk semua pengunjung tanpa perlu mengisi lewat tombol ⚙️ URL.
+    // =========================================================================
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
+    const STORAGE_URL_KEY = 'leaderboard_gas_webapp_url_v1';
+
+    let gasWebAppUrl = (localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_GAS_URL).trim();
 
     let players = [];
     let previousRanks = {};
     let rankChanges = {};
     let lastTop1Id = null;
-    let filterMode = 'from8';
+    let filterMode = 'all'; // Default menampilkan SEMUA peserta (1 - Akhir)
     let soundEnabled = true;
+    let isFetching = false;
 
+    // =========================================================================
+    // 2. AUDIO NOTIFIKASI HALUS SAAT PERINGKAT #1 BERGANTI
+    // =========================================================================
     let audioCtx = null;
     function playChime() {
       if (!soundEnabled) return;
@@ -182,14 +225,21 @@
           const gain = audioCtx.createGain();
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-          gain.gain.setValueAtTime(0.1, now + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.25);
+          gain.gain.setValueAtTime(0.09, now + idx * 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(now + idx * 0.08);
-          osc.stop(now + idx * 0.08 + 0.25);
+          osc.stop(now + idx * 0.08 + 0.24);
         });
       } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. HELPER STATUS, FORMAT & VALIDASI
+    // =========================================================================
+    function isValidGasUrl(url) {
+      return typeof url === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/.+\/exec/.test(url.trim());
     }
 
     function setSyncStatus(state, label) {
@@ -197,6 +247,7 @@
       const dot = document.getElementById('syncDot');
       const text = document.getElementById('syncText');
       text.textContent = label;
+
       if (state === 'ok') {
         badge.className = 'inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
         dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-500';
@@ -209,8 +260,22 @@
       }
     }
 
+    function showSetupBanner(title, desc) {
+      const banner = document.getElementById('setupBanner');
+      if (title) document.getElementById('setupBannerTitle').textContent = title;
+      if (desc) document.getElementById('setupBannerDesc').innerHTML = desc;
+      document.getElementById('inputGasUrl').value = isValidGasUrl(gasWebAppUrl) ? gasWebAppUrl : '';
+      banner.classList.remove('hidden');
+    }
+
+    function hideSetupBanner() {
+      document.getElementById('setupBanner').classList.add('hidden');
+    }
+
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      })[m]);
     }
 
     function formatNumber(n) {
@@ -218,19 +283,83 @@
     }
 
     function sortPlayers(list) {
-      return [...list].sort((a, b) => b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name));
+      return [...list].sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return a.name.localeCompare(b.name, 'id');
+      });
+    }
+
+    // =========================================================================
+    // 4. PENGAMBILAN DATA DARI GOOGLE SHEETS (FETCH + JSONP FALLBACK)
+    // =========================================================================
+    function fetchViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__lbJsonp_' + Date.now() + '_' + Math.floor(Math.random() * 9999);
+        const script = document.createElement('script');
+        const timeout = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout JSONP'));
+        }, 9000);
+
+        function cleanup() {
+          clearTimeout(timeout);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(payload) {
+          cleanup();
+          resolve(payload);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Gagal memuat script JSONP'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
     }
 
     async function fetchLeaderboard(silent = false) {
+      if (isFetching) return;
+
+      if (!isValidGasUrl(gasWebAppUrl)) {
+        setSyncStatus('error', 'URL Belum Diatur');
+        showSetupBanner(
+          'URL Web App Apps Script Belum Diisi',
+          'Masukkan URL deployment Web App berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> pada kolom di samping.'
+        );
+        renderAll();
+        return;
+      }
+
+      isFetching = true;
       if (!silent) {
         setSyncStatus('loading', 'Memperbarui...');
         document.getElementById('refreshIcon').classList.add('animate-spin');
       }
+
       try {
-        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { redirect: 'follow' });
-        const data = await res.json();
+        let data = null;
+
+        try {
+          const res = await fetch(`${gasWebAppUrl}?t=${Date.now()}`, {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          const rawText = await res.text();
+          data = JSON.parse(rawText);
+        } catch (fetchErr) {
+          // Cadangan JSONP jika fetch terblokir kebijakan lokal
+          data = await fetchViaJsonp(gasWebAppUrl);
+        }
 
         if (data && data.status === 'success') {
+          hideSetupBanner();
+
           if (data.settings) {
             if (data.settings.board_title) {
               document.getElementById('boardTitle').textContent = data.settings.board_title;
@@ -242,30 +371,45 @@
           }
 
           players = Array.isArray(data.players)
-            ? data.players.map(p => ({
-                id: String(p.id),
-                name: String(p.name),
-                avatar: String(p.avatar || '🐱'),
+            ? data.players.map((p, idx) => ({
+                id: String(p.id || ('P' + (idx + 1))),
+                name: String(p.name || ('Peserta ' + (idx + 1))),
+                avatar: String(p.avatar || '🐱').trim() || '🐱',
                 score: Number(p.score) || 0,
-                title: String(p.title || 'Peserta Arena')
+                title: String(p.title || 'Peserta Arena').trim() || 'Peserta Arena'
               }))
             : [];
 
           renderAll();
-          const timeStr = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          const timeStr = new Date().toLocaleTimeString('id-ID', {
+            hour: '2-digit', minute: '2-digit', second: '2-digit'
+          });
           setSyncStatus('ok', 'Live Terhubung');
           document.getElementById('lastSyncTime').textContent = `Update ${timeStr}`;
         } else {
-          setSyncStatus('error', 'Gagal Memuat');
+          setSyncStatus('error', 'Error dari Sheets');
+          showSetupBanner(
+            'Apps Script Mengembalikan Pesan Error',
+            `Detail: <strong>${escapeHtml(data?.message || 'Tidak diketahui')}</strong>. Pastikan tab <code>Leaderboard</code> dan <code>Settings</code> tersedia.`
+          );
         }
       } catch (err) {
-        console.error(err);
-        setSyncStatus('error', 'Terputus');
+        console.error('Gagal koneksi:', err);
+        setSyncStatus('error', 'Gagal Terhubung');
+        showSetupBanner(
+          'Tidak Dapat Membaca Data dari Google Apps Script',
+          'Pastikan URL berakhiran <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> benar, serta di Apps Script sudah di-deploy dengan <strong>Who has access: Anyone</strong>.'
+        );
+        renderAll();
       } finally {
+        isFetching = false;
         document.getElementById('refreshIcon').classList.remove('animate-spin');
       }
     }
 
+    // =========================================================================
+    // 5. RENDER TAMPILAN PODIUM TOP 7 & DAFTAR KLASEMEN
+    // =========================================================================
     function renderAll() {
       const sorted = sortPlayers(players);
 
@@ -276,10 +420,10 @@
 
       const currentRanks = {};
       sorted.forEach((p, i) => {
-        const r = i + 1;
-        currentRanks[p.id] = r;
-        if (previousRanks[p.id] !== undefined && previousRanks[p.id] !== r) {
-          rankChanges[p.id] = previousRanks[p.id] - r;
+        const rank = i + 1;
+        currentRanks[p.id] = rank;
+        if (previousRanks[p.id] !== undefined && previousRanks[p.id] !== rank) {
+          rankChanges[p.id] = previousRanks[p.id] - rank;
         }
       });
 
@@ -287,7 +431,7 @@
         if (lastTop1Id && lastTop1Id !== sorted[0].id) {
           playChime();
           if (typeof confetti === 'function') {
-            confetti({ particleCount: 70, spread: 75, origin: { y: 0.6 } });
+            confetti({ particleCount: 75, spread: 75, origin: { y: 0.6 } });
           }
         }
         lastTop1Id = sorted[0].id;
@@ -328,8 +472,8 @@
         if (!slot.p) {
           return `
             <div class="flex flex-col items-center opacity-40">
-              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/70 border-2 border-dashed border-slate-300 flex items-center justify-center text-xl mb-3">?</div>
-              <div class="w-full ${slot.height} rounded-t-3xl bg-white/50 border-2 border-dashed border-slate-300 flex items-center justify-center font-display font-bold text-slate-400 text-sm">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/80 border-2 border-dashed border-slate-300 flex items-center justify-center text-xl mb-3">?</div>
+              <div class="w-full ${slot.height} rounded-t-3xl bg-white/60 border-2 border-dashed border-slate-300 flex items-center justify-center font-display font-bold text-slate-400 text-sm">
                 #${slot.rank}
               </div>
             </div>
@@ -366,13 +510,13 @@
         const rank = idx + 4;
         if (!p) {
           return `
-            <div class="rounded-2xl bg-white/50 border-2 border-dashed border-slate-200 p-3.5 text-center opacity-50 flex flex-col items-center justify-center min-h-[88px]">
+            <div class="rounded-2xl bg-white/60 border-2 border-dashed border-slate-200 p-3.5 text-center opacity-50 flex flex-col items-center justify-center min-h-[88px]">
               <span class="font-display font-bold text-xs text-slate-400">Kursi #${rank}</span>
             </div>
           `;
         }
         return `
-          <div class="card-surface rounded-2xl p-3.5 shadow-sm border border-indigo-100/90 flex flex-col justify-between">
+          <div class="glass-card rounded-2xl p-3.5 shadow-sm border border-indigo-100/90 flex flex-col justify-between">
             <div class="flex items-center justify-between gap-1 mb-2">
               <span class="px-2 py-0.5 rounded-lg bg-indigo-600 text-white font-display font-bold text-[11px]">#${rank} Elite</span>
               <span class="text-[10px] font-bold text-slate-400 truncate">${escapeHtml(p.title)}</span>
@@ -395,11 +539,29 @@
       document.getElementById('totalBadge').textContent = `${sorted.length} Peserta`;
       const listEl = document.getElementById('leaderboardList');
       const emptyEl = document.getElementById('emptyState');
-      const items = filterMode === 'from8' ? sorted.slice(7) : sorted;
+      const query = document.getElementById('searchPlayer').value.trim().toLowerCase();
+
+      let items = filterMode === 'from8' ? sorted.slice(7) : sorted;
+      if (query) {
+        items = items.filter(p =>
+          p.name.toLowerCase().includes(query) ||
+          p.title.toLowerCase().includes(query)
+        );
+      }
 
       if (items.length === 0) {
         listEl.innerHTML = '';
         emptyEl.classList.remove('hidden');
+        if (sorted.length === 0) {
+          document.getElementById('emptyTitle').textContent = 'Belum ada data peserta yang terbaca';
+          document.getElementById('emptySubtitle').textContent = 'Periksa koneksi URL Web App Google Apps Script di bagian atas.';
+        } else if (query) {
+          document.getElementById('emptyTitle').textContent = `Tidak ditemukan nama "${query}"`;
+          document.getElementById('emptySubtitle').textContent = 'Coba kata kunci pencarian lain.';
+        } else {
+          document.getElementById('emptyTitle').textContent = 'Tidak ada peserta di bawah peringkat 7';
+          document.getElementById('emptySubtitle').textContent = 'Klik tab "Semua (1–Akhir)" untuk melihat seluruh peserta.';
+        }
         return;
       }
 
@@ -413,10 +575,20 @@
             ? `<span class="px-1.5 py-0.5 rounded-md text-[11px] font-extrabold bg-rose-100 text-rose-700 w-9 text-center shrink-0">▼${Math.abs(delta)}</span>`
             : `<span class="text-[11px] font-bold text-slate-300 w-9 text-center shrink-0">—</span>`;
 
+        const rankStyle = rank === 1
+          ? 'bg-amber-300 text-amber-950'
+          : rank === 2
+            ? 'bg-slate-200 text-slate-800'
+            : rank === 3
+              ? 'bg-orange-200 text-orange-950'
+              : rank <= 7
+                ? 'bg-indigo-100 text-indigo-700'
+                : 'bg-slate-100 text-slate-700';
+
         return `
-          <div data-id="${p.id}" class="rank-card flex items-center justify-between gap-3 p-3 sm:p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:border-indigo-100 transition">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 font-display font-bold text-sm flex items-center justify-center shrink-0">
+          <div data-id="${p.id}" class="rank-card flex items-center justify-between gap-3 p-3 sm:p-3.5 rounded-2xl bg-white border border-slate-100 shadow-sm hover:border-indigo-200 transition">
+            <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl ${rankStyle} font-display font-bold text-sm flex items-center justify-center shrink-0">
                 #${rank}
               </div>
               ${deltaBadge}
@@ -442,28 +614,61 @@
       }).join('');
     }
 
+    // =========================================================================
+    // 6. INISIALISASI EVENT LISTENERS
+    // =========================================================================
     document.addEventListener('DOMContentLoaded', () => {
       fetchLeaderboard(false);
       setInterval(() => fetchLeaderboard(true), 4000);
 
       document.getElementById('btnRefresh').addEventListener('click', () => fetchLeaderboard(false));
+
       document.getElementById('btnSound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
       });
 
-      const tabFrom8 = document.getElementById('tabFrom8');
-      const tabAll = document.getElementById('tabAll');
-      tabFrom8.addEventListener('click', () => {
-        filterMode = 'from8';
-        tabFrom8.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
-        tabAll.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
-        renderAll();
+      document.getElementById('btnToggleSetup').addEventListener('click', () => {
+        const banner = document.getElementById('setupBanner');
+        if (banner.classList.contains('hidden')) {
+          showSetupBanner(
+            'Pengaturan URL Web App Google Apps Script',
+            'Ubah atau perbarui URL deployment <code class="bg-amber-100 px-1.5 py-0.5 rounded font-mono">/exec</code> yang terhubung ke spreadsheet Anda.'
+          );
+        } else {
+          hideSetupBanner();
+        }
       });
+
+      document.getElementById('setupUrlForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const val = document.getElementById('inputGasUrl').value.trim();
+        if (!isValidGasUrl(val)) {
+          alert('Format URL tidak valid. Pastikan diawali https://script.google.com/macros/s/ dan diakhiri /exec');
+          return;
+        }
+        gasWebAppUrl = val;
+        localStorage.setItem(STORAGE_URL_KEY, val);
+        hideSetupBanner();
+        fetchLeaderboard(false);
+      });
+
+      document.getElementById('searchPlayer').addEventListener('input', () => renderAll());
+
+      const tabAll = document.getElementById('tabAll');
+      const tabFrom8 = document.getElementById('tabFrom8');
+
       tabAll.addEventListener('click', () => {
         filterMode = 'all';
-        tabAll.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
-        tabFrom8.className = 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+        tabAll.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
+        tabFrom8.className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+        renderAll();
+      });
+
+      tabFrom8.addEventListener('click', () => {
+        filterMode = 'from8';
+        tabFrom8.className = 'px-3 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
+        tabAll.className = 'px-3 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
         renderAll();
       });
     });
