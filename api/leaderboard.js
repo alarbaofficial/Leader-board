@@ -1,7 +1,10 @@
 export default async function handler(req, res) {
-  const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-  const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-  const KEY = "klasemen_kelas_6b_data";
+  // GANTI dengan ID Spreadsheet Google Sheets Anda (di antara /d/ dan /edit)
+  const SPREADSHEET_ID = "TEMPEL_ID_SPREADSHEET_ANDA_DI_SINI";
+  const SHEET_NAME = "Players"; // Sesuaikan dengan nama tab bawah di Google Sheets Anda
+
+  // Opsional: URL Apps Script khusus untuk menyimpan (POST) dari halaman admin
+  const GAS_POST_URL = "https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec";
 
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
@@ -10,72 +13,63 @@ export default async function handler(req, res) {
 
   if (req.method === "OPTIONS") return res.status(200).end();
 
-  if (!REDIS_URL || !REDIS_TOKEN) {
+  try {
+    if (req.method === "POST") {
+      const payload = typeof req.body === "string" ? req.body : JSON.stringify(req.body || {});
+      const postRes = await fetch(GAS_POST_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: payload,
+        redirect: "follow",
+      });
+      const text = await postRes.text();
+      return res.status(200).send(text);
+    }
+
+    // Baca data langsung dari Google Sheets publik (100% bebas login Google)
+    const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&t=${Date.now()}`;
+    const response = await fetch(gvizUrl);
+    const rawText = await response.text();
+
+    if (rawText.trim().startsWith("<")) {
+      return res.status(403).json({
+        status: "error",
+        message: "File Google Sheets belum disetel ke 'Siapa saja yang memiliki link (Anyone with the link)'.",
+      });
+    }
+
+    // Ekstrak JSON dari pembungkus google.visualization.Query.setResponse(...)
+    const jsonString = rawText.substring(rawText.indexOf("{"), rawText.lastIndexOf("}") + 1);
+    const gvizData = JSON.parse(jsonString);
+    const rows = gvizData.table?.rows || [];
+
+    const players = rows
+      .map((row, idx) => {
+        const c = row.c || [];
+        const id = c[0]?.v ? String(c[0].v).trim() : `P${idx + 1}`;
+        const name = c[1]?.v ? String(c[1].v).trim() : "";
+        const avatar = c[2]?.v ? String(c[2].v).trim() : "🐱";
+        const score = c[3]?.v !== null && c[3]?.v !== undefined ? Number(c[3].v) : 0;
+        const title = c[4]?.v ? String(c[4].v).trim() : "Petualang 6B";
+
+        if (!name || name.toLowerCase() === "name" || name.toLowerCase() === "nama") return null;
+        return { id, name, avatar, score, title };
+      })
+      .filter(Boolean);
+
+    return res.status(200).json({
+      status: "success",
+      settings: {
+        board_title: "KLASEMEN PETUALANG KELAS 6B",
+        last_commentary: "Arena siap! Perebutan takhta Top 7 dimulai!",
+        admin_pin: "enambe",
+      },
+      players,
+    });
+  } catch (err) {
     return res.status(500).json({
       status: "error",
-      message: "Database Upstash Redis belum disambungkan di menu Storage Vercel.",
+      message: err.message || "Gagal membaca Google Sheets",
     });
-  }
-
-  async function redisCmd(args) {
-    const r = await fetch(REDIS_URL, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${REDIS_TOKEN}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(args),
-    });
-    return r.json();
-  }
-
-  const defaultData = {
-    status: "success",
-    settings: {
-      board_title: "KLASEMEN PETUALANG KELAS 6B",
-      last_commentary: "Arena siap! Perebutan takhta Top 7 dimulai!",
-      admin_pin: "enambe",
-    },
-    players: [],
-  };
-
-  try {
-    const currentRes = await redisCmd(["GET", KEY]);
-    let state = currentRes.result ? JSON.parse(currentRes.result) : defaultData;
-
-    if (req.method === "GET") {
-      return res.status(200).json(state);
-    }
-
-    if (req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const action = body.action;
-
-      if (action === "add_player" && body.player) {
-        state.players.push(body.player);
-        if (body.commentary) state.settings.last_commentary = body.commentary;
-      } else if (action === "update_score") {
-        const idx = state.players.findIndex((p) => p.id === body.id);
-        if (idx !== -1) state.players[idx].score = Number(body.score) || 0;
-        else if (body.player) state.players.push(body.player);
-        if (body.commentary) state.settings.last_commentary = body.commentary;
-      } else if (action === "update_profile") {
-        const idx = state.players.findIndex((p) => p.id === body.id);
-        if (idx !== -1) {
-          state.players[idx].name = body.name;
-          state.players[idx].title = body.title;
-          state.players[idx].avatar = body.avatar;
-        }
-      } else if (action === "delete_player") {
-        state.players = state.players.filter((p) => p.id !== body.id);
-      } else if (action === "save_settings" && body.settings) {
-        state.settings = { ...state.settings, ...body.settings };
-      }
-
-      await redisCmd(["SET", KEY, JSON.stringify(state)]);
-      return res.status(200).json(state);
-    }
-  } catch (err) {
-    return res.status(500).json({ status: "error", message: err.message });
   }
 }
