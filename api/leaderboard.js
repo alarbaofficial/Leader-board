@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
   // GANTI dengan ID Spreadsheet Google Sheets Anda (di antara /d/ dan /edit)
   const SPREADSHEET_ID = "AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3";
-  const SHEET_NAME = "Players"; // Sesuaikan dengan nama tab bawah di Google Sheets Anda
+  const SHEET_NAME = "Leader board"; // Sesuaikan dengan nama tab bawah di Google Sheets Anda
 
   // Opsional: URL Apps Script khusus untuk menyimpan (POST) dari halaman admin
   const GAS_POST_URL = "https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec";
