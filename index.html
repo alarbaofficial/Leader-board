@@ -369,10 +369,9 @@
         pct: Math.round((s / 500) * 100)
       };
     }
-
-    function renderAvatar(avatar, sizeClass = 'text-3xl') {
+function renderAvatar(avatar, sizeClass = 'text-3xl') {
       const val = String(avatar || '🐱').trim();
-      if (/^https?:\/\//i.test(val)) {
+      if (/^(https?:\/\/|data:image\/)/i.test(val)) {
         return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\\'${sizeClass}\\'>🐱</span>'" />`;
       }
       return `<span class="${sizeClass} leading-none select-none">${escapeHtml(val)}</span>`;
