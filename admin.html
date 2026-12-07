@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Admin Leaderboard 🛡️</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .font-display { font-family: 'Fredoka', cursive, sans-serif; }
+    .panel-dark {
+      background: rgba(30, 41, 59, 0.85);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.15);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- LAYAR LOGIN PIN ADMIN -->
+  <div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+    <div class="panel-dark rounded-3xl max-w-sm w-full p-7 shadow-2xl text-center">
+      <div class="w-16 h-16 rounded-2xl bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center text-3xl mx-auto mb-4">
+        🛡️
+      </div>
+      <h1 class="font-display text-2xl font-bold text-white">Portal Operator Admin</h1>
+      <p class="text-xs text-slate-400 mt-1 mb-6">Masukkan PIN untuk mengelola poin leaderboard secara real-time.</p>
+
+      <form id="loginForm" class="space-y-4">
+        <input id="pinInput" type="password" inputmode="numeric" maxlength="12" placeholder="••••" required
+          class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-center font-mono text-2xl font-extrabold tracking-[0.4em] text-white" />
+        <p id="loginError" class="hidden text-xs font-bold text-rose-400">❌ PIN tidak sesuai!</p>
+        <button type="submit" id="btnLoginSubmit"
+          class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/30 transition active:scale-95">
+          Masuk ke Ruang Kontrol
+        </button>
+      </form>
+      <p class="text-[11px] text-slate-500 mt-4">PIN default awal: <span class="text-slate-300 font-mono font-bold">1234</span></p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD KONTROL ADMIN -->
+  <div id="adminDashboard" class="hidden max-w-5xl mx-auto px-4 py-6">
+
+    <!-- Top Navbar -->
+    <header class="panel-dark rounded-3xl p-4 sm:p-5 mb-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-11 h-11 rounded-2xl bg-indigo-600 flex items-center justify-center text-xl shadow-md">🎛️</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="font-display text-lg sm:text-xl font-bold text-white">Panel Kontrol Poin</h1>
+            <span id="statusPill" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+              Terhubung
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Perubahan langsung tampil di Layar Penonton</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <a href="/" target="_blank" rel="noopener"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5">
+          <span>👁️</span>
+          <span>Buka Layar Publik</span>
+        </a>
+        <button id="btnRefreshAdmin"
+          class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200">
+          🔄 Sync
+        </button>
+        <button id="btnLogout"
+          class="px-3.5 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-xs font-bold text-rose-300">
+          Keluar
+        </button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- KOLOM KIRI (7 KOLOM): DAFTAR PESERTA & TOMBOL POIN -->
+      <section class="lg:col-span-7 panel-dark rounded-3xl p-5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <h2 class="font-display text-lg font-bold text-white">Kontrol Skor Peserta</h2>
+          <input id="searchInput" type="search" placeholder="🔍 Cari nama peserta..."
+            class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs text-white w-full sm:w-56" />
+        </div>
+
+        <div id="adminPlayerList" class="space-y-3"></div>
+      </section>
+
+      <!-- KOLOM KANAN (5 KOLOM): TAMBAH PESERTA & PENGATURAN -->
+      <aside class="lg:col-span-5 space-y-5">
+
+        <!-- Tambah Peserta -->
+        <div class="panel-dark rounded-3xl p-5">
+          <h3 class="font-display text-base font-bold text-white mb-3">➕ Tambah Peserta Baru</h3>
+          <form id="addForm" class="space-y-3">
+            <input id="newName" type="text" maxlength="26" placeholder="Nama Peserta / Tim" required
+              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <input id="newScore" type="number" value="100" step="10" placeholder="Poin Awal"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm font-bold text-white" />
+              <input id="newTitle" type="text" maxlength="22" placeholder="Julukan (opsional)"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-sm text-white" />
+            </div>
+
+            <div id="avatarGrid" class="grid grid-cols-6 gap-1.5 bg-slate-900/90 p-2 rounded-xl border border-slate-800"></div>
+
+            <button type="submit"
+              class="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm shadow-lg shadow-indigo-600/20 transition active:scale-95">
+              Simpan Peserta ke Sheets
+            </button>
+          </form>
+        </div>
+
+        <!-- Pengaturan Papan & PIN -->
+        <div class="panel-dark rounded-3xl p-5 space-y-4">
+          <h3 class="font-display text-base font-bold text-white">⚙️ Pengaturan Papan</h3>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Judul Leaderboard</label>
+            <div class="flex gap-2">
+              <input id="titleInput" type="text" maxlength="40"
+                class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs font-bold text-white" />
+              <button id="btnSaveTitle" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shrink-0">
+                Simpan
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold uppercase text-slate-400 mb-1">Ubah PIN Admin</label>
+            <div class="flex gap-2">
+              <input id="newPinInput" type="text" minlength="4" maxlength="12" placeholder="PIN Baru (min 4 digit)"
+                class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 focus:border-indigo-500 focus:outline-none text-xs font-mono text-white" />
+              <button id="btnSavePin" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs shrink-0">
+                Ubah PIN
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800 grid grid-cols-2 gap-2">
+            <button id="btnBonusAll" class="px-3 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 font-bold text-xs">
+              🌧️ Bonus Acak Semua
+            </button>
+            <button id="btnResetAll" class="px-3 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/30 text-rose-300 font-bold text-xs">
+              🔄 Reset Semua ke 0
+            </button>
+          </div>
+        </div>
+
+      </aside>
+    </div>
+  </div>
+
+  <!-- MODAL INPUT SKOR KUSTOM -->
+  <div id="customModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-sm w-full p-6 shadow-2xl">
+      <div class="flex items-center gap-3 mb-4">
+        <span id="mAvatar" class="text-4xl">🐱</span>
+        <div>
+          <h4 id="mName" class="font-display text-lg font-bold text-white">Nama Peserta</h4>
+          <p id="mCurrentScore" class="text-xs text-slate-400">Skor saat ini: 0</p>
+        </div>
+      </div>
+      <input id="mAmount" type="number" value="50"
+        class="w-full px-4 py-3 rounded-2xl bg-slate-800 border border-slate-600 text-center font-display text-2xl font-bold text-white mb-3" />
+      <div class="grid grid-cols-3 gap-2 mb-3">
+        <button data-op="add" class="m-btn py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs">+ Tambah</button>
+        <button data-op="sub" class="m-btn py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs">- Kurangi</button>
+        <button data-op="set" class="m-btn py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs">= Set Jadi</button>
+      </div>
+      <button id="btnCloseModal" class="w-full py-2 rounded-xl bg-slate-800 text-slate-400 font-bold text-xs">Batal</button>
+    </div>
+  </div>
+
+  <div id="toastBox" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================
+    // KONFIGURASI URL GOOGLE APPS SCRIPT
+    // =========================================================
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
+    const SESSION_KEY = 'leaderboard_admin_auth_v1';
+
+    const AVATARS = ['🐱','🐶','🦊','🐼','🐨','🦁','🐯','🐸','🐵','🦄','🐲','🐙','🦖','🐧','🦉','🤖','⭐','🔥'];
+    const TITLES = ['Sultan Poin','Si Paling Gas','Ninja Deadline','Sobat Ambis','Kapten Santuy','Sepuh Poin','Raja Plot Twist'];
+
+    let players = [];
+    let serverPin = '1234';
+    let selectedAvatar = AVATARS[0];
+    let modalPlayerId = null;
+
+    function toast(msg) {
+      const box = document.getElementById('toastBox');
+      const el = document.createElement('div');
+      el.className = 'bg-slate-800 border border-slate-700 text-white text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl';
+      el.textContent = msg;
+      box.appendChild(el);
+      setTimeout(() => el.remove(), 2600);
+    }
+
+    function setPill(state, text) {
+      const pill = document.getElementById('statusPill');
+      pill.textContent = text;
+      if (state === 'ok') {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else if (state === 'busy') {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30';
+      } else {
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+    }
+
+    async function loadData() {
+      setPill('busy', 'Memuat...');
+      try {
+        const res = await fetch(`${GAS_WEB_APP_URL}?t=${Date.now()}`, { redirect: 'follow' });
+        const data = await res.json();
+        if (data && data.status === 'success') {
+          if (data.settings) {
+            if (data.settings.admin_pin) serverPin = String(data.settings.admin_pin);
+            if (data.settings.board_title) {
+              const inp = document.getElementById('titleInput');
+              if (document.activeElement !== inp) inp.value = data.settings.board_title;
+            }
+          }
+          players = Array.isArray(data.players)
+            ? data.players.map(p => ({
+                id: String(p.id),
+                name: String(p.name),
+                avatar: String(p.avatar || '🐱'),
+                score: Number(p.score) || 0,
+                title: String(p.title || 'Peserta Arena')
+              }))
+            : [];
+          renderAdminList();
+          setPill('ok', 'Terhubung');
+        } else {
+          setPill('err', 'Error Sheets');
+        }
+      } catch (e) {
+        console.error(e);
+        setPill('err', 'Gagal Konek');
+      }
+    }
+
+    async function sendAction(payload) {
+      setPill('busy', 'Menyimpan...');
+      try {
+        const res = await fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (data && data.status === 'success') {
+          setPill('ok', 'Tersimpan');
+        } else {
+          setPill('err', 'Gagal Simpan');
+          toast('❌ Gagal menyimpan ke Google Sheets');
+        }
+      } catch (e) {
+        console.error(e);
+        setPill('err', 'Gagal Kirim');
+        toast('⚠️ Koneksi terputus saat menyimpan');
+      }
+    }
+
+    function renderAdminList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const sorted = [...players].sort((a, b) => b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name));
+      const filtered = q ? sorted.filter(p => p.name.toLowerCase().includes(q)) : sorted;
+
+      const list = document.getElementById('adminPlayerList');
+      if (filtered.length === 0) {
+        list.innerHTML = `<div class="text-center py-8 text-xs text-slate-400">Tidak ada peserta ditemukan.</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(p => {
+        const globalRank = sorted.findIndex(item => item.id === p.id) + 1;
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <span class="w-8 h-8 rounded-lg bg-slate-800 text-slate-300 font-display font-bold text-xs flex items-center justify-center shrink-0">
+                #${globalRank}
+              </span>
+              <span class="text-2xl shrink-0">${p.avatar}</span>
+              <div class="min-w-0">
+                <p class="font-bold text-sm text-white truncate">${escapeHtml(p.name)}</p>
+                <p class="font-display font-bold text-base text-indigo-400">${Number(p.score).toLocaleString('id-ID')} <span class="text-[10px] font-sans text-slate-400">pts</span></p>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              <button onclick="adjustScore('${p.id}', -10)" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white font-extrabold text-xs border border-rose-500/30 transition">-10</button>
+              <button onclick="adjustScore('${p.id}', -5)" class="px-2.5 py-1.5 rounded-xl bg-rose-500/20 hover:bg-rose-600 text-rose-300 hover:text-white font-extrabold text-xs border border-rose-500/30 transition">-5</button>
+              <button onclick="adjustScore('${p.id}', 5)" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-600 text-emerald-300 hover:text-white font-extrabold text-xs border border-emerald-500/30 transition">+5</button>
+              <button onclick="adjustScore('${p.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-600 text-emerald-300 hover:text-white font-extrabold text-xs border border-emerald-500/30 transition">+10</button>
+              <button onclick="adjustScore('${p.id}', 25)" class="px-2.5 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-600 text-emerald-300 hover:text-white font-extrabold text-xs border border-emerald-500/30 transition">+25</button>
+              <button onclick="openCustom('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-600 text-indigo-300 hover:text-white font-bold text-xs border border-indigo-500/30 transition" title="Input Poin Kustom">✏️</button>
+              <button onclick="deletePlayer('${p.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600 text-slate-400 hover:text-white font-bold text-xs transition" title="Hapus Peserta">🗑️</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.adjustScore = function(id, delta) {
+      const p = players.find(item => item.id === id);
+      if (!p) return;
+      p.score = Math.max(0, p.score + delta);
+      const sorted = [...players].sort((a, b) => b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name));
+      const rank = sorted.findIndex(item => item.id === id) + 1;
+      const commentary = delta >= 0
+        ? `🚀 ${p.name} bertambah +${delta} poin (Peringkat #${rank})!`
+        : `📉 ${p.name} berkurang ${Math.abs(delta)} poin (Peringkat #${rank}).`;
+
+      renderAdminList();
+      toast(`${p.name}: ${delta >= 0 ? '+' + delta : delta} poin`);
+      sendAction({
+        action: 'update_score',
+        id: p.id,
+        score: p.score,
+        player: p,
+        commentary
+      });
+    };
+
+    window.deletePlayer = function(id) {
+      const p = players.find(item => item.id === id);
+      if (!p) return;
+      if (!confirm(`Hapus peserta "${p.name}" dari leaderboard?`)) return;
+      players = players.filter(item => item.id !== id);
+      renderAdminList();
+      toast(`🗑️ ${p.name} dihapus`);
+      sendAction({ action: 'delete_player', id });
+    };
+
+    window.openCustom = function(id) {
+      const p = players.find(item => item.id === id);
+      if (!p) return;
+      modalPlayerId = id;
+      document.getElementById('mAvatar').textContent = p.avatar;
+      document.getElementById('mName').textContent = p.name;
+      document.getElementById('mCurrentScore').textContent = `Skor saat ini: ${p.score} pts`;
+      document.getElementById('mAmount').value = 50;
+      const m = document.getElementById('customModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    };
+
+    function renderAvatarGrid() {
+      const grid = document.getElementById('avatarGrid');
+      grid.innerHTML = AVATARS.map(av => `
+        <button type="button" data-av="${av}"
+          class="av-btn h-9 rounded-lg text-lg flex items-center justify-center transition ${av === selectedAvatar ? 'bg-indigo-600 scale-105' : 'bg-slate-800 hover:bg-slate-700'}">
+          ${av}
+        </button>
+      `).join('');
+      grid.querySelectorAll('.av-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedAvatar = btn.dataset.av;
+          renderAvatarGrid();
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderAvatarGrid();
+      await loadData();
+
+      // Cek sesi login
+      if (sessionStorage.getItem(SESSION_KEY) === 'true') {
+        document.getElementById('loginScreen').classList.add('hidden');
+        document.getElementById('adminDashboard').classList.remove('hidden');
+      }
+
+      document.getElementById('loginForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const entered = document.getElementById('pinInput').value.trim();
+        if (entered === serverPin) {
+          sessionStorage.setItem(SESSION_KEY, 'true');
+          document.getElementById('loginScreen').classList.add('hidden');
+          document.getElementById('adminDashboard').classList.remove('hidden');
+          document.getElementById('loginError').classList.add('hidden');
+          renderAdminList();
+        } else {
+          document.getElementById('loginError').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', () => {
+        sessionStorage.removeItem(SESSION_KEY);
+        location.reload();
+      });
+
+      document.getElementById('btnRefreshAdmin').addEventListener('click', () => loadData());
+      document.getElementById('searchInput').addEventListener('input', () => renderAdminList());
+
+      // Tambah Peserta
+      document.getElementById('addForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const name = document.getElementById('newName').value.trim();
+        const score = Math.max(0, Number(document.getElementById('newScore').value) || 0);
+        const title = document.getElementById('newTitle').value.trim() || TITLES[Math.floor(Math.random() * TITLES.length)];
+        if (!name) return;
+
+        const newPlayer = { id: 'p_' + Date.now(), name, avatar: selectedAvatar, score, title };
+        players.push(newPlayer);
+        renderAdminList();
+        toast(`✅ ${name} ditambahkan!`);
+
+        sendAction({
+          action: 'add_player',
+          player: newPlayer,
+          commentary: `🎉 ${name} resmi bergabung ke arena dengan ${score} poin!`
+        });
+
+        document.getElementById('newName').value = '';
+        document.getElementById('newTitle').value = '';
+      });
+
+      // Simpan Judul
+      document.getElementById('btnSaveTitle').addEventListener('click', () => {
+        const title = document.getElementById('titleInput').value.trim();
+        if (!title) return;
+        toast('✅ Judul papan diperbarui');
+        sendAction({ action: 'save_settings', settings: { board_title: title } });
+      });
+
+      // Ubah PIN
+      document.getElementById('btnSavePin').addEventListener('click', () => {
+        const np = document.getElementById('newPinInput').value.trim();
+        if (np.length < 4) {
+          toast('⚠️ PIN minimal 4 karakter');
+          return;
+        }
+        serverPin = np;
+        document.getElementById('newPinInput').value = '';
+        toast('🔑 PIN Admin berhasil diubah!');
+        sendAction({ action: 'save_settings', settings: { admin_pin: np } });
+      });
+
+      // Bonus Acak Semua
+      document.getElementById('btnBonusAll').addEventListener('click', () => {
+        if (!players.length) return;
+        players.forEach(p => p.score += Math.floor(Math.random() * 45) + 10);
+        const commentary = '🌧️ Hujan bonus poin acak untuk semua peserta!';
+        renderAdminList();
+        toast('🌧️ Bonus acak dikirim!');
+        sendAction({ action: 'sync_all', players, settings: { last_commentary: commentary } });
+      });
+
+      // Reset Semua ke 0
+      document.getElementById('btnResetAll').addEventListener('click', () => {
+        if (!confirm('Reset skor SEMUA peserta menjadi 0?')) return;
+        players.forEach(p => p.score = 0);
+        const commentary = '🔄 Seluruh skor telah di-reset ke 0.';
+        renderAdminList();
+        toast('🔄 Semua skor di-reset ke 0');
+        sendAction({ action: 'sync_all', players, settings: { last_commentary: commentary } });
+      });
+
+      // Modal Poin Kustom
+      document.getElementById('btnCloseModal').addEventListener('click', () => {
+        const m = document.getElementById('customModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+
+      document.querySelectorAll('.m-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const p = players.find(item => item.id === modalPlayerId);
+          if (!p) return;
+          const val = Number(document.getElementById('mAmount').value) || 0;
+          const op = btn.dataset.op;
+          if (op === 'add') adjustScore(p.id, val);
+          else if (op === 'sub') adjustScore(p.id, -Math.abs(val));
+          else if (op === 'set') adjustScore(p.id, Math.max(0, val) - p.score);
+          const m = document.getElementById('customModal');
+          m.classList.add('hidden');
+          m.classList.remove('flex');
+        });
+      });
+    });
+  </script>
+</body>
+</html>
