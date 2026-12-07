@@ -135,7 +135,23 @@
   </style>
 </head>
 <body class="text-slate-800 antialiased">
-
+<div class="flex items-center gap-1.5">
+        <button id="btnRefresh" class="px-3 py-2 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
+          <span id="refreshIcon">🔄</span>
+          <span class="hidden sm:inline">Sync</span>
+        </button>
+        <button id="btnProjector" title="Mode Proyektor Kelas" class="px-3 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm border border-indigo-400 transition active:scale-95 flex items-center gap-1">
+          <span>🖥️</span>
+          <span id="projectorLabel" class="hidden sm:inline">Proyektor</span>
+        </button>
+        <a href="admin.html" title="Portal Kontrol Guru" class="hide-in-projector px-3 py-2 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm border border-amber-200 transition active:scale-95 flex items-center gap-1">
+          <span>🔐</span>
+          <span class="hidden sm:inline">Admin</span>
+        </a>
+        <button id="btnSound" title="Efek Suara Game" class="w-9 h-9 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white flex items-center justify-center transition active:scale-95">
+          <span id="soundIcon">🔊</span>
+        </button>
+      </div>
   <!-- DEKORASI AWAN DUNIA PETUALANGAN -->
   <div class="cloud-bg cloud-1" aria-hidden="true">
     <svg width="150" height="58" viewBox="0 0 150 58" fill="none">
