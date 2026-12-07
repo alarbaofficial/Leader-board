@@ -12,12 +12,51 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(180deg, #7dd3fc 0%, #bae6fd 35%, #fef3c7 78%, #fde68a 100%);
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 26%, #bae6fd 52%, #fef3c7 82%, #fde68a 100%);
       min-height: 100vh;
       overflow-x: hidden;
+      position: relative;
     }
     .font-display { font-family: 'Fredoka', cursive, sans-serif; }
 
+    /* Awan Parallax Dunia Game */
+    @keyframes cloudDriftSlow {
+      0% { transform: translateX(-180px); }
+      100% { transform: translateX(calc(100vw + 180px)); }
+    }
+    @keyframes cloudDriftFast {
+      0% { transform: translateX(-240px); }
+      100% { transform: translateX(calc(100vw + 240px)); }
+    }
+    .cloud-bg {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.55;
+      filter: drop-shadow(0 6px 10px rgba(14, 116, 144, 0.12));
+    }
+    .cloud-1 { top: 6%; animation: cloudDriftSlow 46s linear infinite; }
+    .cloud-2 { top: 18%; animation: cloudDriftFast 34s linear infinite; animation-delay: -14s; opacity: 0.4; }
+    .cloud-3 { top: 31%; animation: cloudDriftSlow 58s linear infinite; animation-delay: -28s; opacity: 0.35; }
+
+    /* Partikel Emas Melayang di Sekitar Podium */
+    @keyframes sparkleRise {
+      0% { transform: translateY(18px) scale(0.6); opacity: 0; }
+      35% { opacity: 1; }
+      100% { transform: translateY(-75px) scale(1.15); opacity: 0; }
+    }
+    .sparkle-dot {
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fef08a 0%, #f59e0b 100%);
+      box-shadow: 0 0 10px #fde047;
+      pointer-events: none;
+      animation: sparkleRise 2.8s ease-in-out infinite;
+    }
+
+    /* Judul Game RPG Outline */
     .game-title {
       font-family: 'Fredoka', cursive, sans-serif;
       color: #facc15;
@@ -27,44 +66,102 @@
         2px -2px 0 #1e3a8a,
         -2px 2px 0 #1e3a8a,
         2px 2px 0 #1e3a8a,
-        0 6px 14px rgba(30, 58, 138, 0.35);
+        0 7px 16px rgba(30, 58, 138, 0.38);
     }
 
+    /* Pilar Silinder Podium 3D */
     .cylinder-gold {
       background: linear-gradient(90deg, #eab308 0%, #fef08a 35%, #facc15 70%, #ca8a04 100%);
       border-top: 6px solid #fef9c3;
-      box-shadow: 0 14px 28px rgba(161, 98, 7, 0.35);
+      box-shadow: 0 16px 32px rgba(161, 98, 7, 0.38), inset 0 -10px 20px rgba(161, 98, 7, 0.22);
     }
     .cylinder-silver {
       background: linear-gradient(90deg, #94a3b8 0%, #f1f5f9 35%, #cbd5e1 70%, #64748b 100%);
       border-top: 6px solid #ffffff;
-      box-shadow: 0 12px 22px rgba(51, 65, 85, 0.25);
+      box-shadow: 0 12px 24px rgba(51, 65, 85, 0.26), inset 0 -8px 16px rgba(51, 65, 85, 0.16);
     }
     .cylinder-bronze {
       background: linear-gradient(90deg, #c2410c 0%, #fed7aa 35%, #fb923c 70%, #9a3412 100%);
       border-top: 6px solid #ffedd5;
-      box-shadow: 0 12px 22px rgba(124, 45, 18, 0.28);
+      box-shadow: 0 12px 24px rgba(124, 45, 18, 0.28), inset 0 -8px 16px rgba(124, 45, 18, 0.18);
     }
+
+    /* Bingkai Avatar RPG Berdasar Level */
+    @keyframes legendGlow {
+      0%, 100% { box-shadow: 0 0 0 3px #facc15, 0 0 16px rgba(250, 204, 21, 0.85); }
+      50% { box-shadow: 0 0 0 4px #fef08a, 0 0 26px rgba(245, 158, 11, 1); }
+    }
+    .frame-legend { border: 3.5px solid #facc15; animation: legendGlow 2.2s ease-in-out infinite; }
+    .frame-master { border: 3.5px solid #a855f7; box-shadow: 0 0 12px rgba(168, 85, 247, 0.55); }
+    .frame-knight { border: 3.5px solid #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.45); }
+    .frame-novice { border: 3px solid #34d399; }
+
+    /* Pop-up +XP Melayang */
+    @keyframes xpFloatUp {
+      0% { opacity: 0; transform: translateY(10px) scale(0.7); }
+      20% { opacity: 1; transform: translateY(-4px) scale(1.12); }
+      80% { opacity: 1; transform: translateY(-28px) scale(1); }
+      100% { opacity: 0; transform: translateY(-44px) scale(0.95); }
+    }
+    .xp-popup {
+      animation: xpFloatUp 2.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes cardFlash {
+      0% { background-color: #fef08a; transform: scale(1.015); }
+      100% { background-color: #ffffff; transform: scale(1); }
+    }
+    .card-flash { animation: cardFlash 1.4s ease-out; }
 
     @keyframes crownFloat {
       0%, 100% { transform: translateY(0) rotate(-6deg) scale(1); }
-      50% { transform: translateY(-6px) rotate(6deg) scale(1.1); }
+      50% { transform: translateY(-7px) rotate(6deg) scale(1.12); }
     }
-    .animate-crown { animation: crownFloat 2.4s ease-in-out infinite; }
+    .animate-crown { animation: crownFloat 2.3s ease-in-out infinite; }
+
+    @keyframes chestBounce {
+      0%, 100% { transform: rotate(0deg) scale(1); }
+      25% { transform: rotate(-6deg) scale(1.06); }
+      75% { transform: rotate(6deg) scale(1.06); }
+    }
+    .animate-chest { animation: chestBounce 2.6s ease-in-out infinite; }
+
     .rank-card { will-change: transform; }
+
+    /* Mode Proyektor Layar Penuh */
+    body.projector-mode .hide-in-projector { display: none !important; }
+    body.projector-mode .arena-container { max-width: 72rem; padding-top: 1rem; }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
 
-  <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
+  <!-- DEKORASI AWAN DUNIA PETUALANGAN -->
+  <div class="cloud-bg cloud-1" aria-hidden="true">
+    <svg width="150" height="58" viewBox="0 0 150 58" fill="none">
+      <path d="M35 50H122C136.359 50 148 39.2548 148 26C148 13.4892 137.633 3.2188 124.374 2.0947C119.242 -1.242 112.1 0.5 106 5C98.5 -1.5 85 -1.5 76 6C67 0 53 2 47 11C43.5 9.5 39.4 9 35 9C18.4315 9 5 20.1929 5 34C5 43.2 12.8 50 35 50Z" fill="white"/>
+    </svg>
+  </div>
+  <div class="cloud-bg cloud-2" aria-hidden="true">
+    <svg width="115" height="45" viewBox="0 0 150 58" fill="none">
+      <path d="M35 50H122C136.359 50 148 39.2548 148 26C148 13.4892 137.633 3.2188 124.374 2.0947C119.242 -1.242 112.1 0.5 106 5C98.5 -1.5 85 -1.5 76 6C67 0 53 2 47 11C43.5 9.5 39.4 9 35 9C18.4315 9 5 20.1929 5 34C5 43.2 12.8 50 35 50Z" fill="white"/>
+    </svg>
+  </div>
+  <div class="cloud-bg cloud-3" aria-hidden="true">
+    <svg width="175" height="66" viewBox="0 0 150 58" fill="none">
+      <path d="M35 50H122C136.359 50 148 39.2548 148 26C148 13.4892 137.633 3.2188 124.374 2.0947C119.242 -1.242 112.1 0.5 106 5C98.5 -1.5 85 -1.5 76 6C67 0 53 2 47 11C43.5 9.5 39.4 9 35 9C18.4315 9 5 20.1929 5 34C5 43.2 12.8 50 35 50Z" fill="white"/>
+    </svg>
+  </div>
+
+  <div class="arena-container relative z-10 max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-6">
 
     <!-- HEADER ARENA -->
     <header class="flex flex-col md:flex-row items-center justify-between gap-3 mb-3">
-      <div class="flex items-center gap-2.5">
+      <div class="flex items-center gap-2">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white shadow-md border-2 border-white">
           <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> LIVE
         </span>
-        <span id="syncBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/90 text-sky-800 shadow-sm">
+        <span id="syncBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-sky-800 shadow-sm">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
           <span id="syncText">Menghubungkan...</span>
         </span>
@@ -74,32 +171,54 @@
         KLASEMEN PETUALANG KELAS 6B
       </h1>
 
-      <div class="flex items-center gap-2">
-        <button id="btnRefresh" class="px-3.5 py-2 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
+      <div class="flex items-center gap-1.5">
+        <button id="btnRefresh" class="px-3 py-2 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
           <span id="refreshIcon">🔄</span>
-          <span>Segarkan</span>
+          <span class="hidden sm:inline">Sync</span>
         </button>
-        <button id="btnSound" title="Suara Efek" class="w-9 h-9 rounded-2xl bg-white/90 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white flex items-center justify-center">
+        <button id="btnProjector" title="Mode Proyektor Kelas" class="px-3 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm border border-indigo-400 transition active:scale-95 flex items-center gap-1">
+          <span>🖥️</span>
+          <span id="projectorLabel" class="hidden sm:inline">Proyektor</span>
+        </button>
+        <button id="btnSound" title="Efek Suara Game" class="w-9 h-9 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white flex items-center justify-center transition active:scale-95">
           <span id="soundIcon">🔊</span>
         </button>
       </div>
     </header>
 
     <!-- TICKER BERITA ARENA -->
-    <div class="rounded-2xl bg-sky-600/90 backdrop-blur-md border-2 border-sky-300/80 px-4 py-2.5 mb-6 shadow-md flex items-center justify-between gap-3 text-white">
+    <div class="rounded-2xl bg-sky-700/90 backdrop-blur-md border-2 border-sky-300/80 px-4 py-2.5 mb-3 shadow-md flex items-center justify-between gap-3 text-white">
       <div class="flex items-center gap-2.5 min-w-0">
         <span class="text-lg shrink-0">📣</span>
         <p id="commentaryText" class="text-xs sm:text-sm font-bold truncate">
           Arena siap! Perebutan takhta Top 7 dimulai!
         </p>
       </div>
-      <span id="lastSyncTime" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-800/70 text-sky-100 shrink-0 hidden sm:inline-block">
+      <span id="lastSyncTime" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-sky-900/70 text-sky-100 shrink-0 hidden sm:inline-block">
         --:--:--
       </span>
     </div>
 
+    <!-- MISI PETI HARTA KARUN KELAS (COMMUNITY QUEST BAR) -->
+    <div class="rounded-2xl bg-white/90 backdrop-blur-md border-2 border-amber-300 px-4 py-2.5 mb-5 shadow-md flex items-center gap-3">
+      <div id="questChestIcon" class="text-2xl sm:text-3xl shrink-0 animate-chest select-none">🧰</div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2 mb-1">
+          <span class="font-display font-bold text-xs sm:text-sm text-amber-900 truncate">
+            ⚔️ Misi Peti Harta Karun Kelas 6B
+          </span>
+          <span id="questProgressText" class="text-[11px] sm:text-xs font-extrabold text-indigo-700 shrink-0">
+            0 / 25.000 pts
+          </span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-amber-100 border border-amber-300 overflow-hidden p-0.5">
+          <div id="questProgressBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 transition-all duration-700" style="width: 5%"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- PANGGUNG PODIUM SILINDER 3D TOP 3 -->
-    <section class="mb-6">
+    <section class="mb-6 relative">
       <div id="podiumTop3" class="grid grid-cols-3 gap-2 sm:gap-5 items-end max-w-3xl mx-auto pt-4 px-1"></div>
 
       <!-- KARTU ELITE PERINGKAT #4 - #7 -->
@@ -107,7 +226,7 @@
     </section>
 
     <!-- DAFTAR KLASEMEN LENGKAP -->
-    <section class="rounded-3xl bg-white/85 backdrop-blur-md border-2 border-white p-4 sm:p-6 shadow-xl">
+    <section class="rounded-3xl bg-white/90 backdrop-blur-md border-2 border-white p-4 sm:p-6 shadow-xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-slate-200/80">
         <div class="flex items-center gap-2">
           <span class="text-xl">🏅</span>
@@ -115,9 +234,12 @@
           <span id="totalBadge" class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
             0 Siswa
           </span>
+          <span class="hidden md:inline-block text-[11px] font-semibold text-slate-400">
+            (Klik siswa untuk melihat Kartu Karakter)
+          </span>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="hide-in-projector flex flex-wrap items-center gap-2">
           <input id="searchPlayer" type="search" placeholder="🔍 Cari nama siswa..."
             class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-700 w-full sm:w-44" />
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
@@ -142,25 +264,108 @@
 
   </div>
 
+  <!-- MODAL KARTU KOLEKSI KARAKTER SISWA (SAAT SISWA DIKLIK) -->
+  <div id="playerCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
+    <div class="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-indigo-600 via-sky-500 to-amber-100 p-1.5 shadow-2xl">
+      <div class="rounded-[22px] bg-white p-6 text-center relative overflow-hidden">
+        <button id="btnCloseCard" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">
+          ✕
+        </button>
+
+        <div id="cardRankPill" class="inline-block px-3.5 py-1 rounded-full bg-amber-300 text-amber-950 font-display font-bold text-xs mb-3 shadow-sm">
+          Peringkat #1
+        </div>
+
+        <div id="cardAvatarWrap" class="w-24 h-24 rounded-full bg-amber-50 mx-auto flex items-center justify-center overflow-hidden mb-3">
+          🐱
+        </div>
+
+        <h3 id="cardName" class="font-display text-xl font-bold text-slate-900 leading-snug">Nama Siswa</h3>
+        <p id="cardTitle" class="text-xs font-bold text-slate-500 mt-0.5">Julukan Karakter</p>
+
+        <div class="mt-3">
+          <span id="cardTierBadge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold text-white bg-purple-600 shadow-sm">
+            🔮 Master Tantangan
+          </span>
+        </div>
+
+        <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+          <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Total Perolehan Skor</p>
+          <p id="cardScore" class="font-display text-3xl font-bold text-indigo-700 mt-0.5">0 pts</p>
+
+          <div class="mt-3 text-left">
+            <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+              <span id="cardNextLevelLabel">Menuju Ksatria Aktif</span>
+              <span id="cardNextLevelPct">0%</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-200 overflow-hidden">
+              <div id="cardNextLevelBar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 to-sky-400 transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Jalur Proxy Vercel (utama) & URL Google Apps Script langsung (cadangan)
     const VERCEL_PROXY_URL = '/api/leaderboard';
     const GAS_DIRECT_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
 
     let players = [];
+    let previousScores = {};
     let previousRanks = {};
+    let previousTiers = {};
     let rankChanges = {};
+    let scoreGains = {};     // Menyimpan kenaikan poin terbaru untuk pop-up +XP!
+    let hotStreakIds = {};   // Menandai siswa yang sedang On Fire 🔥
     let lastTop1Id = null;
+    let lastQuestLevel = 0;
     let filterMode = 'all';
     let soundEnabled = true;
     let isFetching = false;
 
-    function getTierBadge(score) {
+    // Tingkatan RPG Skala Ribuan
+    function getTierInfo(score) {
       const s = Number(score) || 0;
-      if (s >= 2000) return { label: '👑 Legenda 6B', cls: 'bg-gradient-to-r from-amber-400 to-orange-500 text-white' };
-      if (s >= 1000) return { label: '🔮 Master Tantangan', cls: 'bg-purple-600 text-white' };
-      if (s >= 500)  return { label: '⚡ Ksatria Aktif', cls: 'bg-sky-500 text-white' };
-      return { label: '🌱 Petualang Pemula', cls: 'bg-emerald-500 text-white' };
+      if (s >= 2000) {
+        return {
+          level: 4,
+          label: '👑 Legenda 6B',
+          cls: 'bg-gradient-to-r from-amber-400 to-orange-500 text-white',
+          frame: 'frame-legend',
+          nextLabel: 'Tingkatan Tertinggi Tercapai!',
+          pct: 100
+        };
+      }
+      if (s >= 1000) {
+        return {
+          level: 3,
+          label: '🔮 Master Tantangan',
+          cls: 'bg-purple-600 text-white',
+          frame: 'frame-master',
+          nextLabel: `Kurang ${(2000 - s).toLocaleString('id-ID')} pts ke Legenda 6B`,
+          pct: Math.round(((s - 1000) / 1000) * 100)
+        };
+      }
+      if (s >= 500) {
+        return {
+          level: 2,
+          label: '⚡ Ksatria Aktif',
+          cls: 'bg-sky-500 text-white',
+          frame: 'frame-knight',
+          nextLabel: `Kurang ${(1000 - s).toLocaleString('id-ID')} pts ke Master`,
+          pct: Math.round(((s - 500) / 500) * 100)
+        };
+      }
+      return {
+        level: 1,
+        label: '🌱 Petualang Pemula',
+        cls: 'bg-emerald-500 text-white',
+        frame: 'frame-novice',
+        nextLabel: `Kurang ${(500 - s).toLocaleString('id-ID')} pts ke Ksatria`,
+        pct: Math.round((s / 500) * 100)
+      };
     }
 
     function renderAvatar(avatar, sizeClass = 'text-3xl') {
@@ -183,26 +388,67 @@
       return [...list].sort((a, b) => b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name, 'id'));
     }
 
+    // =========================================================================
+    // EFEK SUARA ARCADE SYNTHESIZER (KOIN, LEVEL UP & FANFARE)
+    // =========================================================================
     let audioCtx = null;
-    function playChime() {
-      if (!soundEnabled) return;
+    function getAudioCtx() {
+      if (!soundEnabled) return null;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         if (audioCtx.state === 'suspended') audioCtx.resume();
-        const now = audioCtx.currentTime;
-        [523.25, 659.25, 783.99].forEach((freq, idx) => {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-          gain.gain.setValueAtTime(0.09, now + idx * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.24);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start(now + idx * 0.08);
-          osc.stop(now + idx * 0.08 + 0.24);
-        });
-      } catch (e) {}
+        return audioCtx;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function playSoundEffect(type) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime;
+
+      const melodies = {
+        coin: [987.77, 1318.51],
+        levelup: [523.25, 659.25, 783.99, 1046.50],
+        fanfare: [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]
+      };
+      const notes = melodies[type] || melodies.coin;
+
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type === 'coin' ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+        gain.gain.setValueAtTime(0.08, now + idx * 0.075);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now + idx * 0.075);
+        osc.stop(now + idx * 0.075 + 0.22);
+      });
+    }
+
+    // Animasi Angka Skor Berputar Naik (Rolling Counter)
+    function animateRollingNumbers() {
+      document.querySelectorAll('.roll-score').forEach(el => {
+        const from = Number(el.dataset.from);
+        const to = Number(el.dataset.to);
+        if (isNaN(from) || isNaN(to) || from === to) {
+          el.textContent = formatNumber(to);
+          return;
+        }
+        const duration = 650;
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min(1, (now - start) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const current = Math.round(from + (to - from) * eased);
+          el.textContent = formatNumber(current);
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
     }
 
     function setSyncStatus(state, label) {
@@ -244,7 +490,7 @@
 
         script.onerror = function() {
           cleanup();
-          reject(new Error('Script JSONP ditolak (cek izin Anyone di Apps Script)'));
+          reject(new Error('Script JSONP ditolak'));
         };
 
         const sep = url.includes('?') ? '&' : '?';
@@ -256,9 +502,7 @@
     async function tryFetchJson(url) {
       const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
       const raw = await res.text();
-      if (raw.trim().startsWith('<')) {
-        throw new Error('AUTH_REQUIRED');
-      }
+      if (raw.trim().startsWith('<')) throw new Error('AUTH_REQUIRED');
       return JSON.parse(raw);
     }
 
@@ -273,18 +517,14 @@
 
       try {
         let data = null;
-
-        // 1. Coba lewat Proxy Vercel (/api/leaderboard)
         try {
           data = await tryFetchJson(VERCEL_PROXY_URL);
         } catch (e1) {
           if (e1.message === 'AUTH_REQUIRED') throw e1;
-          // 2. Coba langsung ke URL Google Apps Script
           try {
             data = await tryFetchJson(GAS_DIRECT_URL);
           } catch (e2) {
             if (e2.message === 'AUTH_REQUIRED') throw e2;
-            // 3. Coba jalur JSONP
             data = await fetchViaJsonp(GAS_DIRECT_URL);
           }
         }
@@ -315,20 +555,12 @@
           setSyncStatus('ok', 'Live Terhubung');
           document.getElementById('lastSyncTime').textContent = `Update ${t}`;
         } else {
-          setSyncStatus('error', 'Error dari Sheets');
-          document.getElementById('emptySubtitle').textContent = data?.message || 'Respons Apps Script tidak valid.';
+          setSyncStatus('error', 'Error Sheets');
           renderAll();
         }
       } catch (err) {
-        console.error('Detail error:', err);
-        if (err.message === 'AUTH_REQUIRED') {
-          setSyncStatus('error', 'Akses Dibatasi Login Google');
-          document.getElementById('emptyTitle').textContent = 'Web App Apps Script Meminta Login Google';
-          document.getElementById('emptySubtitle').textContent = 'Pastikan Apps Script di-deploy memakai akun @gmail.com pribadi dengan opsi Who has access: Anyone.';
-        } else {
-          setSyncStatus('error', 'Gagal Terhubung');
-          document.getElementById('emptySubtitle').textContent = 'Pastikan URL deployment Apps Script aktif dan disetel ke Anyone.';
-        }
+        console.error(err);
+        setSyncStatus('error', err.message === 'AUTH_REQUIRED' ? 'Perlu Izin Anyone' : 'Gagal Terhubung');
         renderAll();
       } finally {
         isFetching = false;
@@ -336,6 +568,9 @@
       }
     }
 
+    // =========================================================================
+    // RENDER UTAMA ARENA GAME
+    // =========================================================================
     function renderAll() {
       const sorted = sortPlayers(players);
 
@@ -345,24 +580,56 @@
       });
 
       const currentRanks = {};
+      const currentScores = {};
+      const currentTiers = {};
+      let anyScoreUp = false;
+      let anyLevelUp = false;
+
+      // Reset gain sementara per siklus render
+      scoreGains = {};
+
       sorted.forEach((p, i) => {
         const r = i + 1;
+        const tier = getTierInfo(p.score);
         currentRanks[p.id] = r;
+        currentScores[p.id] = p.score;
+        currentTiers[p.id] = tier.level;
+
         if (previousRanks[p.id] !== undefined && previousRanks[p.id] !== r) {
           rankChanges[p.id] = previousRanks[p.id] - r;
         }
+
+        if (previousScores[p.id] !== undefined && p.score > previousScores[p.id]) {
+          const diff = p.score - previousScores[p.id];
+          scoreGains[p.id] = diff;
+          hotStreakIds[p.id] = true;
+          anyScoreUp = true;
+        }
+
+        if (previousTiers[p.id] !== undefined && tier.level > previousTiers[p.id]) {
+          anyLevelUp = true;
+        }
       });
 
+      // Efek Suara & Confetti
       if (sorted.length > 0 && lastTop1Id && lastTop1Id !== sorted[0].id) {
-        playChime();
-        if (typeof confetti === 'function') confetti({ particleCount: 80, spread: 75, origin: { y: 0.6 } });
+        playSoundEffect('fanfare');
+        if (typeof confetti === 'function') confetti({ particleCount: 95, spread: 80, origin: { y: 0.58 } });
+      } else if (anyLevelUp) {
+        playSoundEffect('levelup');
+        if (typeof confetti === 'function') confetti({ particleCount: 55, spread: 65, origin: { y: 0.65 } });
+      } else if (anyScoreUp) {
+        playSoundEffect('coin');
       }
       if (sorted.length > 0) lastTop1Id = sorted[0].id;
 
+      updateCommunityQuest(sorted);
       renderTop3(sorted.slice(0, 3));
       renderTop4to7(sorted.slice(3, 7));
       renderList(sorted, currentRanks);
+      animateRollingNumbers();
 
+      // Animasi FLIP pergeseran kartu
       requestAnimationFrame(() => {
         document.querySelectorAll('.rank-card').forEach(el => {
           const prev = oldRects[el.dataset.id];
@@ -380,14 +647,34 @@
       });
 
       previousRanks = currentRanks;
+      previousScores = currentScores;
+      previousTiers = currentTiers;
+    }
+
+    // Misi Peti Harta Karun Kelas (Kelipatan 25.000 pts)
+    function updateCommunityQuest(sorted) {
+      const totalScore = sorted.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
+      const step = 25000;
+      const questLevel = Math.floor(totalScore / step);
+      const currentTarget = (questLevel + 1) * step;
+      const prevMilestone = questLevel * step;
+      const pct = Math.min(100, Math.max(4, Math.round(((totalScore - prevMilestone) / step) * 100)));
+
+      if (lastQuestLevel > 0 && questLevel > lastQuestLevel && typeof confetti === 'function') {
+        confetti({ particleCount: 110, spread: 90, origin: { y: 0.4 } });
+      }
+      if (totalScore > 0) lastQuestLevel = questLevel;
+
+      document.getElementById('questProgressText').textContent = `${formatNumber(totalScore)} / ${formatNumber(currentTarget)} pts`;
+      document.getElementById('questProgressBar').style.width = `${pct}%`;
     }
 
     function renderTop3(top3) {
       const container = document.getElementById('podiumTop3');
       const slots = [
-        { p: top3[1], rank: 2, h: 'h-28 sm:h-32', cyl: 'cylinder-silver', badge: 'bg-slate-600 text-white', ring: 'border-slate-300' },
-        { p: top3[0], rank: 1, h: 'h-36 sm:h-44', cyl: 'cylinder-gold', badge: 'bg-amber-600 text-white', ring: 'border-amber-300' },
-        { p: top3[2], rank: 3, h: 'h-24 sm:h-28', cyl: 'cylinder-bronze', badge: 'bg-orange-800 text-white', ring: 'border-orange-300' }
+        { p: top3[1], rank: 2, h: 'h-28 sm:h-32', cyl: 'cylinder-silver', badge: 'bg-slate-700 text-white' },
+        { p: top3[0], rank: 1, h: 'h-36 sm:h-44', cyl: 'cylinder-gold', badge: 'bg-amber-600 text-white' },
+        { p: top3[2], rank: 3, h: 'h-24 sm:h-28', cyl: 'cylinder-bronze', badge: 'bg-orange-800 text-white' }
       ];
 
       container.innerHTML = slots.map(s => {
@@ -400,22 +687,36 @@
           `;
         }
         const shortName = s.p.name.split(' ')[0];
+        const tier = getTierInfo(s.p.score);
+        const gain = scoreGains[s.p.id];
+        const prevVal = previousScores[s.p.id] !== undefined ? previousScores[s.p.id] : s.p.score;
+
+        const sparkles = s.rank === 1 ? `
+          <span class="sparkle-dot" style="left: 14%; bottom: 20%; animation-delay: 0s;"></span>
+          <span class="sparkle-dot" style="right: 16%; bottom: 32%; animation-delay: 0.9s;"></span>
+          <span class="sparkle-dot" style="left: 26%; bottom: 55%; animation-delay: 1.7s;"></span>
+        ` : '';
+
         return `
-          <div class="flex flex-col items-center text-center min-w-0">
+          <div onclick="openPlayerCard('${s.p.id}')" class="relative cursor-pointer group flex flex-col items-center text-center min-w-0">
+            ${sparkles}
+            ${gain ? `<div class="xp-popup absolute -top-4 z-30 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-xs shadow-lg border border-white">+${formatNumber(gain)} XP!</div>` : ''}
             ${s.rank === 1 ? '<span class="text-3xl sm:text-4xl mb-1 animate-crown">👑</span>' : '<span class="h-7 sm:h-9"></span>'}
-            <div class="relative w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg border-4 ${s.ring} flex items-center justify-center overflow-hidden z-10 -mb-3">
+
+            <div class="relative w-16 h-16 sm:w-24 sm:h-24 rounded-full bg-white shadow-lg ${tier.frame} flex items-center justify-center overflow-hidden z-10 -mb-3 group-hover:scale-105 transition">
               ${renderAvatar(s.p.avatar, 'text-3xl sm:text-5xl')}
             </div>
+
             <div class="w-full ${s.h} ${s.cyl} rounded-t-3xl pt-5 pb-3 px-2 flex flex-col items-center justify-between">
               <span class="w-7 h-7 rounded-full ${s.badge} font-display font-bold text-xs flex items-center justify-center shadow">
                 ${s.rank}
               </span>
               <div class="w-full">
                 <p class="font-display font-bold text-sm sm:text-lg text-slate-900 uppercase truncate" title="${escapeHtml(s.p.name)}">
-                  ${escapeHtml(shortName)}
+                  ${escapeHtml(shortName)} ${hotStreakIds[s.p.id] ? '🔥' : ''}
                 </p>
                 <p class="font-extrabold text-xs sm:text-base text-slate-900/90">
-                  ${formatNumber(s.p.score)} <span class="text-[10px] font-bold">pts</span>
+                  <span class="roll-score" data-from="${prevVal}" data-to="${s.p.score}">${formatNumber(s.p.score)}</span> <span class="text-[10px] font-bold">pts</span>
                 </p>
               </div>
             </div>
@@ -432,18 +733,20 @@
         if (!p) {
           return `<div class="rounded-2xl bg-white/60 border-2 border-dashed border-white p-3 text-center text-xs font-bold text-slate-500">Kursi #${rank}</div>`;
         }
-        const pct = Math.min(100, Math.max(15, Math.round((p.score % 500) / 5)));
+        const tier = getTierInfo(p.score);
+        const gain = scoreGains[p.id];
         return `
-          <div class="rounded-2xl bg-white/95 border-2 border-amber-200 p-3 shadow-md flex flex-col justify-between">
+          <div onclick="openPlayerCard('${p.id}')" class="relative cursor-pointer rounded-2xl bg-white/95 border-2 border-amber-200 hover:border-indigo-400 p-3 shadow-md transition hover:-translate-y-0.5 flex flex-col justify-between">
+            ${gain ? `<div class="xp-popup absolute -top-3 right-2 z-20 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-[11px] shadow">+${formatNumber(gain)} XP</div>` : ''}
             <div class="flex items-center justify-between gap-2 mb-1.5">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="font-display font-bold text-xs text-indigo-700">#${rank}</span>
                 <span class="font-bold text-xs sm:text-sm text-slate-900 truncate">${escapeHtml(p.name.split(' ')[0])}</span>
               </div>
-              <span class="text-sm">⭐</span>
+              <span class="text-sm">${hotStreakIds[p.id] ? '🔥' : '⭐'}</span>
             </div>
             <div class="w-full h-2 rounded-full bg-slate-200 overflow-hidden mb-1">
-              <div class="h-full bg-gradient-to-r from-emerald-400 to-green-500 rounded-full" style="width: ${pct}%"></div>
+              <div class="h-full bg-gradient-to-r from-emerald-400 to-green-500 rounded-full transition-all duration-500" style="width: ${Math.max(12, tier.pct)}%"></div>
             </div>
             <p class="text-[11px] font-extrabold text-right text-slate-600">${formatNumber(p.score)} pts</p>
           </div>
@@ -469,8 +772,11 @@
       emptyEl.classList.add('hidden');
       listEl.innerHTML = items.map(p => {
         const rank = ranks[p.id];
-        const tier = getTierBadge(p.score);
+        const tier = getTierInfo(p.score);
         const delta = rankChanges[p.id] || 0;
+        const gain = scoreGains[p.id];
+        const prevVal = previousScores[p.id] !== undefined ? previousScores[p.id] : p.score;
+
         const arrow = delta > 0
           ? `<span class="text-emerald-600 font-extrabold text-xs">▲${delta}</span>`
           : delta < 0
@@ -478,14 +784,19 @@
             : `<span class="text-emerald-500 font-extrabold text-xs">▲</span>`;
 
         return `
-          <div data-id="${p.id}" class="rank-card flex items-center justify-between gap-3 px-4 py-3 rounded-full bg-white border-2 border-amber-100 shadow-sm hover:border-indigo-300 transition">
+          <div data-id="${p.id}" onclick="openPlayerCard('${p.id}')"
+            class="rank-card ${gain ? 'card-flash' : ''} relative cursor-pointer flex items-center justify-between gap-3 px-4 py-3 rounded-full bg-white border-2 border-amber-100 shadow-sm hover:border-indigo-400 hover:shadow-md transition">
+            ${gain ? `<div class="xp-popup absolute -top-3 right-12 z-20 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-xs shadow-md border border-white">+${formatNumber(gain)} XP!</div>` : ''}
+
             <div class="flex items-center gap-3 min-w-0">
               <span class="w-7 text-center font-display font-bold text-base text-slate-700 shrink-0">${rank}</span>
-              <div class="w-10 h-10 rounded-full bg-amber-50 border-2 border-amber-200 flex items-center justify-center overflow-hidden shrink-0">
+              <div class="w-10 h-10 rounded-full bg-amber-50 ${tier.frame} flex items-center justify-center overflow-hidden shrink-0">
                 ${renderAvatar(p.avatar, 'text-2xl')}
               </div>
               <div class="min-w-0">
-                <p class="font-bold text-sm sm:text-base text-slate-900 truncate">${escapeHtml(p.name)}</p>
+                <p class="font-bold text-sm sm:text-base text-slate-900 truncate">
+                  ${escapeHtml(p.name)} ${hotStreakIds[p.id] ? '<span title="Sedang On Fire!">🔥</span>' : ''}
+                </p>
                 <p class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(p.title)}</p>
               </div>
             </div>
@@ -495,14 +806,46 @@
                 ${tier.label}
               </span>
               ${arrow}
-              <span class="font-display font-bold text-base sm:text-xl text-slate-900 min-w-[78px] text-right">
-                ${formatNumber(p.score)} <span class="text-xs font-sans font-bold text-slate-500">pts</span>
+              <span class="font-display font-bold text-base sm:text-xl text-slate-900 min-w-[82px] text-right">
+                <span class="roll-score" data-from="${prevVal}" data-to="${p.score}">${formatNumber(p.score)}</span> <span class="text-xs font-sans font-bold text-slate-500">pts</span>
               </span>
             </div>
           </div>
         `;
       }).join('');
     }
+
+    // =========================================================================
+    // KARTU KOLEKSI KARAKTER INTERAKTIF (PLAYER CARD MODAL)
+    // =========================================================================
+    window.openPlayerCard = function(id) {
+      const sorted = sortPlayers(players);
+      const idx = sorted.findIndex(item => item.id === id);
+      if (idx === -1) return;
+      const p = sorted[idx];
+      const rank = idx + 1;
+      const tier = getTierInfo(p.score);
+
+      document.getElementById('cardRankPill').textContent = `Peringkat #${rank} Kelas 6B`;
+      const avatarWrap = document.getElementById('cardAvatarWrap');
+      avatarWrap.className = `w-24 h-24 rounded-full bg-amber-50 mx-auto flex items-center justify-center overflow-hidden mb-3 ${tier.frame}`;
+      avatarWrap.innerHTML = renderAvatar(p.avatar, 'text-5xl');
+
+      document.getElementById('cardName').textContent = p.name;
+      document.getElementById('cardTitle').textContent = p.title;
+      const badge = document.getElementById('cardTierBadge');
+      badge.className = `inline-block px-3.5 py-1 rounded-full text-xs font-extrabold shadow-sm ${tier.cls}`;
+      badge.textContent = tier.label;
+
+      document.getElementById('cardScore').textContent = `${formatNumber(p.score)} pts`;
+      document.getElementById('cardNextLevelLabel').textContent = tier.nextLabel;
+      document.getElementById('cardNextLevelPct').textContent = `${tier.pct}%`;
+      document.getElementById('cardNextLevelBar').style.width = `${tier.pct}%`;
+
+      const modal = document.getElementById('playerCardModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
 
     document.addEventListener('DOMContentLoaded', () => {
       fetchLeaderboard(false);
@@ -512,6 +855,30 @@
       document.getElementById('btnSound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
+        if (soundEnabled) playSoundEffect('coin');
+      });
+
+      document.getElementById('btnProjector').addEventListener('click', () => {
+        document.body.classList.toggle('projector-mode');
+        const active = document.body.classList.contains('projector-mode');
+        document.getElementById('projectorLabel').textContent = active ? 'Keluar' : 'Proyektor';
+        if (active && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (!active && document.fullscreenElement) {
+          document.exitFullscreen().catch(() => {});
+        }
+      });
+
+      document.getElementById('btnCloseCard').addEventListener('click', () => {
+        const modal = document.getElementById('playerCardModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('playerCardModal').addEventListener('click', e => {
+        if (e.target.id === 'playerCardModal') {
+          e.currentTarget.classList.add('hidden');
+          e.currentTarget.classList.remove('flex');
+        }
       });
 
       document.getElementById('searchPlayer').addEventListener('input', () => renderAll());
