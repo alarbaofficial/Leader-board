@@ -253,7 +253,7 @@
       <div id="emptyState" class="hidden text-center py-10">
         <div class="text-4xl mb-2">🗺️</div>
         <p id="emptyTitle" class="font-display text-base font-bold text-slate-700">Memuat data petualang...</p>
-        <p id="emptySubtitle" class="text-xs text-slate-500 mt-1">Mengambil data klasemen dari server...</p>
+        <p id="emptySubtitle" class="text-xs text-slate-500 mt-1">Menghubungkan ke server Arena Kelas 6B...</p>
       </div>
     </section>
 
@@ -303,8 +303,8 @@
   </div>
 
   <script>
-    // Jalur tunggal ke server Vercel (/api/leaderboard) — 100% bebas login Google di semua perangkat
-    const API_URL = '/api/leaderboard';
+    const VERCEL_PROXY_URL = '/api/leaderboard';
+    const GAS_DIRECT_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
 
     let players = [];
     let previousScores = {};
@@ -455,6 +455,48 @@
       }
     }
 
+    function fetchViaJsonp(url) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__lb6bPublic_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
+        const script = document.createElement('script');
+        const timer = setTimeout(() => {
+          cleanup();
+          reject(new Error('Timeout JSONP'));
+        }, 8000);
+
+        function cleanup() {
+          clearTimeout(timer);
+          delete window[cbName];
+          if (script.parentNode) script.parentNode.removeChild(script);
+        }
+
+        window[cbName] = function(payload) {
+          cleanup();
+          resolve(payload);
+        };
+
+        script.onerror = function() {
+          cleanup();
+          reject(new Error('Script JSONP gagal'));
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
+        document.body.appendChild(script);
+      });
+    }
+
+    async function tryFetchJson(url) {
+      const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+      const raw = await res.text();
+      if (raw.trim().startsWith('<')) throw new Error('HTML_RESPONSE');
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.status === 'error') {
+        throw new Error(parsed.code || parsed.message || 'API_ERROR');
+      }
+      return parsed;
+    }
+
     async function fetchLeaderboard(silent = false) {
       if (isFetching) return;
       isFetching = true;
@@ -465,17 +507,15 @@
       }
 
       try {
-        const res = await fetch(`${API_URL}?t=${Date.now()}`, {
-          method: 'GET',
-          cache: 'no-store'
-        });
+        let data = null;
 
-        const raw = await res.text();
-        if (raw.trim().startsWith('<')) {
-          throw new Error('Respons server berupa halaman HTML, periksa konfigurasi api/leaderboard.js');
+        // 1. Jalur Utama: Server Vercel (/api/leaderboard) - bebas cookie & redirect di semua perangkat
+        try {
+          data = await tryFetchJson(VERCEL_PROXY_URL);
+        } catch (e1) {
+          // 2. Cadangan: JSONP langsung ke Google Apps Script
+          data = await fetchViaJsonp(GAS_DIRECT_URL);
         }
-
-        const data = JSON.parse(raw);
 
         if (data && data.status === 'success') {
           if (data.settings) {
@@ -498,23 +538,19 @@
               }))
             : [];
 
-          if (players.length === 0) {
-            document.getElementById('emptyTitle').textContent = 'Belum ada data siswa di tabel';
-            document.getElementById('emptySubtitle').textContent = 'Silakan tambahkan siswa melalui Portal Admin atau Google Sheets.';
-          }
-
           renderAll();
           const t = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
           setSyncStatus('ok', 'Live Terhubung');
           document.getElementById('lastSyncTime').textContent = `Update ${t}`;
         } else {
-          throw new Error((data && data.message) || 'Gagal memuat data dari server');
+          setSyncStatus('error', 'Data Kosong');
+          renderAll();
         }
       } catch (err) {
-        console.error('Gagal mengambil data klasemen:', err);
-        setSyncStatus('error', 'Cek Koneksi / Sheet');
-        document.getElementById('emptyTitle').textContent = 'Data Belum Terbaca';
-        document.getElementById('emptySubtitle').textContent = err.message || 'Pastikan ID Spreadsheet di api/leaderboard.js benar dan file disetel ke Anyone with the link.';
+        console.error('Gagal mengambil data publik:', err);
+        setSyncStatus('error', 'Perlu Izin Publik');
+        document.getElementById('emptyTitle').textContent = 'Data Belum Dapat Diakses Publik';
+        document.getElementById('emptySubtitle').textContent = 'Pastikan Web App Apps Script sudah disetel ke Anyone (akun @gmail.com pribadi).';
         renderAll();
       } finally {
         isFetching = false;
