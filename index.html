@@ -637,7 +637,7 @@
 
     function updateCommunityQuest(sorted) {
       const totalScore = sorted.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
-      const step = 25000;
+      const step = 2100;
       const questLevel = Math.floor(totalScore / step);
       const currentTarget = (questLevel + 1) * step;
       const prevMilestone = questLevel * step;
