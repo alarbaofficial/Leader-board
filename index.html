@@ -97,12 +97,8 @@
       z-index: 2;
       will-change: transform;
     }
-    .roaming-bob {
-      animation: charBobbing 1.05s ease-in-out infinite;
-    }
-    .bruised-bob {
-      animation: bruisedWobble 0.85s ease-in-out infinite;
-    }
+    .roaming-bob { animation: charBobbing 1.05s ease-in-out infinite; }
+    .bruised-bob { animation: bruisedWobble 0.85s ease-in-out infinite; }
 
     /* ANIMASI DUEL KABUT KARTUN */
     @keyframes fogShake {
@@ -129,9 +125,7 @@
       animation: fogShake 0.35s ease-in-out infinite;
       pointer-events: none;
     }
-    .duel-fog-spin {
-      animation: fogPuffSpin 1.4s linear infinite;
-    }
+    .duel-fog-spin { animation: fogPuffSpin 1.4s linear infinite; }
     .duel-winner-banner {
       position: fixed;
       transform: translate(-50%, -55%);
@@ -160,6 +154,39 @@
       background: #f59e0b;
       border-radius: 1px;
     }
+
+    /* BOSS BATTLE ANIMASI */
+    @keyframes bossIdle {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.04); }
+    }
+    @keyframes bossHitShake {
+      0%, 100% { transform: translateX(0) rotate(0deg); filter: brightness(1); }
+      20% { transform: translateX(-10px) rotate(-8deg); filter: brightness(2) saturate(2); }
+      40% { transform: translateX(10px) rotate(8deg); }
+      60% { transform: translateX(-8px) rotate(-5deg); }
+      80% { transform: translateX(8px) rotate(5deg); }
+    }
+    @keyframes laserBlast {
+      0% { opacity: 0; transform: translateX(-60px) scale(0.5); }
+      30% { opacity: 1; transform: translateX(0) scale(1.3); }
+      100% { opacity: 0; transform: translateX(20px) scale(0.8); }
+    }
+    .boss-idle { animation: bossIdle 2.2s ease-in-out infinite; }
+    .boss-hit { animation: bossHitShake 0.55s ease-in-out; }
+    .boss-laser { animation: laserBlast 0.9s ease-out forwards; }
+
+    /* AURA KOSTUM TOKO */
+    @keyframes auraFirePulse {
+      0%, 100% { box-shadow: 0 0 0 3px #f97316, 0 0 18px rgba(239, 68, 68, 0.85); }
+      50% { box-shadow: 0 0 0 4px #facc15, 0 0 26px rgba(249, 115, 22, 1); }
+    }
+    @keyframes auraLightningPulse {
+      0%, 100% { box-shadow: 0 0 0 3px #38bdf8, 0 0 16px rgba(56, 189, 248, 0.85); }
+      50% { box-shadow: 0 0 0 4px #e0f2fe, 0 0 24px rgba(14, 165, 233, 1); }
+    }
+    .costume-aura-fire { animation: auraFirePulse 1.6s ease-in-out infinite; }
+    .costume-aura-lightning { animation: auraLightningPulse 1.5s ease-in-out infinite; }
 
     @keyframes sparkleRise {
       0% { transform: translateY(18px) scale(0.6); opacity: 0; }
@@ -301,47 +328,104 @@
     <!-- HEADER ARENA RINGKAS UNTUK TV -->
     <header class="flex flex-col md:flex-row items-center justify-between gap-2 mb-2.5">
       <div class="flex flex-wrap items-center justify-center gap-1.5">
-        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white shadow-md border-2 border-white">
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white shadow-md border-2 border-white">
           <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> LIVE
         </span>
         <span id="syncBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-white/95 text-sky-800 shadow-sm">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
           <span id="syncText">Menghubungkan...</span>
         </span>
-        <button id="btnWeatherTheme" title="Ganti Tema Cuaca / Waktu (Otomatis sesuai jam kelas)" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-sm transition">
+        <button id="btnWeatherTheme" title="Ganti Tema Cuaca / Waktu" class="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-sm transition">
           <span id="weatherIcon">🌤️</span>
-          <span id="weatherLabel" class="hidden xl:inline">Pagi Cerah</span>
+          <span id="weatherLabel" class="hidden xl:inline">Pagi</span>
         </button>
       </div>
 
-      <h1 id="boardTitle" class="game-title text-2xl sm:text-3xl md:text-4xl font-bold text-center tracking-wide uppercase">
+      <h1 id="boardTitle" class="game-title text-xl sm:text-3xl md:text-4xl font-bold text-center tracking-wide uppercase">
         KLASEMEN PETUALANG KELAS 6B
       </h1>
 
-      <div class="flex items-center gap-1.5">
-        <button id="btnTestTieDuel" title="Uji Duel Skor Kembar Sekarang (Otomatis tiap 3 menit)" class="px-2.5 py-1.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs shadow-md border border-rose-300 transition active:scale-95 flex items-center gap-1">
-          <span>⚔️</span>
-          <span class="hidden lg:inline">Duel Kembar</span>
+      <div class="flex flex-wrap items-center justify-center gap-1.5">
+        <button id="btnToggleBoss" title="Tantangan Kilat / Boss Battle Kelas" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-red-600 to-orange-600 hover:brightness-110 text-white font-extrabold text-xs shadow-md border border-amber-300 transition active:scale-95 flex items-center gap-1">
+          <span>🐉</span>
+          <span class="hidden lg:inline">Boss</span>
         </button>
-        <button id="btnOpenSpinner" title="Undian Pemilih Siswa Acak" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-extrabold text-xs shadow-md border border-fuchsia-300 transition active:scale-95 flex items-center gap-1">
+        <button id="btnOpenShop" title="Toko Kostum & Aksesoris Karakter" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-extrabold text-xs shadow-md border border-emerald-200 transition active:scale-95 flex items-center gap-1">
+          <span>🛍️</span>
+          <span class="hidden lg:inline">Kostum</span>
+        </button>
+        <button id="btnTestTieDuel" title="Uji Duel Skor Kembar (Otomatis tiap 3 menit)" class="px-2.5 py-1.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs shadow-md border border-rose-300 transition active:scale-95 flex items-center gap-1">
+          <span>⚔️</span>
+        </button>
+        <button id="btnOpenSpinner" title="Undian Pemilih Siswa Acak" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:brightness-110 text-white font-extrabold text-xs shadow-md border border-fuchsia-300 transition active:scale-95 flex items-center gap-1">
           <span>🎰</span>
-          <span>Undian</span>
+          <span class="hidden sm:inline">Undian</span>
         </button>
         <button id="btnRefresh" class="px-2.5 py-1.5 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
           <span id="refreshIcon">🔄</span>
         </button>
         <button id="btnProjector" title="Mode Layar Penuh TV" class="px-2.5 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm border border-indigo-400 transition active:scale-95 flex items-center gap-1">
           <span>📺</span>
-          <span id="projectorLabel" class="hidden sm:inline">Layar TV</span>
         </button>
         <a href="admin.html" title="Portal Kontrol Guru" class="hide-in-projector px-2.5 py-1.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm border border-amber-200 transition active:scale-95 flex items-center gap-1">
           <span>🔐</span>
         </a>
-        <button id="btnSound" title="Aktif/Matikan Suara & Pembaca Berita" class="px-2.5 h-8 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white flex items-center justify-center gap-1 transition active:scale-95">
+        <button id="btnSound" title="Aktif/Matikan Suara & Pembaca Berita" class="px-2.5 h-8 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white flex items-center justify-center transition active:scale-95">
           <span id="soundIcon">🔊</span>
         </button>
       </div>
     </header>
+
+    <!-- PANEL TANTANGAN KILAT / BOSS BATTLE KELAS (MUNCUL SAAT DIAKTIFKAN) -->
+    <section id="bossBattlePanel" class="hidden mb-3 rounded-3xl bg-gradient-to-r from-slate-900 via-red-950 to-slate-900 border-2 border-amber-400 p-3 sm:p-3.5 shadow-2xl text-white relative overflow-hidden">
+      <div id="bossLaserLayer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
+
+      <div class="flex flex-col md:flex-row items-center justify-between gap-3 relative z-10">
+        <!-- Info Bos & Animasi Monster -->
+        <div class="flex items-center gap-3 w-full md:w-auto">
+          <div id="bossAvatarBox" class="boss-idle w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-red-500/30 border-2 border-amber-400 flex items-center justify-center text-4xl sm:text-5xl shadow-lg shrink-0 select-none">
+            🐉
+          </div>
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full bg-red-600 text-white text-[10px] font-extrabold uppercase tracking-wider">
+                BOSS RAID KELAS
+              </span>
+              <span id="bossStatusBadge" class="text-[11px] font-bold text-amber-300">
+                Tambah poin siswa untuk menyerang!
+              </span>
+            </div>
+            <h3 id="bossName" class="font-display text-lg sm:text-xl font-bold text-amber-300 truncate mt-0.5">
+              Naga Matematika Purba
+            </h3>
+          </div>
+        </div>
+
+        <!-- Bar Nyawa (HP) Bos -->
+        <div class="w-full md:flex-1 max-w-xl">
+          <div class="flex items-center justify-between text-xs font-extrabold mb-1">
+            <span class="text-rose-300">❤️ HP MONSTER</span>
+            <span id="bossHpText" class="text-amber-300 font-display text-sm">300 / 300 HP</span>
+          </div>
+          <div class="w-full h-4 rounded-full bg-slate-800 border-2 border-amber-400/70 overflow-hidden p-0.5">
+            <div id="bossHpBar" class="h-full rounded-full bg-gradient-to-r from-red-600 via-orange-500 to-amber-400 transition-all duration-500" style="width: 100%"></div>
+          </div>
+        </div>
+
+        <!-- Kontrol Cepat Bos -->
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnBossAttackTest" title="Serangan Uji Coba (-25 HP)" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow transition active:scale-95">
+            ⚡ Serang (-25)
+          </button>
+          <button id="btnBossNext" title="Ganti Monster / Reset HP" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs border border-white/20 transition active:scale-95">
+            🔄 Ganti Bos
+          </button>
+          <button id="btnBossClose" title="Tutup Panel Boss Battle" class="w-7 h-7 rounded-xl bg-white/10 hover:bg-rose-600 text-white font-bold text-xs flex items-center justify-center transition">
+            ✕
+          </button>
+        </div>
+      </div>
+    </section>
 
     <!-- BARIS GABUNGAN: TICKER BERITA BERSUARA + MISI PETI HARTA KARUN -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 mb-3">
@@ -422,6 +506,46 @@
 
   </div>
 
+  <!-- MODAL TOKO KOSTUM & AKSESORIS KARAKTER ("SHOP & BADGE") -->
+  <div id="shopModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+    <div class="relative w-full max-w-2xl rounded-3xl bg-gradient-to-b from-emerald-500 via-teal-600 to-amber-200 p-1.5 shadow-2xl max-h-[92vh] flex flex-col">
+      <div class="rounded-[22px] bg-white p-5 sm:p-6 relative overflow-y-auto">
+        <button id="btnCloseShop" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">
+          ✕
+        </button>
+
+        <div class="text-center mb-4">
+          <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-display font-bold text-xs mb-1.5">
+            🛍️ BUTIK KOSTUM & AURA PETUALANG
+          </span>
+          <h3 class="font-display text-2xl font-bold text-slate-900">Kostum & Aksesoris Karakter</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Aksesoris terbuka otomatis sesuai total skor siswa (tidak mengurangi poin klasemen).</p>
+        </div>
+
+        <!-- Pemilih Siswa & Pratinjau Avatar -->
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
+          <div class="flex items-center gap-3 w-full sm:w-auto">
+            <div id="shopPreviewAvatar" class="relative w-14 h-14 rounded-full bg-white border-2 border-emerald-400 shadow flex items-center justify-center text-3xl shrink-0">
+              🐱
+            </div>
+            <div class="flex-1 min-w-0">
+              <label for="shopPlayerSelect" class="block text-[11px] font-bold text-slate-500 uppercase">Pilih Petualang:</label>
+              <select id="shopPlayerSelect" class="mt-0.5 w-full sm:w-56 px-3 py-1.5 rounded-xl bg-white border border-slate-300 font-bold text-xs sm:text-sm text-slate-800 focus:border-emerald-500 focus:outline-none">
+              </select>
+            </div>
+          </div>
+          <div class="text-center sm:text-right shrink-0">
+            <span class="text-[11px] font-bold text-slate-400 uppercase block">Skor Saat Ini</span>
+            <span id="shopPlayerScore" class="font-display text-xl font-bold text-emerald-700">0 pts</span>
+          </div>
+        </div>
+
+        <!-- Grid Item Kostum -->
+        <div id="shopItemsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL RODA UNDIAN / PEMILIH SISWA ACAK ("SPINNER ARENA") -->
   <div id="spinnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
     <div class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-fuchsia-600 via-indigo-600 to-amber-300 p-1.5 shadow-2xl">
@@ -465,17 +589,20 @@
           Peringkat #1
         </div>
 
-        <div id="cardAvatarWrap" class="w-24 h-24 rounded-full bg-amber-50 mx-auto flex items-center justify-center overflow-hidden mb-3">
+        <div id="cardAvatarWrap" class="relative w-24 h-24 rounded-full bg-amber-50 mx-auto flex items-center justify-center overflow-visible mb-3">
           🐱
         </div>
 
         <h3 id="cardName" class="font-display text-xl font-bold text-slate-900 leading-snug">Nama Siswa</h3>
         <p id="cardTitle" class="text-xs font-bold text-slate-500 mt-0.5">Julukan Karakter</p>
 
-        <div class="mt-3">
+        <div class="mt-3 flex items-center justify-center gap-2">
           <span id="cardTierBadge" class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold text-white bg-purple-600 shadow-sm">
             🔮 Master Tantangan
           </span>
+          <button id="btnCardOpenShop" class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition">
+            🛍️ Pasang Kostum
+          </button>
         </div>
 
         <div class="mt-5 p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
@@ -519,9 +646,192 @@
     let isTieDuelActive = false;
     let tieGroupRotationIdx = 0;
     let weatherOverride = null;
+    let currentCardPlayerId = null;
 
     // =========================================================================
-    // 1. EFEK CUACA / TEMA WAKTU OTOMATIS (PAGI, SIANG, SENJA, NIGHT ARENA)
+    // A. DATA & LOGIKA TOKO KOSTUM & AKSESORIS KARAKTER ("SHOP & BADGE")
+    // =========================================================================
+    const COSTUME_ITEMS = [
+      { id: 'none', name: 'Polos Asli', icon: '✨', minScore: 0, badgeIcon: '', auraCls: '' },
+      { id: 'leaf', name: 'Tunas Juara', icon: '🌱', minScore: 0, badgeIcon: '🌱', auraCls: '' },
+      { id: 'grad', name: 'Topi Sarjana', icon: '🎓', minScore: 200, badgeIcon: '🎓', auraCls: '' },
+      { id: 'cool', name: 'Kacamata Kece', icon: '🕶️', minScore: 400, badgeIcon: '🕶️', auraCls: '' },
+      { id: 'wizard', name: 'Topi Penyihir', icon: '🧙‍♂️', minScore: 600, badgeIcon: '🧙‍♂️', auraCls: '' },
+      { id: 'lightning', name: 'Aura Petir', icon: '⚡', minScore: 900, badgeIcon: '⚡', auraCls: 'costume-aura-lightning' },
+      { id: 'fire', name: 'Aura Api', icon: '🔥', minScore: 1200, badgeIcon: '🔥', auraCls: 'costume-aura-fire' },
+      { id: 'wings', name: 'Sayap Langit', icon: '🪽', minScore: 1600, badgeIcon: '🪽', auraCls: '' },
+      { id: 'emperor', name: 'Mahkota Kaisar', icon: '👑', minScore: 2000, badgeIcon: '👑', auraCls: 'costume-aura-fire' }
+    ];
+
+    let equippedCostumes = {};
+    try {
+      equippedCostumes = JSON.parse(localStorage.getItem('lb6b_equipped_costumes') || '{}');
+    } catch (e) {
+      equippedCostumes = {};
+    }
+
+    function saveEquippedCostumes() {
+      try {
+        localStorage.setItem('lb6b_equipped_costumes', JSON.stringify(equippedCostumes));
+      } catch (e) {}
+    }
+
+    function getPlayerCostume(player) {
+      const chosenId = equippedCostumes[player.id];
+      if (!chosenId) return COSTUME_ITEMS[0];
+      const item = COSTUME_ITEMS.find(c => c.id === chosenId) || COSTUME_ITEMS[0];
+      return (Number(player.score) || 0) >= item.minScore ? item : COSTUME_ITEMS[0];
+    }
+
+    function openShopModal(preselectPlayerId = null) {
+      if (players.length === 0) return;
+      const sorted = sortPlayers(players);
+      const selectEl = document.getElementById('shopPlayerSelect');
+      selectEl.innerHTML = sorted.map((p, idx) =>
+        `<option value="${escapeHtml(p.id)}">#${idx + 1} ${escapeHtml(p.name)} (${formatNumber(p.score)} pts)</option>`
+      ).join('');
+
+      if (preselectPlayerId && sorted.some(p => p.id === preselectPlayerId)) {
+        selectEl.value = preselectPlayerId;
+      }
+
+      renderShopForSelectedPlayer();
+      const modal = document.getElementById('shopModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderShopForSelectedPlayer() {
+      const selectedId = document.getElementById('shopPlayerSelect').value;
+      const player = players.find(p => p.id === selectedId) || players[0];
+      if (!player) return;
+
+      const activeCostume = getPlayerCostume(player);
+      const previewEl = document.getElementById('shopPreviewAvatar');
+      previewEl.className = `relative w-14 h-14 rounded-full bg-white border-2 border-emerald-400 shadow flex items-center justify-center text-3xl shrink-0 ${activeCostume.auraCls}`;
+      previewEl.innerHTML = `
+        <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+          ${renderAvatar(player.avatar, 'text-3xl')}
+        </div>
+        ${activeCostume.badgeIcon ? `<span class="absolute -top-2.5 -right-1.5 text-xl drop-shadow">${activeCostume.badgeIcon}</span>` : ''}
+      `;
+      document.getElementById('shopPlayerScore').textContent = `${formatNumber(player.score)} pts`;
+
+      const grid = document.getElementById('shopItemsGrid');
+      grid.innerHTML = COSTUME_ITEMS.map(item => {
+        const unlocked = (Number(player.score) || 0) >= item.minScore;
+        const isEquipped = activeCostume.id === item.id;
+
+        return `
+          <div onclick="${unlocked ? `equipCostumeForPlayer('${escapeHtml(player.id)}', '${item.id}')` : ''}"
+            class="rounded-2xl p-3 border-2 text-center transition ${
+              isEquipped
+                ? 'bg-emerald-50 border-emerald-500 shadow-md cursor-pointer'
+                : unlocked
+                  ? 'bg-white border-slate-200 hover:border-emerald-400 cursor-pointer hover:shadow'
+                  : 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
+            }">
+            <div class="text-3xl mb-1">${item.icon}</div>
+            <p class="font-display font-bold text-xs text-slate-900 truncate">${item.name}</p>
+            <p class="text-[10px] font-extrabold mt-1 ${
+              isEquipped ? 'text-emerald-700' : unlocked ? 'text-indigo-600' : 'text-slate-500'
+            }">
+              ${isEquipped ? '✅ Dipakai' : unlocked ? '✨ Klik Pasang' : `🔒 Min. ${formatNumber(item.minScore)} pts`}
+            </p>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.equipCostumeForPlayer = function(playerId, costumeId) {
+      equippedCostumes[playerId] = costumeId;
+      saveEquippedCostumes();
+      playSoundEffect('coin');
+      renderShopForSelectedPlayer();
+      renderAll();
+    };
+
+    // =========================================================================
+    // B. TANTANGAN KILAT / BOSS BATTLE KELAS ("SERANGAN MONSTER UJIAN")
+    // =========================================================================
+    const BOSS_ROSTER = [
+      { name: 'Naga Matematika Purba', icon: '🐉', maxHp: 300 },
+      { name: 'Raksasa Sains Galaksi', icon: '👾', maxHp: 500 },
+      { name: 'Golem Batu Pengetahuan', icon: '🗿', maxHp: 750 },
+      { name: 'Sphinx Penjaga Ujian', icon: '🦁', maxHp: 1000 }
+    ];
+
+    let bossState = {
+      active: false,
+      index: 0,
+      hp: 300,
+      maxHp: 300
+    };
+
+    function updateBossUI() {
+      const panel = document.getElementById('bossBattlePanel');
+      if (!bossState.active) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      const currentBoss = BOSS_ROSTER[bossState.index % BOSS_ROSTER.length];
+      document.getElementById('bossAvatarBox').textContent = currentBoss.icon;
+      document.getElementById('bossName').textContent = currentBoss.name;
+      document.getElementById('bossHpText').textContent = `${formatNumber(bossState.hp)} / ${formatNumber(bossState.maxHp)} HP`;
+      const pct = Math.max(0, Math.min(100, Math.round((bossState.hp / bossState.maxHp) * 100)));
+      document.getElementById('bossHpBar').style.width = `${pct}%`;
+    }
+
+    function damageBoss(damageAmount, attackerName = 'Kelas 6B') {
+      if (!bossState.active || damageAmount <= 0) return;
+
+      const bossBox = document.getElementById('bossAvatarBox');
+      const laserLayer = document.getElementById('bossLaserLayer');
+      const statusBadge = document.getElementById('bossStatusBadge');
+
+      bossState.hp = Math.max(0, bossState.hp - damageAmount);
+      updateBossUI();
+
+      // Animasi getaran & serangan laser
+      bossBox.classList.remove('boss-hit');
+      void bossBox.offsetWidth;
+      bossBox.classList.add('boss-hit');
+
+      const blast = document.createElement('div');
+      blast.className = 'boss-laser px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-white';
+      blast.textContent = `⚡ ${attackerName} menyerang -${formatNumber(damageAmount)} HP!`;
+      laserLayer.appendChild(blast);
+      setTimeout(() => {
+        if (blast.parentNode) blast.parentNode.removeChild(blast);
+      }, 950);
+
+      if (bossState.hp <= 0) {
+        const defeatedBoss = BOSS_ROSTER[bossState.index % BOSS_ROSTER.length];
+        statusBadge.textContent = `🎉 ${defeatedBoss.name} KALAH!`;
+        playSoundEffect('fanfare');
+        playApplauseSound(3.2);
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 130, spread: 95, origin: { y: 0.35 } });
+        }
+        speakCommentary(`Luar biasa! ${defeatedBoss.name} berhasil dikalahkan oleh Kelas 6B!`, 600);
+
+        // Otomatis munculkan Bos berikutnya setelah 3.5 detik
+        setTimeout(() => {
+          bossState.index = (bossState.index + 1) % BOSS_ROSTER.length;
+          const nextBoss = BOSS_ROSTER[bossState.index];
+          bossState.maxHp = nextBoss.maxHp;
+          bossState.hp = nextBoss.maxHp;
+          statusBadge.textContent = 'Monster baru muncul! Kumpulkan poin untuk menyerang!';
+          updateBossUI();
+        }, 3500);
+      } else {
+        statusBadge.textContent = `Serangan masuk -${formatNumber(damageAmount)} HP dari ${attackerName}!`;
+      }
+    }
+
+    // =========================================================================
+    // C. EFEK CUACA / TEMA WAKTU OTOMATIS (PAGI, SIANG, SENJA, NIGHT ARENA)
     // =========================================================================
     const WEATHER_THEMES = {
       morning: { cls: 'theme-morning', icon: '🌤️', label: 'Pagi Cerah', stars: false },
@@ -545,7 +855,7 @@
       document.body.classList.add(cfg.cls);
 
       document.getElementById('weatherIcon').textContent = cfg.icon;
-      document.getElementById('weatherLabel').textContent = forcedKey ? `${cfg.label} (Manual)` : cfg.label;
+      document.getElementById('weatherLabel').textContent = forcedKey ? `${cfg.label}` : cfg.label;
 
       const starField = document.getElementById('starField');
       if (cfg.stars) {
@@ -630,9 +940,7 @@
     }
 
     // =========================================================================
-    // 2. DETEKSI SKOR KEMBAR & DUEL DI DEPAN LAYAR PER 3 MENIT
-    //    Semua pemain dengan skor sama saling berhadapan masuk awan kabut debu,
-    //    lalu muncul spanduk pemenang & yang kalah memakai plester / perban!
+    // D. DETEKSI SKOR KEMBAR & DUEL DI DEPAN LAYAR PER 3 MENIT
     // =========================================================================
     function findTieGroups() {
       const byScore = {};
@@ -641,7 +949,6 @@
         if (!byScore[s]) byScore[s] = [];
         byScore[s].push(p);
       });
-      // Ambil semua kelompok yang beranggotakan >= 2 siswa dengan skor sama, urutkan dari skor tertinggi
       return Object.entries(byScore)
         .filter(([, group]) => group.length >= 2)
         .sort((a, b) => Number(b[0]) - Number(a[0]))
@@ -667,11 +974,9 @@
       const layer = document.getElementById('tieDuelLayer');
       layer.innerHTML = '';
 
-      // Pilih kelompok skor kembar secara bergiliran setiap 3 menit
       const chosenGroupObj = tieGroups[tieGroupRotationIdx % tieGroups.length];
       tieGroupRotationIdx++;
 
-      // Acak urutan peserta dalam kelompok skor kembar tersebut
       const contestants = [...chosenGroupObj.group];
       for (let i = contestants.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
@@ -679,10 +984,9 @@
       }
 
       const tiedScore = chosenGroupObj.score;
-      const centerY = 50; // Tengah layar (50% tinggi TV)
-      const centerX = 50; // Tengah horizontal (50% lebar TV)
+      const centerY = 50;
+      const centerX = 50;
 
-      // Lencana pemberitahuan duel di bagian atas panggung depan
       const headerTag = document.createElement('div');
       headerTag.style.cssText = 'position:fixed; top:36%; left:50%; transform:translate(-50%,-50%); z-index:45; transition:opacity 0.4s ease;';
       headerTag.innerHTML = `
@@ -692,11 +996,10 @@
       `;
       layer.appendChild(headerTag);
 
-      // Siapkan seluruh pemain dalam kelompok skor kembar: separuh masuk dari kiri, separuh dari kanan
       const fighterNodes = contestants.map((player, idx) => {
         const fromLeft = idx % 2 === 0;
         const sideIndex = Math.floor(idx / 2);
-        const offsetPx = (sideIndex + 1) * 44; // Jarak rapi di kiri & kanan titik pertemuan
+        const offsetPx = (sideIndex + 1) * 44;
         const firstName = String(player.name || 'Siswa').split(' ')[0];
 
         const el = document.createElement('div');
@@ -730,14 +1033,12 @@
         return { player, firstName, el, fromLeft, targetLeft };
       });
 
-      // Tahap 1 (0.1 detik): Seluruh pemain skor kembar berjalan masuk ke tengah depan layar saling berhadapan
       requestAnimationFrame(() => {
         fighterNodes.forEach(item => {
           item.el.style.left = item.targetLeft;
         });
       });
 
-      // Tahap 2 (Detik ke-2.5): Semua masuk ke dalam awan kabut debu kartun raksasa!
       setTimeout(() => {
         fighterNodes.forEach(item => {
           item.el.style.opacity = '0';
@@ -765,7 +1066,6 @@
         `;
         layer.appendChild(fogEl);
 
-        // Tahap 3 (Detik ke-5.5): Kabut menghilang -> Muncul Spanduk Pemenang & yang kalah memakai plester/perban!
         setTimeout(() => {
           if (fogEl.parentNode) fogEl.parentNode.removeChild(fogEl);
           headerTag.style.opacity = '0';
@@ -779,7 +1079,6 @@
             confetti({ particleCount: 75, spread: 70, origin: { y: 0.5 } });
           }
 
-          // Spanduk Pemenang di atas kepala mereka
           const banner = document.createElement('div');
           banner.className = 'duel-winner-banner';
           banner.style.top = `${centerY - 13}%`;
@@ -800,7 +1099,6 @@
           `;
           layer.appendChild(banner);
 
-          // Perbarui tampilan setiap peserta: Pemenang bersinar emas, semua yang tidak menang dipasangi plester & perban!
           fighterNodes.forEach((item, idx) => {
             item.el.style.opacity = '1';
             const bobContainer = item.el.querySelector('.roaming-bob');
@@ -813,7 +1111,6 @@
               nameTag.className = 'name-tag mt-1.5 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs shadow-lg border-2 border-white whitespace-nowrap';
               nameTag.textContent = `👑 ${item.firstName}`;
             } else {
-              // Tambahkan plester luka & perban kartun untuk setiap pemain yang tidak menang!
               if (bobContainer) {
                 bobContainer.classList.remove('roaming-bob');
                 bobContainer.classList.add('bruised-bob');
@@ -832,7 +1129,6 @@
             }
           });
 
-          // Tahap 4 (Detik ke-8.2): Semua peserta (pemenang & yang diperban) berjalan keluar layar
           setTimeout(() => {
             fighterNodes.forEach(item => {
               item.el.style.transition = 'left 3.2s linear, opacity 0.5s ease';
@@ -849,13 +1145,13 @@
     }
 
     // =========================================================================
-    // 3. PARADE KARAKTER SANTAI DI BELAKANG LAYAR PER 30 DETIK
+    // E. PARADE KARAKTER SANTAI DI BELAKANG LAYAR PER 30 DETIK
     // =========================================================================
     function spawnRoamingCharacters() {
       const layer = document.getElementById('roamingLayer');
       if (!layer) return;
 
-      const count = Math.floor(Math.random() * 3) + 2; // 2 - 4 karakter
+      const count = Math.floor(Math.random() * 3) + 2;
       const fallbackChars = [
         { name: 'Petualang 6B', avatar: '🦁' },
         { name: 'Ksatria Langit', avatar: '🦅' },
@@ -905,7 +1201,7 @@
     }
 
     // =========================================================================
-    // 4. RODA UNDIAN / PEMILIH SISWA ACAK ("SPINNER ARENA")
+    // F. RODA UNDIAN / PEMILIH SISWA ACAK ("SPINNER ARENA")
     // =========================================================================
     function openSpinnerModal() {
       const modal = document.getElementById('spinnerModal');
@@ -1268,6 +1564,7 @@
       let anyScoreUp = false;
       let anyLevelUp = false;
       let anyRankChanged = false;
+      let totalPositiveGain = 0;
       let topGainer = null;
 
       scoreGains = {};
@@ -1291,6 +1588,7 @@
             scoreGains[p.id] = diff;
             hotStreakIds[p.id] = true;
             anyScoreUp = true;
+            totalPositiveGain += diff;
             if (!topGainer || diff > topGainer.diff) {
               topGainer = { name: p.name, diff, score: p.score };
             }
@@ -1301,6 +1599,12 @@
           anyLevelUp = true;
         }
       });
+
+      // Jika Boss Battle aktif dan ada tambahan poin siswa, langsung serang Bos!
+      if (totalPositiveGain > 0 && !isFirstLoad && bossState.active) {
+        const attackerLabel = topGainer ? topGainer.name.split(' ')[0] : 'Kelas 6B';
+        damageBoss(totalPositiveGain, attackerLabel);
+      }
 
       const isNewTop1 = sorted.length > 0 && lastTop1Id && lastTop1Id !== sorted[0].id;
       if (isNewTop1) {
@@ -1399,6 +1703,7 @@
         }
         const shortName = s.p.name.split(' ')[0];
         const tier = getTierInfo(s.p.score);
+        const costume = getPlayerCostume(s.p);
         const gain = scoreGains[s.p.id];
         const prevVal = previousScores[s.p.id] !== undefined ? previousScores[s.p.id] : s.p.score;
 
@@ -1418,8 +1723,11 @@
             ${gain ? `<div class="xp-popup absolute -top-4 z-30 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-[11px] shadow-lg border border-white">+${formatNumber(gain)} XP!</div>` : ''}
             ${isTop1 ? '<span class="text-2xl sm:text-3xl mb-0.5 animate-crown">👑</span>' : '<span class="h-5 sm:h-7"></span>'}
 
-            <div class="relative ${avatarSize} rounded-full bg-white shadow-lg ${tier.frame} flex items-center justify-center overflow-hidden z-10 -mb-2.5 group-hover:scale-105 transition">
-              ${renderAvatar(s.p.avatar, emojiSize)}
+            <div class="relative ${avatarSize} rounded-full bg-white shadow-lg ${tier.frame} ${costume.auraCls} flex items-center justify-center overflow-visible z-10 -mb-2.5 group-hover:scale-105 transition">
+              <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                ${renderAvatar(s.p.avatar, emojiSize)}
+              </div>
+              ${costume.badgeIcon ? `<span class="absolute -top-2 -right-1.5 text-lg sm:text-xl drop-shadow-md select-none">${costume.badgeIcon}</span>` : ''}
             </div>
 
             <div class="w-full ${s.h} ${s.cyl} rounded-t-2xl sm:rounded-t-3xl pt-4 pb-2 px-1.5 flex flex-col items-center justify-between">
@@ -1459,6 +1767,7 @@
       listEl.innerHTML = items.map(p => {
         const rank = ranks[p.id];
         const tier = getTierInfo(p.score);
+        const costume = getPlayerCostume(p);
         const delta = rankChanges[p.id] || 0;
         const gain = scoreGains[p.id];
         const prevVal = previousScores[p.id] !== undefined ? previousScores[p.id] : p.score;
@@ -1477,8 +1786,11 @@
 
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-7 h-7 rounded-full ${isTop8to12 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'} flex items-center justify-center font-display font-bold text-sm shrink-0">${rank}</span>
-              <div class="w-9 h-9 rounded-full bg-amber-50 ${tier.frame} flex items-center justify-center overflow-hidden shrink-0">
-                ${renderAvatar(p.avatar, 'text-xl')}
+              <div class="relative w-9 h-9 rounded-full bg-amber-50 ${tier.frame} ${costume.auraCls} flex items-center justify-center overflow-visible shrink-0">
+                <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                  ${renderAvatar(p.avatar, 'text-xl')}
+                </div>
+                ${costume.badgeIcon ? `<span class="absolute -top-2 -right-1.5 text-sm drop-shadow">${costume.badgeIcon}</span>` : ''}
               </div>
               <div class="min-w-0">
                 <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">
@@ -1507,13 +1819,20 @@
       const idx = sorted.findIndex(item => item.id === id);
       if (idx === -1) return;
       const p = sorted[idx];
+      currentCardPlayerId = p.id;
       const rank = idx + 1;
       const tier = getTierInfo(p.score);
+      const costume = getPlayerCostume(p);
 
       document.getElementById('cardRankPill').textContent = `Peringkat #${rank} Kelas 6B`;
       const avatarWrap = document.getElementById('cardAvatarWrap');
-      avatarWrap.className = `w-24 h-24 rounded-full bg-amber-50 mx-auto flex items-center justify-center overflow-hidden mb-3 ${tier.frame}`;
-      avatarWrap.innerHTML = renderAvatar(p.avatar, 'text-5xl');
+      avatarWrap.className = `relative w-24 h-24 rounded-full bg-amber-50 mx-auto flex items-center justify-center overflow-visible mb-3 ${tier.frame} ${costume.auraCls}`;
+      avatarWrap.innerHTML = `
+        <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+          ${renderAvatar(p.avatar, 'text-5xl')}
+        </div>
+        ${costume.badgeIcon ? `<span class="absolute -top-3 -right-2 text-3xl drop-shadow-md">${costume.badgeIcon}</span>` : ''}
+      `;
 
       document.getElementById('cardName').textContent = p.name;
       document.getElementById('cardTitle').textContent = p.title;
@@ -1562,7 +1881,52 @@
       // Duel Skor Kembar di depan layar otomatis setiap 3 menit (180.000 ms)
       setInterval(() => triggerTiedScoreForegroundDuel(false), 180000);
 
-      // Tombol uji coba Duel Skor Kembar langsung di header
+      // Event Kontrol Boss Battle
+      document.getElementById('btnToggleBoss').addEventListener('click', () => {
+        bossState.active = !bossState.active;
+        updateBossUI();
+        if (bossState.active) {
+          playSoundEffect('levelup');
+          speakCommentary(`Tantangan Kilat dimulai! ${BOSS_ROSTER[bossState.index].name} telah muncul di Arena!`, 300);
+        }
+      });
+      document.getElementById('btnBossClose').addEventListener('click', () => {
+        bossState.active = false;
+        updateBossUI();
+      });
+      document.getElementById('btnBossAttackTest').addEventListener('click', () => {
+        damageBoss(25, 'Serangan Kilat');
+      });
+      document.getElementById('btnBossNext').addEventListener('click', () => {
+        bossState.index = (bossState.index + 1) % BOSS_ROSTER.length;
+        const nextBoss = BOSS_ROSTER[bossState.index];
+        bossState.maxHp = nextBoss.maxHp;
+        bossState.hp = nextBoss.maxHp;
+        document.getElementById('bossStatusBadge').textContent = 'Monster baru siap ditantang!';
+        updateBossUI();
+      });
+
+      // Event Toko Kostum
+      document.getElementById('btnOpenShop').addEventListener('click', () => openShopModal());
+      document.getElementById('shopPlayerSelect').addEventListener('change', renderShopForSelectedPlayer);
+      document.getElementById('btnCloseShop').addEventListener('click', () => {
+        const modal = document.getElementById('shopModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('shopModal').addEventListener('click', e => {
+        if (e.target.id === 'shopModal') {
+          e.currentTarget.classList.add('hidden');
+          e.currentTarget.classList.remove('flex');
+        }
+      });
+      document.getElementById('btnCardOpenShop').addEventListener('click', () => {
+        const cardModal = document.getElementById('playerCardModal');
+        cardModal.classList.add('hidden');
+        cardModal.classList.remove('flex');
+        openShopModal(currentCardPlayerId);
+      });
+
       document.getElementById('btnTestTieDuel').addEventListener('click', () => {
         triggerTiedScoreForegroundDuel(true);
       });
@@ -1606,11 +1970,9 @@
 
       document.getElementById('btnProjector').addEventListener('click', () => {
         document.body.classList.toggle('projector-mode');
-        const active = document.body.classList.contains('projector-mode');
-        document.getElementById('projectorLabel').textContent = active ? 'Keluar' : 'Layar TV';
-        if (active && document.documentElement.requestFullscreen) {
+        if (document.body.classList.contains('projector-mode') && document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen().catch(() => {});
-        } else if (!active && document.fullscreenElement) {
+        } else if (!document.body.classList.contains('projector-mode') && document.fullscreenElement) {
           document.exitFullscreen().catch(() => {});
         }
       });
