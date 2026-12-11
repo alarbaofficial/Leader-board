@@ -15,11 +15,11 @@
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
-      transition: background 1.2s ease;
+      transition: background 1.4s ease;
     }
     .font-display { font-family: 'Fredoka', cursive, sans-serif; }
 
-    /* TEMA WAKTU & CUACA OTOMATIS */
+    /* TEMA WAKTU / CUACA MANUAL */
     body.theme-morning {
       background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 28%, #bae6fd 56%, #fef3c7 84%, #fde68a 100%);
     }
@@ -33,7 +33,24 @@
       background: linear-gradient(180deg, #090d16 0%, #1e1b4b 38%, #312e81 74%, #1e293b 100%);
     }
 
-    /* BINTANG MALAM */
+    /* TEMA WILAYAH PETA EKSPEDISI KELAS (SINKRON DENGAN MISI PETI) */
+    body.theme-map-forest {
+      background: linear-gradient(180deg, #0284c7 0%, #38bdf8 26%, #6ee7b7 58%, #34d399 82%, #10b981 100%);
+    }
+    body.theme-map-crystal {
+      background: linear-gradient(180deg, #1d4ed8 0%, #0284c7 32%, #22d3ee 66%, #a5f3fc 100%);
+    }
+    body.theme-map-canyon {
+      background: linear-gradient(180deg, #0ea5e9 0%, #f59e0b 40%, #fbbf24 72%, #fde68a 100%);
+    }
+    body.theme-map-volcano {
+      background: linear-gradient(180deg, #1e1b4b 0%, #7f1d1d 35%, #dc2626 68%, #f97316 100%);
+    }
+    body.theme-map-skycastle {
+      background: linear-gradient(180deg, #312e81 0%, #6d28d9 34%, #f59e0b 72%, #fef08a 100%);
+    }
+
+    /* BINTANG & PARTIKEL LATAR */
     @keyframes starTwinkle {
       0%, 100% { opacity: 0.25; transform: scale(0.85); }
       50% { opacity: 1; transform: scale(1.25); }
@@ -45,6 +62,16 @@
       box-shadow: 0 0 8px #fef08a;
       pointer-events: none;
       animation: starTwinkle 2.6s ease-in-out infinite;
+    }
+
+    /* BALON UDARA EKSPEDISI */
+    @keyframes airshipFloat {
+      0%, 100% { transform: translate(-50%, 0px) rotate(-3deg); }
+      50% { transform: translate(-50%, -5px) rotate(3deg); }
+    }
+    .airship-marker {
+      animation: airshipFloat 2.4s ease-in-out infinite;
+      transition: left 0.9s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     /* ANIMASI AWAN LATAR */
@@ -64,7 +91,8 @@
       filter: drop-shadow(0 6px 10px rgba(14, 116, 144, 0.12));
       transition: opacity 0.8s ease;
     }
-    body.theme-night .cloud-bg { opacity: 0.14; }
+    body.theme-night .cloud-bg,
+    body.theme-map-volcano .cloud-bg { opacity: 0.16; }
     .cloud-1 { top: 5%; animation: cloudDriftSlow 46s linear infinite; }
     .cloud-2 { top: 16%; animation: cloudDriftFast 34s linear infinite; animation-delay: -14s; opacity: 0.4; }
     .cloud-3 { top: 28%; animation: cloudDriftSlow 58s linear infinite; animation-delay: -28s; opacity: 0.35; }
@@ -294,9 +322,9 @@
     body.projector-mode .arena-container { max-width: 84rem; padding-top: 0.65rem; padding-bottom: 0.65rem; }
   </style>
 </head>
-<body class="theme-morning text-slate-800 antialiased">
+<body class="theme-map-forest text-slate-800 antialiased">
 
-  <!-- LAPISAN BINTANG -->
+  <!-- LAPISAN BINTANG / CAHAYA WILAYAH -->
   <div id="starField" class="fixed inset-0 pointer-events-none z-0 hidden" aria-hidden="true"></div>
 
   <!-- DEKORASI AWAN DUNIA PETUALANGAN -->
@@ -335,9 +363,9 @@
           <span id="syncDot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
           <span id="syncText">Menghubungkan...</span>
         </span>
-        <button id="btnWeatherTheme" title="Ganti Tema Cuaca / Waktu" class="inline-flex items-center gap-1 text-xs font-bold px-2 py-1 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-sm transition">
-          <span id="weatherIcon">🌤️</span>
-          <span id="weatherLabel" class="hidden xl:inline">Pagi</span>
+        <button id="btnWeatherTheme" title="Mode Tema: Sinkron Peta Ekspedisi / Waktu" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-sm transition">
+          <span id="weatherIcon">🌲</span>
+          <span id="weatherLabel" class="hidden xl:inline">Hutan Rimba</span>
         </button>
       </div>
 
@@ -346,6 +374,10 @@
       </h1>
 
       <div class="flex flex-wrap items-center justify-center gap-1.5">
+        <button id="btnToggleMap" title="Tampilkan / Sembunyikan Peta Ekspedisi" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:brightness-110 text-white font-extrabold text-xs shadow-md border border-sky-200 transition active:scale-95 flex items-center gap-1">
+          <span>🗺️</span>
+          <span class="hidden lg:inline">Peta</span>
+        </button>
         <button id="btnToggleBoss" title="Tantangan Kilat / Boss Battle Kelas" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-red-600 to-orange-600 hover:brightness-110 text-white font-extrabold text-xs shadow-md border border-amber-300 transition active:scale-95 flex items-center gap-1">
           <span>🐉</span>
           <span class="hidden lg:inline">Boss</span>
@@ -376,12 +408,11 @@
       </div>
     </header>
 
-    <!-- PANEL TANTANGAN KILAT / BOSS BATTLE KELAS (MUNCUL SAAT DIAKTIFKAN) -->
+    <!-- PANEL TANTANGAN KILAT / BOSS BATTLE KELAS -->
     <section id="bossBattlePanel" class="hidden mb-3 rounded-3xl bg-gradient-to-r from-slate-900 via-red-950 to-slate-900 border-2 border-amber-400 p-3 sm:p-3.5 shadow-2xl text-white relative overflow-hidden">
       <div id="bossLaserLayer" class="absolute inset-0 pointer-events-none flex items-center justify-center"></div>
 
       <div class="flex flex-col md:flex-row items-center justify-between gap-3 relative z-10">
-        <!-- Info Bos & Animasi Monster -->
         <div class="flex items-center gap-3 w-full md:w-auto">
           <div id="bossAvatarBox" class="boss-idle w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-red-500/30 border-2 border-amber-400 flex items-center justify-center text-4xl sm:text-5xl shadow-lg shrink-0 select-none">
             🐉
@@ -401,7 +432,6 @@
           </div>
         </div>
 
-        <!-- Bar Nyawa (HP) Bos -->
         <div class="w-full md:flex-1 max-w-xl">
           <div class="flex items-center justify-between text-xs font-extrabold mb-1">
             <span class="text-rose-300">❤️ HP MONSTER</span>
@@ -412,7 +442,6 @@
           </div>
         </div>
 
-        <!-- Kontrol Cepat Bos -->
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="btnBossAttackTest" title="Serangan Uji Coba (-25 HP)" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow transition active:scale-95">
             ⚡ Serang (-25)
@@ -428,7 +457,7 @@
     </section>
 
     <!-- BARIS GABUNGAN: TICKER BERITA BERSUARA + MISI PETI HARTA KARUN -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 mb-3">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 mb-2.5">
       <div class="lg:col-span-7 rounded-2xl bg-sky-700/90 backdrop-blur-md border-2 border-sky-300/80 px-3.5 py-2 shadow-md flex items-center justify-between gap-2 text-white">
         <div class="flex items-center gap-2 min-w-0">
           <span id="megaphoneIcon" class="text-base shrink-0">📣</span>
@@ -447,12 +476,12 @@
         </div>
       </div>
 
-      <div class="lg:col-span-5 rounded-2xl bg-white/90 backdrop-blur-md border-2 border-amber-300 px-3.5 py-2 shadow-md flex items-center gap-2.5">
+      <div class="lg:col-span-5 rounded-2xl bg-white/92 backdrop-blur-md border-2 border-amber-300 px-3.5 py-2 shadow-md flex items-center gap-2.5">
         <div id="questChestIcon" class="text-2xl shrink-0 animate-chest select-none">🧰</div>
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2 mb-1">
-            <span class="font-display font-bold text-xs text-amber-900 truncate">
-              ⚔️ Misi Peti Kelas 6B
+            <span id="questZoneTitle" class="font-display font-bold text-xs text-amber-900 truncate">
+              ⚔️ Misi Peti • Hutan Rimba
             </span>
             <span id="questProgressText" class="text-[11px] font-extrabold text-indigo-700 shrink-0">
               0 / 2.100 pts
@@ -464,6 +493,45 @@
         </div>
       </div>
     </div>
+
+    <!-- PETA PERJALANAN / EKSPEDISI KELAS ("ADVENTURE MAP") SINKRON MISI PETI -->
+    <section id="adventureMapSection" class="mb-3 rounded-2xl bg-white/92 backdrop-blur-md border-2 border-white px-3.5 py-2.5 shadow-md">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-sm sm:text-base">🗺️</span>
+          <span class="font-display font-bold text-xs sm:text-sm text-slate-800 truncate">
+            Peta Ekspedisi Kelas 6B:
+          </span>
+          <span id="mapCurrentRegionBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px] truncate">
+            🌲 Hutan Rimba Hijau (Tahap 1/5)
+          </span>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="mapNextMilestoneHint" class="hidden md:inline text-[11px] font-bold text-slate-500">
+            Menuju Lembah Kristal (2.100 pts)
+          </span>
+          <button id="btnResetMapPreview" class="hidden px-2 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 text-amber-900 font-extrabold text-[10px] transition">
+            ↩️ Kembali ke Posisi Asli
+          </button>
+        </div>
+      </div>
+
+      <!-- Jalur Peta & Pos Pulau -->
+      <div class="relative pt-5 pb-1 px-3 sm:px-6">
+        <!-- Garis Dasar Jalur -->
+        <div class="relative h-2.5 rounded-full bg-slate-200 border border-slate-300">
+          <div id="mapRouteFill" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-amber-500 transition-all duration-700" style="width: 4%"></div>
+
+          <!-- Balon Udara Penanda Posisi Rombongan Kelas -->
+          <div id="mapAirshipMarker" class="airship-marker absolute -top-6 z-20 flex flex-col items-center pointer-events-none" style="left: 4%;">
+            <span class="text-xl sm:text-2xl drop-shadow-md leading-none">🎈</span>
+          </div>
+        </div>
+
+        <!-- 5 Titik Pos Wilayah -->
+        <div id="mapNodesContainer" class="grid grid-cols-5 gap-1 mt-1.5 text-center"></div>
+      </div>
+    </section>
 
     <!-- PANGGUNG PODIUM 7 BESAR (PERINGKAT 1 - 7 POIN TERTINGGI) -->
     <section class="mb-3.5 relative">
@@ -522,7 +590,6 @@
           <p class="text-xs text-slate-500 mt-0.5">Aksesoris terbuka otomatis sesuai total skor siswa (tidak mengurangi poin klasemen).</p>
         </div>
 
-        <!-- Pemilih Siswa & Pratinjau Avatar -->
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-3 mb-4">
           <div class="flex items-center gap-3 w-full sm:w-auto">
             <div id="shopPreviewAvatar" class="relative w-14 h-14 rounded-full bg-white border-2 border-emerald-400 shadow flex items-center justify-center text-3xl shrink-0">
@@ -540,7 +607,6 @@
           </div>
         </div>
 
-        <!-- Grid Item Kostum -->
         <div id="shopItemsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
       </div>
     </div>
@@ -645,8 +711,187 @@
     let isSpinning = false;
     let isTieDuelActive = false;
     let tieGroupRotationIdx = 0;
-    let weatherOverride = null;
+    let themeMode = 'map'; // 'map' (sinkron peta ekspedisi) | 'morning' | 'afternoon' | 'sunset' | 'night'
+    let previewMapStage = null;
     let currentCardPlayerId = null;
+
+    // =========================================================================
+    // 0. PETA PERJALANAN / EKSPEDISI KELAS (SINKRON DENGAN MISI PETI 2.100 PTS)
+    // =========================================================================
+    const QUEST_STEP_PTS = 2100;
+    const EXPEDITION_STAGES = [
+      {
+        stage: 0,
+        minPts: 0,
+        name: 'Hutan Rimba Hijau',
+        shortName: 'Hutan Rimba',
+        icon: '🌲',
+        themeCls: 'theme-map-forest',
+        stars: false,
+        badgeCls: 'bg-emerald-100 text-emerald-800'
+      },
+      {
+        stage: 1,
+        minPts: 2100,
+        name: 'Lembah Kristal Biru',
+        shortName: 'Lembah Kristal',
+        icon: '💎',
+        themeCls: 'theme-map-crystal',
+        stars: false,
+        badgeCls: 'bg-sky-100 text-sky-800'
+      },
+      {
+        stage: 2,
+        minPts: 4200,
+        name: 'Ngarai Pasir Emas',
+        shortName: 'Ngarai Emas',
+        icon: '🏜️',
+        themeCls: 'theme-map-canyon',
+        stars: false,
+        badgeCls: 'bg-amber-100 text-amber-800'
+      },
+      {
+        stage: 3,
+        minPts: 6300,
+        name: 'Gunung Api Bara',
+        shortName: 'Gunung Api',
+        icon: '🌋',
+        themeCls: 'theme-map-volcano',
+        stars: true,
+        badgeCls: 'bg-rose-100 text-rose-800'
+      },
+      {
+        stage: 4,
+        minPts: 8400,
+        name: 'Kastil Awan Langit',
+        shortName: 'Kastil Awan',
+        icon: '🏰',
+        themeCls: 'theme-map-skycastle',
+        stars: true,
+        badgeCls: 'bg-purple-100 text-purple-800'
+      }
+    ];
+
+    const MANUAL_THEMES = {
+      morning: { cls: 'theme-morning', icon: '🌤️', label: 'Pagi Cerah', stars: false },
+      afternoon: { cls: 'theme-afternoon', icon: '☀️', label: 'Siang Emas', stars: false },
+      sunset: { cls: 'theme-sunset', icon: '🌅', label: 'Senja Arena', stars: true },
+      night: { cls: 'theme-night', icon: '🌙', label: 'Night Arena', stars: true }
+    };
+
+    function applyBackgroundAndStars(clsName, showStars, iconText, labelText) {
+      document.body.classList.remove(
+        'theme-morning', 'theme-afternoon', 'theme-sunset', 'theme-night',
+        'theme-map-forest', 'theme-map-crystal', 'theme-map-canyon', 'theme-map-volcano', 'theme-map-skycastle'
+      );
+      document.body.classList.add(clsName);
+
+      document.getElementById('weatherIcon').textContent = iconText;
+      document.getElementById('weatherLabel').textContent = labelText;
+
+      const starField = document.getElementById('starField');
+      if (showStars) {
+        if (!starField.dataset.built) {
+          let html = '';
+          for (let i = 0; i < 36; i++) {
+            const left = (Math.random() * 98).toFixed(1);
+            const top = (Math.random() * 55).toFixed(1);
+            const size = (Math.random() * 3 + 2).toFixed(1);
+            const delay = (Math.random() * 3).toFixed(2);
+            html += `<span class="night-star" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;animation-delay:${delay}s;"></span>`;
+          }
+          starField.innerHTML = html;
+          starField.dataset.built = '1';
+        }
+        starField.classList.remove('hidden');
+      } else {
+        starField.classList.add('hidden');
+      }
+    }
+
+    function renderAdventureMap(totalScore) {
+      const realStageIdx = Math.min(EXPEDITION_STAGES.length - 1, Math.floor(totalScore / QUEST_STEP_PTS));
+      const activeStageIdx = previewMapStage !== null ? previewMapStage : realStageIdx;
+      const activeRegion = EXPEDITION_STAGES[activeStageIdx];
+      const realRegion = EXPEDITION_STAGES[realStageIdx];
+
+      // Sinkronkan background layar dengan keadaan peta ekspedisi (kecuali guru memilih tema manual)
+      if (themeMode === 'map' || previewMapStage !== null) {
+        applyBackgroundAndStars(activeRegion.themeCls, activeRegion.stars, activeRegion.icon, activeRegion.shortName);
+      } else if (MANUAL_THEMES[themeMode]) {
+        const m = MANUAL_THEMES[themeMode];
+        applyBackgroundAndStars(m.cls, m.stars, m.icon, m.label);
+      }
+
+      // Perbarui badge wilayah aktif
+      const regionBadge = document.getElementById('mapCurrentRegionBadge');
+      regionBadge.className = `px-2.5 py-0.5 rounded-full font-extrabold text-[11px] truncate ${activeRegion.badgeCls}`;
+      regionBadge.textContent = previewMapStage !== null
+        ? `👁️ Pratinjau: ${activeRegion.icon} ${activeRegion.name}`
+        : `${realRegion.icon} ${realRegion.name} (Wilayah ${realStageIdx + 1}/5)`;
+
+      const resetBtn = document.getElementById('btnResetMapPreview');
+      if (previewMapStage !== null) {
+        resetBtn.classList.remove('hidden');
+      } else {
+        resetBtn.classList.add('hidden');
+      }
+
+      // Petunjuk target berikutnya
+      const nextHint = document.getElementById('mapNextMilestoneHint');
+      if (realStageIdx < EXPEDITION_STAGES.length - 1) {
+        const nextReg = EXPEDITION_STAGES[realStageIdx + 1];
+        const remaining = Math.max(0, nextReg.minPts - totalScore);
+        nextHint.textContent = `Kurang ${formatNumber(remaining)} pts menuju ${nextReg.icon} ${nextReg.shortName}`;
+      } else {
+        nextHint.textContent = `🏆 Semua Wilayah Ekspedisi Telah Dicapai!`;
+      }
+
+      // Posisi balon udara di jalur peta (0% s.d. 100%)
+      const maxMapPts = EXPEDITION_STAGES[EXPEDITION_STAGES.length - 1].minPts;
+      const routePct = previewMapStage !== null
+        ? (previewMapStage / (EXPEDITION_STAGES.length - 1)) * 100
+        : Math.min(100, Math.max(3, (totalScore / maxMapPts) * 100));
+
+      document.getElementById('mapRouteFill').style.width = `${routePct}%`;
+      document.getElementById('mapAirshipMarker').style.left = `${routePct}%`;
+
+      // Render 5 Pos Pulau yang dapat diklik untuk pratinjau
+      const nodesContainer = document.getElementById('mapNodesContainer');
+      nodesContainer.innerHTML = EXPEDITION_STAGES.map((st, idx) => {
+        const unlocked = totalScore >= st.minPts;
+        const isCurrent = idx === activeStageIdx;
+        return `
+          <button type="button" onclick="previewExpeditionStage(${idx})"
+            title="Klik untuk melihat suasana ${st.name} (${formatNumber(st.minPts)} pts)"
+            class="flex flex-col items-center group focus:outline-none">
+            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-sm sm:text-base border-2 transition ${
+              isCurrent
+                ? 'bg-amber-300 border-amber-600 scale-110 shadow-md'
+                : unlocked
+                  ? 'bg-emerald-100 border-emerald-500'
+                  : 'bg-slate-100 border-slate-300 opacity-65 group-hover:opacity-100'
+            }">
+              ${st.icon}
+            </span>
+            <span class="mt-0.5 font-display font-bold text-[10px] sm:text-[11px] truncate max-w-full ${
+              isCurrent ? 'text-indigo-700' : unlocked ? 'text-slate-800' : 'text-slate-400'
+            }">
+              ${st.shortName}
+            </span>
+            <span class="text-[9px] font-bold text-slate-400 hidden sm:inline">
+              ${formatNumber(st.minPts)} pts
+            </span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.previewExpeditionStage = function(idx) {
+      previewMapStage = (previewMapStage === idx) ? null : idx;
+      const totalScore = players.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
+      renderAdventureMap(totalScore);
+    };
 
     // =========================================================================
     // A. DATA & LOGIKA TOKO KOSTUM & AKSESORIS KARAKTER ("SHOP & BADGE")
@@ -793,7 +1038,6 @@
       bossState.hp = Math.max(0, bossState.hp - damageAmount);
       updateBossUI();
 
-      // Animasi getaran & serangan laser
       bossBox.classList.remove('boss-hit');
       void bossBox.offsetWidth;
       bossBox.classList.add('boss-hit');
@@ -816,7 +1060,6 @@
         }
         speakCommentary(`Luar biasa! ${defeatedBoss.name} berhasil dikalahkan oleh Kelas 6B!`, 600);
 
-        // Otomatis munculkan Bos berikutnya setelah 3.5 detik
         setTimeout(() => {
           bossState.index = (bossState.index + 1) % BOSS_ROSTER.length;
           const nextBoss = BOSS_ROSTER[bossState.index];
@@ -827,53 +1070,6 @@
         }, 3500);
       } else {
         statusBadge.textContent = `Serangan masuk -${formatNumber(damageAmount)} HP dari ${attackerName}!`;
-      }
-    }
-
-    // =========================================================================
-    // C. EFEK CUACA / TEMA WAKTU OTOMATIS (PAGI, SIANG, SENJA, NIGHT ARENA)
-    // =========================================================================
-    const WEATHER_THEMES = {
-      morning: { cls: 'theme-morning', icon: '🌤️', label: 'Pagi Cerah', stars: false },
-      afternoon: { cls: 'theme-afternoon', icon: '☀️', label: 'Siang Emas', stars: false },
-      sunset: { cls: 'theme-sunset', icon: '🌅', label: 'Senja Arena', stars: true },
-      night: { cls: 'theme-night', icon: '🌙', label: 'Night Arena', stars: true }
-    };
-
-    function detectAutoWeatherKey() {
-      const hour = new Date().getHours();
-      if (hour >= 5 && hour < 11) return 'morning';
-      if (hour >= 11 && hour < 15) return 'afternoon';
-      if (hour >= 15 && hour < 18) return 'sunset';
-      return 'night';
-    }
-
-    function applyWeatherTheme(forcedKey = null) {
-      const key = forcedKey || detectAutoWeatherKey();
-      const cfg = WEATHER_THEMES[key] || WEATHER_THEMES.morning;
-      document.body.classList.remove('theme-morning', 'theme-afternoon', 'theme-sunset', 'theme-night');
-      document.body.classList.add(cfg.cls);
-
-      document.getElementById('weatherIcon').textContent = cfg.icon;
-      document.getElementById('weatherLabel').textContent = forcedKey ? `${cfg.label}` : cfg.label;
-
-      const starField = document.getElementById('starField');
-      if (cfg.stars) {
-        if (!starField.dataset.built) {
-          let html = '';
-          for (let i = 0; i < 36; i++) {
-            const left = (Math.random() * 98).toFixed(1);
-            const top = (Math.random() * 55).toFixed(1);
-            const size = (Math.random() * 3 + 2).toFixed(1);
-            const delay = (Math.random() * 3).toFixed(2);
-            html += `<span class="night-star" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;animation-delay:${delay}s;"></span>`;
-          }
-          starField.innerHTML = html;
-          starField.dataset.built = '1';
-        }
-        starField.classList.remove('hidden');
-      } else {
-        starField.classList.add('hidden');
       }
     }
 
@@ -1600,7 +1796,6 @@
         }
       });
 
-      // Jika Boss Battle aktif dan ada tambahan poin siswa, langsung serang Bos!
       if (totalPositiveGain > 0 && !isFirstLoad && bossState.active) {
         const attackerLabel = topGainer ? topGainer.name.split(' ')[0] : 'Kelas 6B';
         damageBoss(totalPositiveGain, attackerLabel);
@@ -1664,20 +1859,36 @@
 
     function updateCommunityQuest(sorted) {
       const totalScore = sorted.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
-      const step = 2100;
-      const questLevel = Math.floor(totalScore / step);
-      const currentTarget = (questLevel + 1) * step;
-      const prevMilestone = questLevel * step;
-      const pct = Math.min(100, Math.max(4, Math.round(((totalScore - prevMilestone) / step) * 100)));
+      const questLevel = Math.floor(totalScore / QUEST_STEP_PTS);
+      const currentTarget = (questLevel + 1) * QUEST_STEP_PTS;
+      const prevMilestone = questLevel * QUEST_STEP_PTS;
+      const pct = Math.min(100, Math.max(4, Math.round(((totalScore - prevMilestone) / QUEST_STEP_PTS) * 100)));
 
-      if (lastQuestLevel > 0 && questLevel > lastQuestLevel && typeof confetti === 'function') {
-        confetti({ particleCount: 110, spread: 90, origin: { y: 0.4 } });
-        playApplauseSound(3.2);
+      const regionIdx = Math.min(EXPEDITION_STAGES.length - 1, questLevel);
+      const region = EXPEDITION_STAGES[regionIdx];
+
+      // Jika menembus batas wilayah ekspedisi baru!
+      if (!isFirstLoad && questLevel > lastQuestLevel) {
+        previewMapStage = null;
+        themeMode = 'map';
+        playSoundEffect('fanfare');
+        playApplauseSound(3.4);
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 130, spread: 95, origin: { y: 0.4 } });
+        }
+        const milestoneNews = `🎉 Peti Harta Karun terbuka! Rombongan Kelas 6B kini memasuki wilayah baru: ${region.name}!`;
+        document.getElementById('commentaryText').textContent = milestoneNews;
+        lastSpokenCommentary = milestoneNews;
+        speakCommentary(milestoneNews, 700);
       }
-      if (totalScore > 0) lastQuestLevel = questLevel;
+      if (totalScore > 0 || isFirstLoad) lastQuestLevel = questLevel;
 
+      document.getElementById('questZoneTitle').textContent = `⚔️ Misi Peti • ${region.shortName}`;
       document.getElementById('questProgressText').textContent = `${formatNumber(totalScore)} / ${formatNumber(currentTarget)} pts`;
       document.getElementById('questProgressBar').style.width = `${pct}%`;
+
+      // Sinkronkan Peta Perjalanan & Latar Belakang
+      renderAdventureMap(totalScore);
     }
 
     function renderPodiumTop7(top7) {
@@ -1851,16 +2062,27 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-      applyWeatherTheme();
-      setInterval(() => {
-        if (!weatherOverride) applyWeatherTheme();
-      }, 60000);
+      renderAdventureMap(0);
 
       document.getElementById('btnWeatherTheme').addEventListener('click', () => {
-        const order = [null, 'morning', 'afternoon', 'sunset', 'night'];
-        const nextIdx = (order.indexOf(weatherOverride) + 1) % order.length;
-        weatherOverride = order[nextIdx];
-        applyWeatherTheme(weatherOverride);
+        const order = ['map', 'morning', 'afternoon', 'sunset', 'night'];
+        const nextIdx = (order.indexOf(themeMode) + 1) % order.length;
+        themeMode = order[nextIdx];
+        previewMapStage = null;
+        const totalScore = players.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
+        renderAdventureMap(totalScore);
+      });
+
+      document.getElementById('btnToggleMap').addEventListener('click', () => {
+        const mapSec = document.getElementById('adventureMapSection');
+        mapSec.classList.toggle('hidden');
+      });
+
+      document.getElementById('btnResetMapPreview').addEventListener('click', () => {
+        previewMapStage = null;
+        themeMode = 'map';
+        const totalScore = players.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
+        renderAdventureMap(totalScore);
       });
 
       if ('speechSynthesis' in window) {
