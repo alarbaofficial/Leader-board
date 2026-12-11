@@ -33,7 +33,7 @@
       background: linear-gradient(180deg, #090d16 0%, #1e1b4b 38%, #312e81 74%, #1e293b 100%);
     }
 
-    /* BINTANG MALAM (MUNCUL DI TEMA SENJA & NIGHT ARENA) */
+    /* BINTANG MALAM */
     @keyframes starTwinkle {
       0%, 100% { opacity: 0.25; transform: scale(0.85); }
       50% { opacity: 1; transform: scale(1.25); }
@@ -86,6 +86,10 @@
       0%, 100% { transform: translateY(0px) rotate(-4deg); }
       50% { transform: translateY(-10px) rotate(4deg); }
     }
+    @keyframes bruisedWobble {
+      0%, 100% { transform: translateY(0px) rotate(-8deg); }
+      50% { transform: translateY(-4px) rotate(8deg); }
+    }
     .roaming-runner {
       position: fixed;
       left: 0;
@@ -96,8 +100,11 @@
     .roaming-bob {
       animation: charBobbing 1.05s ease-in-out infinite;
     }
+    .bruised-bob {
+      animation: bruisedWobble 0.85s ease-in-out infinite;
+    }
 
-    /* ANIMASI DUEL KABUT KARTUN DI BELAKANG LAYAR */
+    /* ANIMASI DUEL KABUT KARTUN */
     @keyframes fogShake {
       0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
       20% { transform: translate(-54%, -47%) scale(1.12) rotate(-8deg); }
@@ -112,16 +119,15 @@
     }
     @keyframes winnerBannerPop {
       0% { opacity: 0; transform: translate(-50%, -25%) scale(0.5); }
-      20% { opacity: 1; transform: translate(-50%, -55%) scale(1.12); }
-      82% { opacity: 1; transform: translate(-50%, -62%) scale(1); }
-      100% { opacity: 0; transform: translate(-50%, -80%) scale(0.9); }
+      18% { opacity: 1; transform: translate(-50%, -55%) scale(1.12); }
+      85% { opacity: 1; transform: translate(-50%, -60%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -78%) scale(0.9); }
     }
     .duel-fog-cloud {
       position: fixed;
       transform: translate(-50%, -50%);
       animation: fogShake 0.35s ease-in-out infinite;
       pointer-events: none;
-      z-index: 3;
     }
     .duel-fog-spin {
       animation: fogPuffSpin 1.4s linear infinite;
@@ -129,9 +135,30 @@
     .duel-winner-banner {
       position: fixed;
       transform: translate(-50%, -55%);
-      animation: winnerBannerPop 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: winnerBannerPop 3.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
       pointer-events: none;
-      z-index: 4;
+    }
+
+    /* PLESTER & PERBAN KARTUN UNTUK PESERTA DUEL YANG KALAH */
+    .cartoon-bandage-strip {
+      position: absolute;
+      top: 10px;
+      right: -4px;
+      width: 24px;
+      height: 9px;
+      background: linear-gradient(90deg, #fcd34d 0%, #fef3c7 50%, #fcd34d 100%);
+      border: 1.5px solid #b45309;
+      border-radius: 3px;
+      transform: rotate(32deg);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.25);
+      z-index: 20;
+    }
+    .cartoon-bandage-strip::after {
+      content: '';
+      position: absolute;
+      inset: 2px 7px;
+      background: #f59e0b;
+      border-radius: 1px;
     }
 
     @keyframes sparkleRise {
@@ -242,7 +269,7 @@
 </head>
 <body class="theme-morning text-slate-800 antialiased">
 
-  <!-- LAPISAN BINTANG (OTOMATIS AKTIF SAAT SORE / NIGHT ARENA) -->
+  <!-- LAPISAN BINTANG -->
   <div id="starField" class="fixed inset-0 pointer-events-none z-0 hidden" aria-hidden="true"></div>
 
   <!-- DEKORASI AWAN DUNIA PETUALANGAN -->
@@ -262,8 +289,11 @@
     </svg>
   </div>
 
-  <!-- LAPISAN PARADE & DUEL KABUT KARAKTER DI BELAKANG LAYAR -->
+  <!-- LAPISAN PARADE BELAKANG LAYAR (z-[2]) -->
   <div id="roamingLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-[2]" aria-hidden="true"></div>
+
+  <!-- LAPISAN PANGGUNG DUEL SKOR KEMBAR DI DEPAN LAYAR PER 3 MENIT (z-40) -->
+  <div id="tieDuelLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-40" aria-hidden="true"></div>
 
   <!-- KONTAINER UTAMA LEBAR OPTIMAL TV (max-w-7xl) -->
   <div class="arena-container relative z-10 max-w-7xl mx-auto px-3 sm:px-6 py-3 sm:py-4">
@@ -289,13 +319,16 @@
       </h1>
 
       <div class="flex items-center gap-1.5">
-        <button id="btnOpenSpinner" title="Undian Pemilih Siswa Acak" class="px-3 py-1.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-extrabold text-xs shadow-md border border-fuchsia-300 transition active:scale-95 flex items-center gap-1">
+        <button id="btnTestTieDuel" title="Uji Duel Skor Kembar Sekarang (Otomatis tiap 3 menit)" class="px-2.5 py-1.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs shadow-md border border-rose-300 transition active:scale-95 flex items-center gap-1">
+          <span>⚔️</span>
+          <span class="hidden lg:inline">Duel Kembar</span>
+        </button>
+        <button id="btnOpenSpinner" title="Undian Pemilih Siswa Acak" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-extrabold text-xs shadow-md border border-fuchsia-300 transition active:scale-95 flex items-center gap-1">
           <span>🎰</span>
           <span>Undian</span>
         </button>
         <button id="btnRefresh" class="px-2.5 py-1.5 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
           <span id="refreshIcon">🔄</span>
-          <span class="hidden sm:inline">Sync</span>
         </button>
         <button id="btnProjector" title="Mode Layar Penuh TV" class="px-2.5 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm border border-indigo-400 transition active:scale-95 flex items-center gap-1">
           <span>📺</span>
@@ -303,7 +336,6 @@
         </button>
         <a href="admin.html" title="Portal Kontrol Guru" class="hide-in-projector px-2.5 py-1.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm border border-amber-200 transition active:scale-95 flex items-center gap-1">
           <span>🔐</span>
-          <span class="hidden sm:inline">Admin</span>
         </a>
         <button id="btnSound" title="Aktif/Matikan Suara & Pembaca Berita" class="px-2.5 h-8 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white flex items-center justify-center gap-1 transition active:scale-95">
           <span id="soundIcon">🔊</span>
@@ -404,7 +436,6 @@
         <h3 class="font-display text-2xl font-bold text-slate-900">Pemilih Petualang Acak</h3>
         <p class="text-xs text-slate-500 mt-0.5 mb-5">Siapa yang terpilih maju menjawab tantangan berikutnya?</p>
 
-        <!-- KOTAK KARTU YANG BERPUTAR -->
         <div id="spinnerStage" class="relative mx-auto w-56 h-56 rounded-3xl bg-gradient-to-br from-amber-50 via-sky-50 to-indigo-100 border-4 border-amber-400 shadow-inner flex flex-col items-center justify-center p-4 mb-5 transition-transform">
           <div id="spinnerAvatar" class="w-24 h-24 rounded-full bg-white border-4 border-indigo-400 shadow-md flex items-center justify-center overflow-hidden mb-2.5 text-5xl">
             🎲
@@ -485,7 +516,9 @@
     let isFetching = false;
     let initialParadeTriggered = false;
     let isSpinning = false;
-    let weatherOverride = null; // null = otomatis sesuai jam
+    let isTieDuelActive = false;
+    let tieGroupRotationIdx = 0;
+    let weatherOverride = null;
 
     // =========================================================================
     // 1. EFEK CUACA / TEMA WAKTU OTOMATIS (PAGI, SIANG, SENJA, NIGHT ARENA)
@@ -597,12 +630,232 @@
     }
 
     // =========================================================================
-    // 2. PARADE KARAKTER & ANIMASI DUEL KABUT KARTUN DI BELAKANG LAYAR
+    // 2. DETEKSI SKOR KEMBAR & DUEL DI DEPAN LAYAR PER 3 MENIT
+    //    Semua pemain dengan skor sama saling berhadapan masuk awan kabut debu,
+    //    lalu muncul spanduk pemenang & yang kalah memakai plester / perban!
+    // =========================================================================
+    function findTieGroups() {
+      const byScore = {};
+      players.forEach(p => {
+        const s = Number(p.score) || 0;
+        if (!byScore[s]) byScore[s] = [];
+        byScore[s].push(p);
+      });
+      // Ambil semua kelompok yang beranggotakan >= 2 siswa dengan skor sama, urutkan dari skor tertinggi
+      return Object.entries(byScore)
+        .filter(([, group]) => group.length >= 2)
+        .sort((a, b) => Number(b[0]) - Number(a[0]))
+        .map(([score, group]) => ({ score: Number(score), group }));
+    }
+
+    function triggerTiedScoreForegroundDuel(manualTest = false) {
+      if (isTieDuelActive) return;
+
+      const tieGroups = findTieGroups();
+      if (tieGroups.length === 0) {
+        if (manualTest) {
+          const oldText = document.getElementById('commentaryText').textContent;
+          document.getElementById('commentaryText').textContent = 'ℹ️ Saat ini belum ada siswa yang memiliki skor kembar untuk berduel.';
+          setTimeout(() => {
+            document.getElementById('commentaryText').textContent = oldText;
+          }, 3500);
+        }
+        return;
+      }
+
+      isTieDuelActive = true;
+      const layer = document.getElementById('tieDuelLayer');
+      layer.innerHTML = '';
+
+      // Pilih kelompok skor kembar secara bergiliran setiap 3 menit
+      const chosenGroupObj = tieGroups[tieGroupRotationIdx % tieGroups.length];
+      tieGroupRotationIdx++;
+
+      // Acak urutan peserta dalam kelompok skor kembar tersebut
+      const contestants = [...chosenGroupObj.group];
+      for (let i = contestants.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [contestants[i], contestants[j]] = [contestants[j], contestants[i]];
+      }
+
+      const tiedScore = chosenGroupObj.score;
+      const centerY = 50; // Tengah layar (50% tinggi TV)
+      const centerX = 50; // Tengah horizontal (50% lebar TV)
+
+      // Lencana pemberitahuan duel di bagian atas panggung depan
+      const headerTag = document.createElement('div');
+      headerTag.style.cssText = 'position:fixed; top:36%; left:50%; transform:translate(-50%,-50%); z-index:45; transition:opacity 0.4s ease;';
+      headerTag.innerHTML = `
+        <div class="px-4 py-1.5 rounded-full bg-rose-600 text-white font-display font-bold text-xs sm:text-sm border-2 border-amber-300 shadow-2xl animate-bounce whitespace-nowrap">
+          ⚔️ DUEL SKOR KEMBAR (${formatNumber(tiedScore)} PTS) — ${contestants.length} PETUALANG!
+        </div>
+      `;
+      layer.appendChild(headerTag);
+
+      // Siapkan seluruh pemain dalam kelompok skor kembar: separuh masuk dari kiri, separuh dari kanan
+      const fighterNodes = contestants.map((player, idx) => {
+        const fromLeft = idx % 2 === 0;
+        const sideIndex = Math.floor(idx / 2);
+        const offsetPx = (sideIndex + 1) * 44; // Jarak rapi di kiri & kanan titik pertemuan
+        const firstName = String(player.name || 'Siswa').split(' ')[0];
+
+        const el = document.createElement('div');
+        el.style.cssText = `
+          position: fixed;
+          top: ${centerY}%;
+          left: ${fromLeft ? '-110px' : 'calc(100vw + 110px)'};
+          transform: translate(-50%, -50%);
+          transition: left 2.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+          z-index: 42;
+        `;
+
+        el.innerHTML = `
+          <div class="roaming-bob flex flex-col items-center">
+            <div class="avatar-shell relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 ${fromLeft ? 'border-sky-400' : 'border-rose-400'} shadow-2xl flex items-center justify-center overflow-visible">
+              <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                ${renderAvatar(player.avatar, 'text-3xl sm:text-4xl')}
+              </div>
+            </div>
+            <span class="name-tag mt-1.5 px-2.5 py-0.5 rounded-full bg-slate-900/90 text-white font-display font-bold text-xs shadow-lg border border-white/40 whitespace-nowrap">
+              ${escapeHtml(firstName)}
+            </span>
+          </div>
+        `;
+        layer.appendChild(el);
+
+        const targetLeft = fromLeft
+          ? `calc(${centerX}vw - ${offsetPx}px)`
+          : `calc(${centerX}vw + ${offsetPx}px)`;
+
+        return { player, firstName, el, fromLeft, targetLeft };
+      });
+
+      // Tahap 1 (0.1 detik): Seluruh pemain skor kembar berjalan masuk ke tengah depan layar saling berhadapan
+      requestAnimationFrame(() => {
+        fighterNodes.forEach(item => {
+          item.el.style.left = item.targetLeft;
+        });
+      });
+
+      // Tahap 2 (Detik ke-2.5): Semua masuk ke dalam awan kabut debu kartun raksasa!
+      setTimeout(() => {
+        fighterNodes.forEach(item => {
+          item.el.style.opacity = '0';
+        });
+        playSoundEffect('coin');
+
+        const fogWidth = Math.min(440, 210 + contestants.length * 42);
+        const fogEl = document.createElement('div');
+        fogEl.className = 'duel-fog-cloud';
+        fogEl.style.top = `${centerY}%`;
+        fogEl.style.left = `${centerX}%`;
+        fogEl.style.zIndex = '44';
+        fogEl.innerHTML = `
+          <div class="relative flex items-center justify-center" style="width:${fogWidth}px; height:150px;">
+            <div class="duel-fog-spin absolute inset-0 rounded-full bg-white/95 blur-md border-4 border-amber-300 shadow-2xl"></div>
+            <div class="absolute -left-6 top-2 w-24 h-24 rounded-full bg-amber-100/95 blur-sm"></div>
+            <div class="absolute -right-6 bottom-2 w-24 h-24 rounded-full bg-sky-100/95 blur-sm"></div>
+            <div class="relative z-10 flex flex-col items-center text-center px-3">
+              <div class="text-4xl sm:text-5xl tracking-widest">💥☁️⚡💫</div>
+              <span class="mt-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs sm:text-sm shadow-md border border-white">
+                DUEL PENENTU SKOR KEMBAR!
+              </span>
+            </div>
+          </div>
+        `;
+        layer.appendChild(fogEl);
+
+        // Tahap 3 (Detik ke-5.5): Kabut menghilang -> Muncul Spanduk Pemenang & yang kalah memakai plester/perban!
+        setTimeout(() => {
+          if (fogEl.parentNode) fogEl.parentNode.removeChild(fogEl);
+          headerTag.style.opacity = '0';
+
+          const winnerIdx = Math.floor(Math.random() * fighterNodes.length);
+          const winnerNode = fighterNodes[winnerIdx];
+
+          playSoundEffect('fanfare');
+          playApplauseSound(2.5);
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 75, spread: 70, origin: { y: 0.5 } });
+          }
+
+          // Spanduk Pemenang di atas kepala mereka
+          const banner = document.createElement('div');
+          banner.className = 'duel-winner-banner';
+          banner.style.top = `${centerY - 13}%`;
+          banner.style.left = `${centerX}%`;
+          banner.style.zIndex = '48';
+          banner.innerHTML = `
+            <div class="flex items-center gap-2.5 px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 border-4 border-white shadow-2xl">
+              <div class="w-10 h-10 rounded-full bg-white border-2 border-amber-600 flex items-center justify-center overflow-hidden shrink-0">
+                ${renderAvatar(winnerNode.player.avatar, 'text-2xl')}
+              </div>
+              <div class="text-left">
+                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-950 leading-none">Pemenang Duel Skor Kembar</p>
+                <p class="font-display font-bold text-sm sm:text-base text-slate-950 whitespace-nowrap">
+                  🏆 ${escapeHtml(winnerNode.firstName)} Menang!
+                </p>
+              </div>
+            </div>
+          `;
+          layer.appendChild(banner);
+
+          // Perbarui tampilan setiap peserta: Pemenang bersinar emas, semua yang tidak menang dipasangi plester & perban!
+          fighterNodes.forEach((item, idx) => {
+            item.el.style.opacity = '1';
+            const bobContainer = item.el.querySelector('.roaming-bob');
+            const avatarShell = item.el.querySelector('.avatar-shell');
+            const nameTag = item.el.querySelector('.name-tag');
+
+            if (idx === winnerIdx) {
+              avatarShell.className = 'avatar-shell relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-amber-50 border-4 border-amber-400 shadow-2xl flex items-center justify-center overflow-visible scale-110';
+              avatarShell.insertAdjacentHTML('beforeend', `<span class="absolute -top-6 text-3xl animate-crown">👑</span>`);
+              nameTag.className = 'name-tag mt-1.5 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs shadow-lg border-2 border-white whitespace-nowrap';
+              nameTag.textContent = `👑 ${item.firstName}`;
+            } else {
+              // Tambahkan plester luka & perban kartun untuk setiap pemain yang tidak menang!
+              if (bobContainer) {
+                bobContainer.classList.remove('roaming-bob');
+                bobContainer.classList.add('bruised-bob');
+              }
+              avatarShell.className = 'avatar-shell relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-100 border-4 border-slate-400 shadow-xl flex items-center justify-center overflow-visible opacity-95';
+              avatarShell.insertAdjacentHTML(
+                'beforeend',
+                `
+                  <span class="cartoon-bandage-strip" title="Plester"></span>
+                  <span class="absolute -top-3.5 -left-2 text-2xl drop-shadow" title="Perban">🤕</span>
+                  <span class="absolute -bottom-1 -right-2 text-xl drop-shadow" title="Plester Luka">🩹</span>
+                `
+              );
+              nameTag.className = 'name-tag mt-1.5 px-2.5 py-0.5 rounded-full bg-slate-700 text-amber-200 font-display font-bold text-xs shadow whitespace-nowrap';
+              nameTag.textContent = `🩹 ${item.firstName}`;
+            }
+          });
+
+          // Tahap 4 (Detik ke-8.2): Semua peserta (pemenang & yang diperban) berjalan keluar layar
+          setTimeout(() => {
+            fighterNodes.forEach(item => {
+              item.el.style.transition = 'left 3.2s linear, opacity 0.5s ease';
+              item.el.style.left = item.fromLeft ? 'calc(100vw + 140px)' : '-140px';
+            });
+
+            setTimeout(() => {
+              layer.innerHTML = '';
+              isTieDuelActive = false;
+            }, 3400);
+          }, 2700);
+        }, 3000);
+      }, 2500);
+    }
+
+    // =========================================================================
+    // 3. PARADE KARAKTER SANTAI DI BELAKANG LAYAR PER 30 DETIK
     // =========================================================================
     function spawnRoamingCharacters() {
       const layer = document.getElementById('roamingLayer');
       if (!layer) return;
 
+      const count = Math.floor(Math.random() * 3) + 2; // 2 - 4 karakter
       const fallbackChars = [
         { name: 'Petualang 6B', avatar: '🦁' },
         { name: 'Ksatria Langit', avatar: '🦅' },
@@ -610,154 +863,49 @@
         { name: 'Juara Kelas', avatar: '🐲' }
       ];
 
-      const pool = players.length >= 2 ? [...players] : fallbackChars;
+      const pool = players.length > 0 ? [...players] : fallbackChars;
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
 
-      // A. DUEL KABUT KARTUN: 2 karakter bertemu di tengah, masuk kabut debu, lalu salah satunya menang!
-      const fighterA = pool[0];
-      const fighterB = pool[1] || fallbackChars[1];
-      const nameA = String(fighterA.name || 'Petualang 1').split(' ')[0];
-      const nameB = String(fighterB.name || 'Petualang 2').split(' ')[0];
+      const chosen = pool.slice(0, Math.min(count, pool.length));
+      const lanes = [12, 24, 38, 52, 66, 78];
 
-      const duelTopPct = 24 + Math.floor(Math.random() * 34); // Muncul di area tengah layar (24% - 58%)
-      const meetXPct = 38 + Math.floor(Math.random() * 24);   // Titik temu horizontal (38% - 62%)
-
-      const leftFighter = document.createElement('div');
-      leftFighter.className = 'roaming-runner';
-      leftFighter.style.top = `${duelTopPct}%`;
-      leftFighter.style.left = '-90px';
-      leftFighter.style.transition = 'left 3.6s linear, opacity 0.4s ease';
-      leftFighter.innerHTML = `
-        <div class="roaming-bob flex flex-col items-center">
-          <div class="w-14 h-14 rounded-full bg-white/95 border-2 border-sky-400 shadow-lg flex items-center justify-center overflow-hidden">
-            ${renderAvatar(fighterA.avatar, 'text-3xl')}
-          </div>
-          <span class="mt-1 px-2 py-0.5 rounded-full bg-sky-900/80 text-white font-display font-bold text-[10px]">${escapeHtml(nameA)}</span>
-        </div>
-      `;
-
-      const rightFighter = document.createElement('div');
-      rightFighter.className = 'roaming-runner';
-      rightFighter.style.top = `${duelTopPct}%`;
-      rightFighter.style.left = 'calc(100vw + 90px)';
-      rightFighter.style.transition = 'left 3.6s linear, opacity 0.4s ease';
-      rightFighter.innerHTML = `
-        <div class="roaming-bob flex flex-col items-center">
-          <div class="w-14 h-14 rounded-full bg-white/95 border-2 border-rose-400 shadow-lg flex items-center justify-center overflow-hidden">
-            ${renderAvatar(fighterB.avatar, 'text-3xl')}
-          </div>
-          <span class="mt-1 px-2 py-0.5 rounded-full bg-rose-900/80 text-white font-display font-bold text-[10px]">${escapeHtml(nameB)}</span>
-        </div>
-      `;
-
-      layer.appendChild(leftFighter);
-      layer.appendChild(rightFighter);
-
-      // Mulai berjalan saling mendekat ke titik temu
-      requestAnimationFrame(() => {
-        leftFighter.style.left = `calc(${meetXPct}vw - 38px)`;
-        rightFighter.style.left = `calc(${meetXPct}vw + 10px)`;
-      });
-
-      // Detik ke-3.6: Kedua karakter bertemu -> Kabut Pertarungan Kartun muncul!
-      setTimeout(() => {
-        leftFighter.style.opacity = '0';
-        rightFighter.style.opacity = '0';
-
-        const fogEl = document.createElement('div');
-        fogEl.className = 'duel-fog-cloud';
-        fogEl.style.top = `${duelTopPct + 3}%`;
-        fogEl.style.left = `${meetXPct}%`;
-        fogEl.innerHTML = `
-          <div class="relative w-36 h-28 flex items-center justify-center">
-            <div class="duel-fog-spin absolute inset-0 rounded-full bg-white/90 blur-md border-4 border-amber-200 shadow-2xl"></div>
-            <div class="relative z-10 flex flex-col items-center text-center">
-              <div class="text-3xl tracking-widest">💥☁️⚡</div>
-              <span class="mt-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-[10px] shadow">
-                DUEL SERU!
-              </span>
-            </div>
-          </div>
-        `;
-        layer.appendChild(fogEl);
-
-        // Detik ke-6.3: Kabut selesai -> Muncul pemenang duel & kedua karakter melanjutkan jalan
-        setTimeout(() => {
-          if (fogEl.parentNode) fogEl.parentNode.removeChild(fogEl);
-
-          const aWins = Math.random() >= 0.5;
-          const winnerObj = aWins ? fighterA : fighterB;
-          const winnerName = aWins ? nameA : nameB;
-
-          const banner = document.createElement('div');
-          banner.className = 'duel-winner-banner';
-          banner.style.top = `${duelTopPct + 2}%`;
-          banner.style.left = `${meetXPct}%`;
-          banner.innerHTML = `
-            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 border-2 border-white shadow-xl">
-              <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0">
-                ${renderAvatar(winnerObj.avatar, 'text-lg')}
-              </div>
-              <span class="font-display font-bold text-xs text-slate-950 whitespace-nowrap">
-                🏆 ${escapeHtml(winnerName)} Menang Duel!
-              </span>
-            </div>
-          `;
-          layer.appendChild(banner);
-
-          // Kedua karakter muncul kembali dan berjalan keluar layar
-          leftFighter.style.opacity = '0.9';
-          rightFighter.style.opacity = '0.9';
-          leftFighter.style.transition = 'left 4.5s linear';
-          rightFighter.style.transition = 'left 4.5s linear';
-          leftFighter.style.left = 'calc(100vw + 120px)';
-          rightFighter.style.left = '-120px';
-
-          setTimeout(() => {
-            if (banner.parentNode) banner.parentNode.removeChild(banner);
-            if (leftFighter.parentNode) leftFighter.parentNode.removeChild(leftFighter);
-            if (rightFighter.parentNode) rightFighter.parentNode.removeChild(rightFighter);
-          }, 4600);
-        }, 2700);
-      }, 3600);
-
-      // B. Tambahkan 1 - 2 karakter lain berjalan santai di jalur berbeda
-      const extraCount = Math.floor(Math.random() * 2) + 1;
-      const extraLanes = [10, 68, 80];
-      for (let k = 0; k < extraCount; k++) {
-        const char = pool[(k + 2) % pool.length];
-        if (!char) continue;
-        const goRight = Math.random() > 0.5;
-        const duration = (16 + Math.random() * 6).toFixed(1);
-        const delay = (k * 2.2 + 0.8).toFixed(1);
-        const laneTop = extraLanes[k % extraLanes.length];
+      chosen.forEach((char, idx) => {
+        const goRight = Math.random() > 0.45;
+        const duration = (15 + Math.random() * 7).toFixed(1);
+        const delay = (idx * 1.4 + Math.random() * 1.5).toFixed(1);
+        const topPct = lanes[(idx * 2 + Math.floor(Math.random() * 2)) % lanes.length];
 
         const runner = document.createElement('div');
         runner.className = 'roaming-runner';
-        runner.style.top = `${laneTop}%`;
+        runner.style.top = `${topPct}%`;
         runner.style.animation = `${goRight ? 'roamLeftToRight' : 'roamRightToLeft'} ${duration}s linear ${delay}s forwards`;
+
+        const firstName = String(char.name || 'Siswa').split(' ')[0];
         runner.innerHTML = `
           <div class="roaming-bob flex flex-col items-center">
-            <div class="w-11 h-11 rounded-full bg-white/90 border-2 border-amber-300 shadow flex items-center justify-center overflow-hidden">
-              ${renderAvatar(char.avatar, 'text-2xl')}
+            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/90 border-2 border-amber-300 shadow-lg flex items-center justify-center overflow-hidden">
+              ${renderAvatar(char.avatar, 'text-2xl sm:text-3xl')}
             </div>
-            <span class="mt-0.5 px-2 py-0.5 rounded-full bg-slate-900/75 text-white font-display font-bold text-[10px]">
-              ${escapeHtml(String(char.name || 'Siswa').split(' ')[0])}
+            <span class="mt-1 px-2 py-0.5 rounded-full bg-slate-900/75 text-white font-display font-bold text-[10px] shadow">
+              ${escapeHtml(firstName)}
             </span>
           </div>
         `;
+
         layer.appendChild(runner);
+
+        const totalMs = (parseFloat(duration) + parseFloat(delay) + 0.5) * 1000;
         setTimeout(() => {
           if (runner.parentNode) runner.parentNode.removeChild(runner);
-        }, (parseFloat(duration) + parseFloat(delay) + 0.5) * 1000);
-      }
+        }, totalMs);
+      });
     }
 
     // =========================================================================
-    // 3. RODA UNDIAN / PEMILIH SISWA ACAK ("SPINNER ARENA")
+    // 4. RODA UNDIAN / PEMILIH SISWA ACAK ("SPINNER ARENA")
     // =========================================================================
     function openSpinnerModal() {
       const modal = document.getElementById('spinnerModal');
@@ -796,11 +944,9 @@
 
         step++;
         if (step < totalSteps) {
-          // Melambat secara alami di 8 langkah terakhir
           const delay = step < 18 ? 65 : 65 + (step - 18) * 38;
           setTimeout(tick, delay);
         } else {
-          // Pemenang undian berhenti!
           isSpinning = false;
           btn.disabled = false;
           btn.classList.remove('opacity-60');
@@ -1386,13 +1532,11 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Terapkan tema cuaca & waktu otomatis
       applyWeatherTheme();
       setInterval(() => {
         if (!weatherOverride) applyWeatherTheme();
       }, 60000);
 
-      // Klik tombol cuaca di header untuk uji coba ganti tema Pagi -> Siang -> Senja -> Malam -> Otomatis
       document.getElementById('btnWeatherTheme').addEventListener('click', () => {
         const order = [null, 'morning', 'afternoon', 'sunset', 'night'];
         const nextIdx = (order.indexOf(weatherOverride) + 1) % order.length;
@@ -1400,7 +1544,6 @@
         applyWeatherTheme(weatherOverride);
       });
 
-      // Muat daftar suara browser untuk Text-to-Speech
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
         window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
@@ -1413,10 +1556,17 @@
       fetchLeaderboard(false);
       setInterval(() => fetchLeaderboard(true), 4000);
 
-      // Parade karakter + duel kabut kartun setiap 30 detik
+      // Parade karakter santai di belakang layar setiap 30 detik
       setInterval(spawnRoamingCharacters, 30000);
 
-      // Event Modal Undian (Spinner Arena)
+      // Duel Skor Kembar di depan layar otomatis setiap 3 menit (180.000 ms)
+      setInterval(() => triggerTiedScoreForegroundDuel(false), 180000);
+
+      // Tombol uji coba Duel Skor Kembar langsung di header
+      document.getElementById('btnTestTieDuel').addEventListener('click', () => {
+        triggerTiedScoreForegroundDuel(true);
+      });
+
       document.getElementById('btnOpenSpinner').addEventListener('click', openSpinnerModal);
       document.getElementById('btnSpinStart').addEventListener('click', spinRandomStudent);
       document.getElementById('btnCloseSpinner').addEventListener('click', () => {
