@@ -161,6 +161,12 @@
     }
     .animate-chest { animation: chestBounce 2.6s ease-in-out infinite; }
 
+    @keyframes speakerPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.22); }
+    }
+    .speaking-pulse { animation: speakerPulse 0.7s ease-in-out infinite; }
+
     .rank-card { will-change: transform; }
 
     body.projector-mode .hide-in-projector { display: none !important; }
@@ -221,25 +227,32 @@
           <span>🔐</span>
           <span class="hidden sm:inline">Admin</span>
         </a>
-        <button id="btnSound" title="Efek Suara Game" class="w-8 h-8 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-sm shadow-sm border border-white flex items-center justify-center transition active:scale-95">
+        <button id="btnSound" title="Aktif/Matikan Suara & Pembaca Berita" class="px-2.5 h-8 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white flex items-center justify-center gap-1 transition active:scale-95">
           <span id="soundIcon">🔊</span>
+          <span id="soundLabel" class="hidden sm:inline">Suara ON</span>
         </button>
       </div>
     </header>
 
-    <!-- BARIS GABUNGAN: TICKER BERITA + MISI PETI HARTA KARUN (HEMAT TINGGI LAYAR TV) -->
+    <!-- BARIS GABUNGAN: TICKER BERITA BERSUARA + MISI PETI HARTA KARUN -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 mb-3">
-      <!-- TICKER BERITA -->
+      <!-- TICKER BERITA BERSUARA -->
       <div class="lg:col-span-7 rounded-2xl bg-sky-700/90 backdrop-blur-md border-2 border-sky-300/80 px-3.5 py-2 shadow-md flex items-center justify-between gap-2 text-white">
         <div class="flex items-center gap-2 min-w-0">
-          <span class="text-base shrink-0">📣</span>
+          <span id="megaphoneIcon" class="text-base shrink-0">📣</span>
           <p id="commentaryText" class="text-xs sm:text-sm font-bold truncate">
             Arena siap! Perebutan takhta Top 7 dimulai!
           </p>
         </div>
-        <span id="lastSyncTime" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-900/70 text-sky-100 shrink-0 hidden sm:inline-block">
-          --:--:--
-        </span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnSpeakNow" title="Bacakan Ulang Pengumuman" class="px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold shadow-sm transition active:scale-95 flex items-center gap-1">
+            <span>🗣️</span>
+            <span class="hidden sm:inline">Bacakan</span>
+          </button>
+          <span id="lastSyncTime" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-900/70 text-sky-100 hidden sm:inline-block">
+            --:--:--
+          </span>
+        </div>
       </div>
 
       <!-- MISI PETI HARTA KARUN -->
@@ -291,7 +304,6 @@
         </div>
       </div>
 
-      <!-- GRID 2 KOLOM PADA LAYAR LEBAR / TV AGAR PERINGKAT 8 - 12 LANGSUNG TERLIHAT TANPA SCROLL -->
       <div id="leaderboardList" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
 
       <div id="emptyState" class="hidden text-center py-6">
@@ -359,7 +371,8 @@
     let hotStreakIds = {};
     let lastTop1Id = null;
     let lastQuestLevel = 0;
-    // Default tampilan TV menampilkan peringkat 8+ di daftar bawah karena 1-7 sudah di panggung podium
+    let lastSpokenCommentary = '';
+    let isFirstLoad = true;
     let filterMode = 'from8';
     let soundEnabled = true;
     let isFetching = false;
@@ -434,8 +447,7 @@
       const layer = document.getElementById('roamingLayer');
       if (!layer) return;
 
-      // Pilih jumlah acak 2 sampai 4 karakter
-      const count = Math.floor(Math.random() * 3) + 2; // 2, 3, atau 4
+      const count = Math.floor(Math.random() * 3) + 2;
       const fallbackChars = [
         { name: 'Petualang 6B', avatar: '🦁' },
         { name: 'Ksatria Langit', avatar: '🦅' },
@@ -444,19 +456,17 @@
       ];
 
       const pool = players.length > 0 ? [...players] : fallbackChars;
-      // Acak urutan kandidat
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
 
       const chosen = pool.slice(0, Math.min(count, pool.length));
-      // Posisi ketinggian berbeda agar tidak saling bertabrakan
       const lanes = [12, 24, 38, 52, 66, 78];
 
       chosen.forEach((char, idx) => {
         const goRight = Math.random() > 0.45;
-        const duration = (15 + Math.random() * 7).toFixed(1); // 15 - 22 detik melintas santai
+        const duration = (15 + Math.random() * 7).toFixed(1);
         const delay = (idx * 1.4 + Math.random() * 1.5).toFixed(1);
         const topPct = lanes[(idx * 2 + Math.floor(Math.random() * 2)) % lanes.length];
 
@@ -486,6 +496,9 @@
       });
     }
 
+    // =========================================================================
+    // SISTEM AUDIO GAME + EFEK TEPUK TANGAN + PEMBACA SUARA PENGUMUMAN
+    // =========================================================================
     let audioCtx = null;
     function getAudioCtx() {
       if (!soundEnabled) return null;
@@ -496,6 +509,63 @@
       } catch (e) {
         return null;
       }
+    }
+
+    // Efek suara tepuk tangan keramaian kelas (Web Audio API - tanpa file MP3 eksternal)
+    function playApplauseSound(durationSec = 2.6) {
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const sampleRate = ctx.sampleRate;
+      const totalSamples = Math.floor(sampleRate * durationSec);
+
+      // Membuat white/pink noise untuk tekstur tepukan tangan banyak orang
+      const noiseBuffer = ctx.createBuffer(1, totalSamples, sampleRate);
+      const output = noiseBuffer.getChannelData(0);
+      let b0 = 0, b1 = 0, b2 = 0;
+      for (let i = 0; i < totalSamples; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        output[i] = (b0 + b1 + b2 + white * 0.18) * 1.4;
+      }
+
+      // 3 lapisan tepukan dengan tempo sedikit berbeda agar terdengar seperti satu kelas bertepuk tangan
+      [0, 0.06, 0.13].forEach((offset, layerIdx) => {
+        const src = ctx.createBufferSource();
+        src.buffer = noiseBuffer;
+
+        const bandpass = ctx.createBiquadFilter();
+        bandpass.type = 'bandpass';
+        bandpass.frequency.value = 1150 + layerIdx * 280;
+        bandpass.Q.value = 0.9;
+
+        const masterGain = ctx.createGain();
+        masterGain.gain.setValueAtTime(0.001, now + offset);
+        masterGain.gain.linearRampToValueAtTime(0.28, now + offset + 0.18);
+        masterGain.gain.setValueAtTime(0.24, now + durationSec - 0.65);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+        // Modulasi ritme tepukan tangan (~5-7 tepukan per detik)
+        const clapLfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        clapLfo.type = 'sine';
+        clapLfo.frequency.value = 5.5 + layerIdx * 1.1;
+        lfoGain.gain.value = 0.12;
+        clapLfo.connect(lfoGain);
+        lfoGain.connect(masterGain.gain);
+
+        src.connect(bandpass);
+        bandpass.connect(masterGain);
+        masterGain.connect(ctx.destination);
+
+        src.start(now + offset);
+        clapLfo.start(now + offset);
+        src.stop(now + durationSec);
+        clapLfo.stop(now + durationSec);
+      });
     }
 
     function playSoundEffect(type) {
@@ -520,6 +590,47 @@
         osc.start(now + idx * 0.075);
         osc.stop(now + idx * 0.075 + 0.22);
       });
+    }
+
+    // Membacakan teks berita pengumuman dengan suara Bahasa Indonesia (Web Speech API)
+    function speakCommentary(rawText, delayMs = 900) {
+      if (!soundEnabled || !('speechSynthesis' in window)) return;
+      const text = String(rawText || '').trim();
+      if (!text) return;
+
+      // Bersihkan emoji dan simbol agar pembacaan suara terdengar halus & alami
+      const cleanText = text
+        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
+        .replace(/\bpts\b/gi, 'poin')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+      if (!cleanText) return;
+
+      setTimeout(() => {
+        if (!soundEnabled) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(cleanText);
+          utterance.lang = 'id-ID';
+          utterance.rate = 0.98;
+          utterance.pitch = 1.06;
+          utterance.volume = 1.0;
+
+          const voices = window.speechSynthesis.getVoices();
+          const idVoice = voices.find(v => v.lang && v.lang.toLowerCase().includes('id'));
+          if (idVoice) utterance.voice = idVoice;
+
+          const mega = document.getElementById('megaphoneIcon');
+          utterance.onstart = () => { if (mega) mega.classList.add('speaking-pulse'); };
+          utterance.onend = () => { if (mega) mega.classList.remove('speaking-pulse'); };
+          utterance.onerror = () => { if (mega) mega.classList.remove('speaking-pulse'); };
+
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {
+          console.warn('SpeechSynthesis tidak tersedia:', e);
+        }
+      }, delayMs);
     }
 
     function animateRollingNumbers() {
@@ -621,13 +732,15 @@
         }
 
         if (data && data.status === 'success') {
+          let newCommentary = '';
           if (data.settings) {
             if (data.settings.board_title) {
               document.getElementById('boardTitle').textContent = data.settings.board_title;
               document.title = `${data.settings.board_title} 🏆`;
             }
             if (data.settings.last_commentary) {
-              document.getElementById('commentaryText').textContent = data.settings.last_commentary;
+              newCommentary = String(data.settings.last_commentary).trim();
+              document.getElementById('commentaryText').textContent = newCommentary;
             }
           }
 
@@ -641,7 +754,16 @@
               }))
             : [];
 
-          renderAll();
+          const hadDataChange = renderAll();
+
+          // Bacakan pengumuman otomatis jika ada perubahan berita dari admin (bukan saat pertama kali muat halaman)
+          if (newCommentary && newCommentary !== lastSpokenCommentary) {
+            if (!isFirstLoad) {
+              speakCommentary(newCommentary, hadDataChange ? 1500 : 300);
+            }
+            lastSpokenCommentary = newCommentary;
+          }
+          isFirstLoad = false;
 
           if (!initialParadeTriggered && players.length > 0) {
             initialParadeTriggered = true;
@@ -678,8 +800,11 @@
       const currentRanks = {};
       const currentScores = {};
       const currentTiers = {};
+      let anyScoreChanged = false;
       let anyScoreUp = false;
       let anyLevelUp = false;
+      let anyRankChanged = false;
+      let topGainer = null;
 
       scoreGains = {};
 
@@ -692,13 +817,20 @@
 
         if (previousRanks[p.id] !== undefined && previousRanks[p.id] !== r) {
           rankChanges[p.id] = previousRanks[p.id] - r;
+          anyRankChanged = true;
         }
 
-        if (previousScores[p.id] !== undefined && p.score > previousScores[p.id]) {
-          const diff = p.score - previousScores[p.id];
-          scoreGains[p.id] = diff;
-          hotStreakIds[p.id] = true;
-          anyScoreUp = true;
+        if (previousScores[p.id] !== undefined && p.score !== previousScores[p.id]) {
+          anyScoreChanged = true;
+          if (p.score > previousScores[p.id]) {
+            const diff = p.score - previousScores[p.id];
+            scoreGains[p.id] = diff;
+            hotStreakIds[p.id] = true;
+            anyScoreUp = true;
+            if (!topGainer || diff > topGainer.diff) {
+              topGainer = { name: p.name, diff, score: p.score };
+            }
+          }
         }
 
         if (previousTiers[p.id] !== undefined && tier.level > previousTiers[p.id]) {
@@ -706,15 +838,34 @@
         }
       });
 
-      if (sorted.length > 0 && lastTop1Id && lastTop1Id !== sorted[0].id) {
+      // Picu efek suara tepuk tangan & fanfare setiap kali ada perubahan poin/peringkat!
+      const isNewTop1 = sorted.length > 0 && lastTop1Id && lastTop1Id !== sorted[0].id;
+      if (isNewTop1) {
         playSoundEffect('fanfare');
-        if (typeof confetti === 'function') confetti({ particleCount: 95, spread: 80, origin: { y: 0.58 } });
+        playApplauseSound(3.2);
+        if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 85, origin: { y: 0.55 } });
       } else if (anyLevelUp) {
         playSoundEffect('levelup');
-        if (typeof confetti === 'function') confetti({ particleCount: 55, spread: 65, origin: { y: 0.65 } });
-      } else if (anyScoreUp) {
+        playApplauseSound(2.8);
+        if (typeof confetti === 'function') confetti({ particleCount: 65, spread: 70, origin: { y: 0.62 } });
+      } else if (anyScoreUp || anyRankChanged) {
+        playSoundEffect('coin');
+        playApplauseSound(2.4);
+      } else if (anyScoreChanged) {
         playSoundEffect('coin');
       }
+
+      // Jika skor berubah langsung di Google Sheets (tanpa mengubah teks berita), buat & bacakan pengumuman otomatis
+      if (topGainer && !isFirstLoad) {
+        const autoNews = `Luar biasa! ${topGainer.name.split(' ')[0]} meraih tambahan ${topGainer.diff} poin! Total kini ${formatNumber(topGainer.score)} poin!`;
+        const currentBanner = document.getElementById('commentaryText').textContent.trim();
+        if (currentBanner === lastSpokenCommentary) {
+          document.getElementById('commentaryText').textContent = `👏 ${autoNews}`;
+          lastSpokenCommentary = `👏 ${autoNews}`;
+          speakCommentary(autoNews, 1400);
+        }
+      }
+
       if (sorted.length > 0) lastTop1Id = sorted[0].id;
 
       updateCommunityQuest(sorted);
@@ -741,6 +892,8 @@
       previousRanks = currentRanks;
       previousScores = currentScores;
       previousTiers = currentTiers;
+
+      return anyScoreChanged || anyRankChanged;
     }
 
     function updateCommunityQuest(sorted) {
@@ -753,6 +906,7 @@
 
       if (lastQuestLevel > 0 && questLevel > lastQuestLevel && typeof confetti === 'function') {
         confetti({ particleCount: 110, spread: 90, origin: { y: 0.4 } });
+        playApplauseSound(3.2);
       }
       if (totalScore > 0) lastQuestLevel = questLevel;
 
@@ -760,10 +914,6 @@
       document.getElementById('questProgressBar').style.width = `${pct}%`;
     }
 
-    // =========================================================================
-    // PANGGUNG PODIUM 1 - 7 POIN TERTINGGI (SIMETRIS PIRAMIDA UNTUK LAYAR TV)
-    // Susunan layar lebar: #6 | #4 | #2 | #1 (Tengah) | #3 | #5 | #7
-    // =========================================================================
     function renderPodiumTop7(top7) {
       const container = document.getElementById('podiumTop7');
       const slots = [
@@ -920,6 +1070,17 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
+      // Muat daftar suara browser lebih awal untuk Text-to-Speech Bahasa Indonesia
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+      }
+
+      // Buka kunci audio otomatis pada interaksi klik pertama di layar TV/laptop
+      document.body.addEventListener('click', () => {
+        if (soundEnabled) getAudioCtx();
+      }, { once: true });
+
       fetchLeaderboard(false);
       setInterval(() => fetchLeaderboard(true), 4000);
 
@@ -927,10 +1088,28 @@
       setInterval(spawnRoamingCharacters, 30000);
 
       document.getElementById('btnRefresh').addEventListener('click', () => fetchLeaderboard(false));
+
+      // Tombol uji/bacakan ulang berita pengumuman sekarang juga
+      document.getElementById('btnSpeakNow').addEventListener('click', () => {
+        soundEnabled = true;
+        document.getElementById('soundIcon').textContent = '🔊';
+        document.getElementById('soundLabel').textContent = 'Suara ON';
+        const currentNews = document.getElementById('commentaryText').textContent;
+        playApplauseSound(1.8);
+        speakCommentary(currentNews, 400);
+      });
+
       document.getElementById('btnSound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-        if (soundEnabled) playSoundEffect('coin');
+        document.getElementById('soundLabel').textContent = soundEnabled ? 'Suara ON' : 'Bisukan';
+        if (soundEnabled) {
+          playApplauseSound(1.6);
+          const currentNews = document.getElementById('commentaryText').textContent;
+          speakCommentary(currentNews, 500);
+        } else if ('speechSynthesis' in window) {
+          window.speechSynthesis.cancel();
+        }
       });
 
       document.getElementById('btnProjector').addEventListener('click', () => {
