@@ -50,6 +50,22 @@
       background: linear-gradient(180deg, #312e81 0%, #6d28d9 34%, #f59e0b 72%, #fef08a 100%);
     }
 
+    /* SILUET LANSKAP WILAYAH DI LATAR BELAKANG */
+    #landscapeLayer {
+      transition: opacity 0.9s ease, transform 1.2s ease;
+    }
+    @keyframes lavaPulse {
+      0%, 100% { opacity: 0.75; }
+      50% { opacity: 1; }
+    }
+    .lava-glow { animation: lavaPulse 2.2s ease-in-out infinite; }
+
+    @keyframes crystalShimmer {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 0.95; }
+    }
+    .crystal-glow { animation: crystalShimmer 2.8s ease-in-out infinite; }
+
     /* BINTANG & PARTIKEL LATAR */
     @keyframes starTwinkle {
       0%, 100% { opacity: 0.25; transform: scale(0.85); }
@@ -327,6 +343,9 @@
   <!-- LAPISAN BINTANG / CAHAYA WILAYAH -->
   <div id="starField" class="fixed inset-0 pointer-events-none z-0 hidden" aria-hidden="true"></div>
 
+  <!-- LAPISAN DEKORASI SILUET LANSKAP WILAYAH EKSPEDISI (BERUBAH OTOMATIS) -->
+  <div id="landscapeLayer" class="fixed inset-x-0 bottom-0 pointer-events-none z-[1] overflow-hidden" aria-hidden="true"></div>
+
   <!-- DEKORASI AWAN DUNIA PETUALANGAN -->
   <div class="cloud-bg cloud-1" aria-hidden="true">
     <svg width="150" height="58" viewBox="0 0 150 58" fill="none">
@@ -503,7 +522,7 @@
             Peta Ekspedisi Kelas 6B:
           </span>
           <span id="mapCurrentRegionBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px] truncate">
-            🌲 Hutan Rimba Hijau (Tahap 1/5)
+            🌲 Hutan Rimba Hijau (Wilayah 1/5)
           </span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -518,7 +537,6 @@
 
       <!-- Jalur Peta & Pos Pulau -->
       <div class="relative pt-5 pb-1 px-3 sm:px-6">
-        <!-- Garis Dasar Jalur -->
         <div class="relative h-2.5 rounded-full bg-slate-200 border border-slate-300">
           <div id="mapRouteFill" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-amber-500 transition-all duration-700" style="width: 4%"></div>
 
@@ -711,12 +729,120 @@
     let isSpinning = false;
     let isTieDuelActive = false;
     let tieGroupRotationIdx = 0;
-    let themeMode = 'map'; // 'map' (sinkron peta ekspedisi) | 'morning' | 'afternoon' | 'sunset' | 'night'
+    let themeMode = 'map';
     let previewMapStage = null;
     let currentCardPlayerId = null;
+    let currentLandscapeKey = '';
 
     // =========================================================================
-    // 0. PETA PERJALANAN / EKSPEDISI KELAS (SINKRON DENGAN MISI PETI 2.100 PTS)
+    // 0. SILUET SVG LANSKAP WILAYAH EKSPEDISI (BERUBAH OTOMATIS DI LATAR BELAKANG)
+    // =========================================================================
+    const LANDSCAPE_SVGS = {
+      forest: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-45">
+          <!-- Bukit Latar Belakang -->
+          <path d="M0,190 Q240,115 490,175 T1020,150 T1440,180 L1440,260 L0,260 Z" fill="#065f46" opacity="0.45"/>
+          <path d="M0,210 Q320,155 680,205 T1440,185 L1440,260 L0,260 Z" fill="#047857" opacity="0.65"/>
+          <!-- Siluet Pepohonan Cemara & Hutan -->
+          <g fill="#064e3b" opacity="0.75">
+            <polygon points="75,215 100,135 125,215"/>
+            <polygon points="82,175 100,115 118,175"/>
+            <polygon points="150,220 172,150 194,220"/>
+            <polygon points="280,210 310,120 340,210"/>
+            <polygon points="288,165 310,98 332,165"/>
+            <polygon points="365,222 388,155 411,222"/>
+            <polygon points="1030,215 1058,125 1086,215"/>
+            <polygon points="1038,170 1058,105 1078,170"/>
+            <polygon points="1130,218 1152,148 1174,218"/>
+            <polygon points="1280,212 1312,118 1344,212"/>
+            <polygon points="1290,165 1312,95 1334,165"/>
+            <polygon points="1365,224 1390,158 1415,224"/>
+          </g>
+        </svg>
+      `,
+      crystal: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-50">
+          <!-- Pegunungan Kristal -->
+          <polygon points="0,260 0,175 150,95 310,190 480,120 670,205 890,115 1120,185 1300,90 1440,165 1440,260" fill="#1e3a8a" opacity="0.4"/>
+          <!-- Gugusan Kristal Bercahaya -->
+          <g class="crystal-glow">
+            <polygon points="90,260 115,120 145,260" fill="#38bdf8"/>
+            <polygon points="130,260 160,150 185,260" fill="#7dd3fc"/>
+            <polygon points="240,260 270,135 295,260" fill="#0ea5e9"/>
+            <polygon points="1120,260 1150,130 1178,260" fill="#38bdf8"/>
+            <polygon points="1165,260 1198,105 1230,260" fill="#bae6fd"/>
+            <polygon points="1290,260 1320,145 1348,260" fill="#0284c7"/>
+          </g>
+          <path d="M0,220 Q420,185 840,215 T1440,200 L1440,260 L0,260 Z" fill="#0369a1" opacity="0.55"/>
+        </svg>
+      `,
+      canyon: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-50">
+          <!-- Tebing Ngarai Datar (Mesa) -->
+          <polygon points="0,260 0,155 95,155 125,115 260,115 295,165 440,165 470,210 0,210" fill="#b45309" opacity="0.45"/>
+          <polygon points="980,215 1025,155 1140,155 1170,105 1330,105 1365,160 1440,160 1440,260 980,260" fill="#92400e" opacity="0.45"/>
+          <!-- Bukti Pasir Gurun -->
+          <path d="M0,205 Q360,145 740,200 T1440,175 L1440,260 L0,260 Z" fill="#d97706" opacity="0.55"/>
+          <!-- Siluet Kaktus Ngarai -->
+          <g fill="#78350f" opacity="0.7">
+            <rect x="190" y="145" width="12" height="55" rx="6"/>
+            <rect x="176" y="160" width="14" height="8" rx="4"/>
+            <rect x="176" y="150" width="8" height="18" rx="4"/>
+            <rect x="1220" y="142" width="12" height="58" rx="6"/>
+            <rect x="1232" y="158" width="14" height="8" rx="4"/>
+            <rect x="1238" y="146" width="8" height="20" rx="4"/>
+          </g>
+        </svg>
+      `,
+      volcano: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-55">
+          <!-- Deretan Gunung Berapi -->
+          <polygon points="0,260 0,185 210,80 260,80 460,200 720,120 960,195 1180,72 1235,72 1440,185 1440,260" fill="#450a0a" opacity="0.65"/>
+          <!-- Aliran Lava Menyala di Puncak -->
+          <g class="lava-glow">
+            <polygon points="210,80 260,80 278,125 248,112 235,142 218,115 195,128" fill="#f97316"/>
+            <polygon points="1180,72 1235,72 1254,120 1222,106 1208,138 1190,110 1166,124" fill="#fb923c"/>
+          </g>
+          <path d="M0,215 Q480,175 960,215 T1440,195 L1440,260 L0,260 Z" fill="#7f1d1d" opacity="0.65"/>
+        </svg>
+      `,
+      skycastle: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-55">
+          <!-- Siluet Kastil Awan Kiri & Kanan -->
+          <g fill="#4c1d95" opacity="0.55">
+            <!-- Menara Kiri -->
+            <rect x="115" y="120" width="36" height="95"/>
+            <polygon points="110,120 133,82 156,120"/>
+            <rect x="160" y="140" width="65" height="75"/>
+            <rect x="232" y="110" width="38" height="105"/>
+            <polygon points="227,110 251,70 275,110"/>
+            <!-- Menara Kanan -->
+            <rect x="1165" y="112" width="38" height="103"/>
+            <polygon points="1160,112 1184,72 1208,112"/>
+            <rect x="1210" y="138" width="68" height="77"/>
+            <rect x="1285" y="122" width="36" height="93"/>
+            <polygon points="1280,122 1303,84 1326,122"/>
+          </g>
+          <!-- Gumpalan Awan Emas Penopang Kastil -->
+          <path d="M0,215 Q140,175 290,205 Q470,170 670,210 Q910,175 1130,205 Q1290,170 1440,205 L1440,260 L0,260 Z" fill="#fef3c7" opacity="0.75"/>
+        </svg>
+      `
+    };
+
+    function renderLandscapeDecoration(key) {
+      if (currentLandscapeKey === key) return;
+      currentLandscapeKey = key;
+      const layer = document.getElementById('landscapeLayer');
+      if (!layer) return;
+      layer.style.opacity = '0';
+      setTimeout(() => {
+        layer.innerHTML = LANDSCAPE_SVGS[key] || LANDSCAPE_SVGS.forest;
+        layer.style.opacity = '1';
+      }, 220);
+    }
+
+    // =========================================================================
+    // 1. PETA PERJALANAN / EKSPEDISI KELAS (SINKRON DENGAN MISI PETI 2.100 PTS)
     // =========================================================================
     const QUEST_STEP_PTS = 2100;
     const EXPEDITION_STAGES = [
@@ -727,6 +853,7 @@
         shortName: 'Hutan Rimba',
         icon: '🌲',
         themeCls: 'theme-map-forest',
+        landscapeKey: 'forest',
         stars: false,
         badgeCls: 'bg-emerald-100 text-emerald-800'
       },
@@ -737,6 +864,7 @@
         shortName: 'Lembah Kristal',
         icon: '💎',
         themeCls: 'theme-map-crystal',
+        landscapeKey: 'crystal',
         stars: false,
         badgeCls: 'bg-sky-100 text-sky-800'
       },
@@ -747,6 +875,7 @@
         shortName: 'Ngarai Emas',
         icon: '🏜️',
         themeCls: 'theme-map-canyon',
+        landscapeKey: 'canyon',
         stars: false,
         badgeCls: 'bg-amber-100 text-amber-800'
       },
@@ -757,6 +886,7 @@
         shortName: 'Gunung Api',
         icon: '🌋',
         themeCls: 'theme-map-volcano',
+        landscapeKey: 'volcano',
         stars: true,
         badgeCls: 'bg-rose-100 text-rose-800'
       },
@@ -767,19 +897,20 @@
         shortName: 'Kastil Awan',
         icon: '🏰',
         themeCls: 'theme-map-skycastle',
+        landscapeKey: 'skycastle',
         stars: true,
         badgeCls: 'bg-purple-100 text-purple-800'
       }
     ];
 
     const MANUAL_THEMES = {
-      morning: { cls: 'theme-morning', icon: '🌤️', label: 'Pagi Cerah', stars: false },
-      afternoon: { cls: 'theme-afternoon', icon: '☀️', label: 'Siang Emas', stars: false },
-      sunset: { cls: 'theme-sunset', icon: '🌅', label: 'Senja Arena', stars: true },
-      night: { cls: 'theme-night', icon: '🌙', label: 'Night Arena', stars: true }
+      morning: { cls: 'theme-morning', icon: '🌤️', label: 'Pagi Cerah', stars: false, landscapeKey: 'forest' },
+      afternoon: { cls: 'theme-afternoon', icon: '☀️', label: 'Siang Emas', stars: false, landscapeKey: 'canyon' },
+      sunset: { cls: 'theme-sunset', icon: '🌅', label: 'Senja Arena', stars: true, landscapeKey: 'volcano' },
+      night: { cls: 'theme-night', icon: '🌙', label: 'Night Arena', stars: true, landscapeKey: 'skycastle' }
     };
 
-    function applyBackgroundAndStars(clsName, showStars, iconText, labelText) {
+    function applyBackgroundAndStars(clsName, showStars, iconText, labelText, landscapeKey) {
       document.body.classList.remove(
         'theme-morning', 'theme-afternoon', 'theme-sunset', 'theme-night',
         'theme-map-forest', 'theme-map-crystal', 'theme-map-canyon', 'theme-map-volcano', 'theme-map-skycastle'
@@ -788,6 +919,8 @@
 
       document.getElementById('weatherIcon').textContent = iconText;
       document.getElementById('weatherLabel').textContent = labelText;
+
+      renderLandscapeDecoration(landscapeKey || 'forest');
 
       const starField = document.getElementById('starField');
       if (showStars) {
@@ -815,15 +948,19 @@
       const activeRegion = EXPEDITION_STAGES[activeStageIdx];
       const realRegion = EXPEDITION_STAGES[realStageIdx];
 
-      // Sinkronkan background layar dengan keadaan peta ekspedisi (kecuali guru memilih tema manual)
       if (themeMode === 'map' || previewMapStage !== null) {
-        applyBackgroundAndStars(activeRegion.themeCls, activeRegion.stars, activeRegion.icon, activeRegion.shortName);
+        applyBackgroundAndStars(
+          activeRegion.themeCls,
+          activeRegion.stars,
+          activeRegion.icon,
+          activeRegion.shortName,
+          activeRegion.landscapeKey
+        );
       } else if (MANUAL_THEMES[themeMode]) {
         const m = MANUAL_THEMES[themeMode];
-        applyBackgroundAndStars(m.cls, m.stars, m.icon, m.label);
+        applyBackgroundAndStars(m.cls, m.stars, m.icon, m.label, m.landscapeKey);
       }
 
-      // Perbarui badge wilayah aktif
       const regionBadge = document.getElementById('mapCurrentRegionBadge');
       regionBadge.className = `px-2.5 py-0.5 rounded-full font-extrabold text-[11px] truncate ${activeRegion.badgeCls}`;
       regionBadge.textContent = previewMapStage !== null
@@ -837,7 +974,6 @@
         resetBtn.classList.add('hidden');
       }
 
-      // Petunjuk target berikutnya
       const nextHint = document.getElementById('mapNextMilestoneHint');
       if (realStageIdx < EXPEDITION_STAGES.length - 1) {
         const nextReg = EXPEDITION_STAGES[realStageIdx + 1];
@@ -847,7 +983,6 @@
         nextHint.textContent = `🏆 Semua Wilayah Ekspedisi Telah Dicapai!`;
       }
 
-      // Posisi balon udara di jalur peta (0% s.d. 100%)
       const maxMapPts = EXPEDITION_STAGES[EXPEDITION_STAGES.length - 1].minPts;
       const routePct = previewMapStage !== null
         ? (previewMapStage / (EXPEDITION_STAGES.length - 1)) * 100
@@ -856,7 +991,6 @@
       document.getElementById('mapRouteFill').style.width = `${routePct}%`;
       document.getElementById('mapAirshipMarker').style.left = `${routePct}%`;
 
-      // Render 5 Pos Pulau yang dapat diklik untuk pratinjau
       const nodesContainer = document.getElementById('mapNodesContainer');
       nodesContainer.innerHTML = EXPEDITION_STAGES.map((st, idx) => {
         const unlocked = totalScore >= st.minPts;
@@ -1867,7 +2001,6 @@
       const regionIdx = Math.min(EXPEDITION_STAGES.length - 1, questLevel);
       const region = EXPEDITION_STAGES[regionIdx];
 
-      // Jika menembus batas wilayah ekspedisi baru!
       if (!isFirstLoad && questLevel > lastQuestLevel) {
         previewMapStage = null;
         themeMode = 'map';
@@ -1887,7 +2020,6 @@
       document.getElementById('questProgressText').textContent = `${formatNumber(totalScore)} / ${formatNumber(currentTarget)} pts`;
       document.getElementById('questProgressBar').style.width = `${pct}%`;
 
-      // Sinkronkan Peta Perjalanan & Latar Belakang
       renderAdventureMap(totalScore);
     }
 
@@ -2097,13 +2229,9 @@
       fetchLeaderboard(false);
       setInterval(() => fetchLeaderboard(true), 4000);
 
-      // Parade karakter santai di belakang layar setiap 30 detik
       setInterval(spawnRoamingCharacters, 30000);
-
-      // Duel Skor Kembar di depan layar otomatis setiap 3 menit (180.000 ms)
       setInterval(() => triggerTiedScoreForegroundDuel(false), 180000);
 
-      // Event Kontrol Boss Battle
       document.getElementById('btnToggleBoss').addEventListener('click', () => {
         bossState.active = !bossState.active;
         updateBossUI();
@@ -2128,7 +2256,6 @@
         updateBossUI();
       });
 
-      // Event Toko Kostum
       document.getElementById('btnOpenShop').addEventListener('click', () => openShopModal());
       document.getElementById('shopPlayerSelect').addEventListener('change', renderShopForSelectedPlayer);
       document.getElementById('btnCloseShop').addEventListener('click', () => {
