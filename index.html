@@ -12,12 +12,40 @@
   <style>
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
-      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 26%, #bae6fd 52%, #fef3c7 82%, #fde68a 100%);
       min-height: 100vh;
       overflow-x: hidden;
       position: relative;
+      transition: background 1.2s ease;
     }
     .font-display { font-family: 'Fredoka', cursive, sans-serif; }
+
+    /* TEMA WAKTU & CUACA OTOMATIS */
+    body.theme-morning {
+      background: linear-gradient(180deg, #38bdf8 0%, #7dd3fc 28%, #bae6fd 56%, #fef3c7 84%, #fde68a 100%);
+    }
+    body.theme-afternoon {
+      background: linear-gradient(180deg, #0ea5e9 0%, #38bdf8 25%, #fde047 65%, #fbbf24 100%);
+    }
+    body.theme-sunset {
+      background: linear-gradient(180deg, #312e81 0%, #7e22ce 28%, #ea580c 64%, #fde047 100%);
+    }
+    body.theme-night {
+      background: linear-gradient(180deg, #090d16 0%, #1e1b4b 38%, #312e81 74%, #1e293b 100%);
+    }
+
+    /* BINTANG MALAM (MUNCUL DI TEMA SENJA & NIGHT ARENA) */
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.85); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .night-star {
+      position: fixed;
+      border-radius: 9999px;
+      background: #fef9c3;
+      box-shadow: 0 0 8px #fef08a;
+      pointer-events: none;
+      animation: starTwinkle 2.6s ease-in-out infinite;
+    }
 
     /* ANIMASI AWAN LATAR */
     @keyframes cloudDriftSlow {
@@ -34,22 +62,24 @@
       z-index: 0;
       opacity: 0.55;
       filter: drop-shadow(0 6px 10px rgba(14, 116, 144, 0.12));
+      transition: opacity 0.8s ease;
     }
+    body.theme-night .cloud-bg { opacity: 0.14; }
     .cloud-1 { top: 5%; animation: cloudDriftSlow 46s linear infinite; }
     .cloud-2 { top: 16%; animation: cloudDriftFast 34s linear infinite; animation-delay: -14s; opacity: 0.4; }
     .cloud-3 { top: 28%; animation: cloudDriftSlow 58s linear infinite; animation-delay: -28s; opacity: 0.35; }
 
-    /* PARADE KARAKTER MELINTAS DI BELAKANG LAYAR PER 30 DETIK */
+    /* PARADE KARAKTER MELINTAS DI BELAKANG LAYAR */
     @keyframes roamLeftToRight {
       0% { transform: translateX(-140px); opacity: 0; }
-      6% { opacity: 0.92; }
-      94% { opacity: 0.92; }
+      6% { opacity: 0.94; }
+      94% { opacity: 0.94; }
       100% { transform: translateX(calc(100vw + 140px)); opacity: 0; }
     }
     @keyframes roamRightToLeft {
       0% { transform: translateX(calc(100vw + 140px)); opacity: 0; }
-      6% { opacity: 0.92; }
-      94% { opacity: 0.92; }
+      6% { opacity: 0.94; }
+      94% { opacity: 0.94; }
       100% { transform: translateX(-140px); opacity: 0; }
     }
     @keyframes charBobbing {
@@ -64,7 +94,44 @@
       will-change: transform;
     }
     .roaming-bob {
-      animation: charBobbing 1.1s ease-in-out infinite;
+      animation: charBobbing 1.05s ease-in-out infinite;
+    }
+
+    /* ANIMASI DUEL KABUT KARTUN DI BELAKANG LAYAR */
+    @keyframes fogShake {
+      0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0deg); }
+      20% { transform: translate(-54%, -47%) scale(1.12) rotate(-8deg); }
+      40% { transform: translate(-46%, -53%) scale(1.06) rotate(8deg); }
+      60% { transform: translate(-53%, -52%) scale(1.15) rotate(-6deg); }
+      80% { transform: translate(-47%, -48%) scale(1.08) rotate(7deg); }
+    }
+    @keyframes fogPuffSpin {
+      0% { transform: rotate(0deg) scale(0.95); }
+      50% { transform: rotate(180deg) scale(1.1); }
+      100% { transform: rotate(360deg) scale(0.95); }
+    }
+    @keyframes winnerBannerPop {
+      0% { opacity: 0; transform: translate(-50%, -25%) scale(0.5); }
+      20% { opacity: 1; transform: translate(-50%, -55%) scale(1.12); }
+      82% { opacity: 1; transform: translate(-50%, -62%) scale(1); }
+      100% { opacity: 0; transform: translate(-50%, -80%) scale(0.9); }
+    }
+    .duel-fog-cloud {
+      position: fixed;
+      transform: translate(-50%, -50%);
+      animation: fogShake 0.35s ease-in-out infinite;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .duel-fog-spin {
+      animation: fogPuffSpin 1.4s linear infinite;
+    }
+    .duel-winner-banner {
+      position: fixed;
+      transform: translate(-50%, -55%);
+      animation: winnerBannerPop 3.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      pointer-events: none;
+      z-index: 4;
     }
 
     @keyframes sparkleRise {
@@ -173,7 +240,10 @@
     body.projector-mode .arena-container { max-width: 84rem; padding-top: 0.65rem; padding-bottom: 0.65rem; }
   </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="theme-morning text-slate-800 antialiased">
+
+  <!-- LAPISAN BINTANG (OTOMATIS AKTIF SAAT SORE / NIGHT ARENA) -->
+  <div id="starField" class="fixed inset-0 pointer-events-none z-0 hidden" aria-hidden="true"></div>
 
   <!-- DEKORASI AWAN DUNIA PETUALANGAN -->
   <div class="cloud-bg cloud-1" aria-hidden="true">
@@ -192,7 +262,7 @@
     </svg>
   </div>
 
-  <!-- LAPISAN PARADE KARAKTER MELINTAS DI BELAKANG LAYAR -->
+  <!-- LAPISAN PARADE & DUEL KABUT KARAKTER DI BELAKANG LAYAR -->
   <div id="roamingLayer" class="fixed inset-0 pointer-events-none overflow-hidden z-[2]" aria-hidden="true"></div>
 
   <!-- KONTAINER UTAMA LEBAR OPTIMAL TV (max-w-7xl) -->
@@ -200,14 +270,18 @@
 
     <!-- HEADER ARENA RINGKAS UNTUK TV -->
     <header class="flex flex-col md:flex-row items-center justify-between gap-2 mb-2.5">
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center justify-center gap-1.5">
         <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white shadow-md border-2 border-white">
           <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> LIVE
         </span>
-        <span id="syncBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-sky-800 shadow-sm">
+        <span id="syncBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-white/95 text-sky-800 shadow-sm">
           <span id="syncDot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
           <span id="syncText">Menghubungkan...</span>
         </span>
+        <button id="btnWeatherTheme" title="Ganti Tema Cuaca / Waktu (Otomatis sesuai jam kelas)" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-sm transition">
+          <span id="weatherIcon">🌤️</span>
+          <span id="weatherLabel" class="hidden xl:inline">Pagi Cerah</span>
+        </button>
       </div>
 
       <h1 id="boardTitle" class="game-title text-2xl sm:text-3xl md:text-4xl font-bold text-center tracking-wide uppercase">
@@ -215,28 +289,30 @@
       </h1>
 
       <div class="flex items-center gap-1.5">
-        <button id="btnRefresh" class="px-3 py-1.5 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
+        <button id="btnOpenSpinner" title="Undian Pemilih Siswa Acak" class="px-3 py-1.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 text-white font-extrabold text-xs shadow-md border border-fuchsia-300 transition active:scale-95 flex items-center gap-1">
+          <span>🎰</span>
+          <span>Undian</span>
+        </button>
+        <button id="btnRefresh" class="px-2.5 py-1.5 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
           <span id="refreshIcon">🔄</span>
           <span class="hidden sm:inline">Sync</span>
         </button>
-        <button id="btnProjector" title="Mode Layar Penuh TV" class="px-3 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm border border-indigo-400 transition active:scale-95 flex items-center gap-1">
+        <button id="btnProjector" title="Mode Layar Penuh TV" class="px-2.5 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm border border-indigo-400 transition active:scale-95 flex items-center gap-1">
           <span>📺</span>
           <span id="projectorLabel" class="hidden sm:inline">Layar TV</span>
         </button>
-        <a href="admin.html" title="Portal Kontrol Guru" class="hide-in-projector px-3 py-1.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm border border-amber-200 transition active:scale-95 flex items-center gap-1">
+        <a href="admin.html" title="Portal Kontrol Guru" class="hide-in-projector px-2.5 py-1.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm border border-amber-200 transition active:scale-95 flex items-center gap-1">
           <span>🔐</span>
           <span class="hidden sm:inline">Admin</span>
         </a>
         <button id="btnSound" title="Aktif/Matikan Suara & Pembaca Berita" class="px-2.5 h-8 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white flex items-center justify-center gap-1 transition active:scale-95">
           <span id="soundIcon">🔊</span>
-          <span id="soundLabel" class="hidden sm:inline">Suara ON</span>
         </button>
       </div>
     </header>
 
     <!-- BARIS GABUNGAN: TICKER BERITA BERSUARA + MISI PETI HARTA KARUN -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-2.5 mb-3">
-      <!-- TICKER BERITA BERSUARA -->
       <div class="lg:col-span-7 rounded-2xl bg-sky-700/90 backdrop-blur-md border-2 border-sky-300/80 px-3.5 py-2 shadow-md flex items-center justify-between gap-2 text-white">
         <div class="flex items-center gap-2 min-w-0">
           <span id="megaphoneIcon" class="text-base shrink-0">📣</span>
@@ -255,7 +331,6 @@
         </div>
       </div>
 
-      <!-- MISI PETI HARTA KARUN -->
       <div class="lg:col-span-5 rounded-2xl bg-white/90 backdrop-blur-md border-2 border-amber-300 px-3.5 py-2 shadow-md flex items-center gap-2.5">
         <div id="questChestIcon" class="text-2xl shrink-0 animate-chest select-none">🧰</div>
         <div class="flex-1 min-w-0">
@@ -279,7 +354,7 @@
       <div id="podiumTop7" class="grid grid-cols-3 sm:grid-cols-7 gap-2 sm:gap-2.5 items-end max-w-6xl mx-auto pt-2 px-1"></div>
     </section>
 
-    <!-- PAPAN PERINGKAT 8 - 12 & SETERUSNYA (2 KOLOM DI TV AGAR LANGSUNG TERBACA TANPA SCROLL) -->
+    <!-- PAPAN PERINGKAT 8 - 12 & SETERUSNYA -->
     <section class="rounded-3xl bg-white/92 backdrop-blur-md border-2 border-white p-3.5 sm:p-4 shadow-xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-200/80">
         <div class="flex items-center gap-2">
@@ -313,6 +388,38 @@
       </div>
     </section>
 
+  </div>
+
+  <!-- MODAL RODA UNDIAN / PEMILIH SISWA ACAK ("SPINNER ARENA") -->
+  <div id="spinnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+    <div class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-fuchsia-600 via-indigo-600 to-amber-300 p-1.5 shadow-2xl">
+      <div class="rounded-[22px] bg-white p-6 text-center relative overflow-hidden">
+        <button id="btnCloseSpinner" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">
+          ✕
+        </button>
+
+        <span class="inline-block px-3.5 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800 font-display font-bold text-xs mb-2">
+          🎰 SPINNER ARENA KELAS 6B
+        </span>
+        <h3 class="font-display text-2xl font-bold text-slate-900">Pemilih Petualang Acak</h3>
+        <p class="text-xs text-slate-500 mt-0.5 mb-5">Siapa yang terpilih maju menjawab tantangan berikutnya?</p>
+
+        <!-- KOTAK KARTU YANG BERPUTAR -->
+        <div id="spinnerStage" class="relative mx-auto w-56 h-56 rounded-3xl bg-gradient-to-br from-amber-50 via-sky-50 to-indigo-100 border-4 border-amber-400 shadow-inner flex flex-col items-center justify-center p-4 mb-5 transition-transform">
+          <div id="spinnerAvatar" class="w-24 h-24 rounded-full bg-white border-4 border-indigo-400 shadow-md flex items-center justify-center overflow-hidden mb-2.5 text-5xl">
+            🎲
+          </div>
+          <p id="spinnerName" class="font-display text-xl font-bold text-slate-900 truncate w-full">Siap Mengundi!</p>
+          <p id="spinnerSub" class="text-xs font-bold text-indigo-600 truncate w-full mt-0.5">Klik tombol Putar di bawah</p>
+        </div>
+
+        <div class="flex items-center justify-center gap-2.5">
+          <button id="btnSpinStart" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:brightness-105 text-white font-display font-bold text-lg shadow-lg transition active:scale-95">
+            🚀 PUTAR UNDIAN!
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL KARTU KOLEKSI KARAKTER SISWA -->
@@ -377,6 +484,55 @@
     let soundEnabled = true;
     let isFetching = false;
     let initialParadeTriggered = false;
+    let isSpinning = false;
+    let weatherOverride = null; // null = otomatis sesuai jam
+
+    // =========================================================================
+    // 1. EFEK CUACA / TEMA WAKTU OTOMATIS (PAGI, SIANG, SENJA, NIGHT ARENA)
+    // =========================================================================
+    const WEATHER_THEMES = {
+      morning: { cls: 'theme-morning', icon: '🌤️', label: 'Pagi Cerah', stars: false },
+      afternoon: { cls: 'theme-afternoon', icon: '☀️', label: 'Siang Emas', stars: false },
+      sunset: { cls: 'theme-sunset', icon: '🌅', label: 'Senja Arena', stars: true },
+      night: { cls: 'theme-night', icon: '🌙', label: 'Night Arena', stars: true }
+    };
+
+    function detectAutoWeatherKey() {
+      const hour = new Date().getHours();
+      if (hour >= 5 && hour < 11) return 'morning';
+      if (hour >= 11 && hour < 15) return 'afternoon';
+      if (hour >= 15 && hour < 18) return 'sunset';
+      return 'night';
+    }
+
+    function applyWeatherTheme(forcedKey = null) {
+      const key = forcedKey || detectAutoWeatherKey();
+      const cfg = WEATHER_THEMES[key] || WEATHER_THEMES.morning;
+      document.body.classList.remove('theme-morning', 'theme-afternoon', 'theme-sunset', 'theme-night');
+      document.body.classList.add(cfg.cls);
+
+      document.getElementById('weatherIcon').textContent = cfg.icon;
+      document.getElementById('weatherLabel').textContent = forcedKey ? `${cfg.label} (Manual)` : cfg.label;
+
+      const starField = document.getElementById('starField');
+      if (cfg.stars) {
+        if (!starField.dataset.built) {
+          let html = '';
+          for (let i = 0; i < 36; i++) {
+            const left = (Math.random() * 98).toFixed(1);
+            const top = (Math.random() * 55).toFixed(1);
+            const size = (Math.random() * 3 + 2).toFixed(1);
+            const delay = (Math.random() * 3).toFixed(2);
+            html += `<span class="night-star" style="left:${left}%;top:${top}%;width:${size}px;height:${size}px;animation-delay:${delay}s;"></span>`;
+          }
+          starField.innerHTML = html;
+          starField.dataset.built = '1';
+        }
+        starField.classList.remove('hidden');
+      } else {
+        starField.classList.add('hidden');
+      }
+    }
 
     function getTierInfo(score) {
       const s = Number(score) || 0;
@@ -441,13 +597,12 @@
     }
 
     // =========================================================================
-    // PARADE 2 - 4 KARAKTER MELINTAS DI BELAKANG LAYAR SETIAP 30 DETIK
+    // 2. PARADE KARAKTER & ANIMASI DUEL KABUT KARTUN DI BELAKANG LAYAR
     // =========================================================================
     function spawnRoamingCharacters() {
       const layer = document.getElementById('roamingLayer');
       if (!layer) return;
 
-      const count = Math.floor(Math.random() * 3) + 2;
       const fallbackChars = [
         { name: 'Petualang 6B', avatar: '🦁' },
         { name: 'Ksatria Langit', avatar: '🦅' },
@@ -455,45 +610,214 @@
         { name: 'Juara Kelas', avatar: '🐲' }
       ];
 
-      const pool = players.length > 0 ? [...players] : fallbackChars;
+      const pool = players.length >= 2 ? [...players] : fallbackChars;
       for (let i = pool.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [pool[i], pool[j]] = [pool[j], pool[i]];
       }
 
-      const chosen = pool.slice(0, Math.min(count, pool.length));
-      const lanes = [12, 24, 38, 52, 66, 78];
+      // A. DUEL KABUT KARTUN: 2 karakter bertemu di tengah, masuk kabut debu, lalu salah satunya menang!
+      const fighterA = pool[0];
+      const fighterB = pool[1] || fallbackChars[1];
+      const nameA = String(fighterA.name || 'Petualang 1').split(' ')[0];
+      const nameB = String(fighterB.name || 'Petualang 2').split(' ')[0];
 
-      chosen.forEach((char, idx) => {
-        const goRight = Math.random() > 0.45;
-        const duration = (15 + Math.random() * 7).toFixed(1);
-        const delay = (idx * 1.4 + Math.random() * 1.5).toFixed(1);
-        const topPct = lanes[(idx * 2 + Math.floor(Math.random() * 2)) % lanes.length];
+      const duelTopPct = 24 + Math.floor(Math.random() * 34); // Muncul di area tengah layar (24% - 58%)
+      const meetXPct = 38 + Math.floor(Math.random() * 24);   // Titik temu horizontal (38% - 62%)
+
+      const leftFighter = document.createElement('div');
+      leftFighter.className = 'roaming-runner';
+      leftFighter.style.top = `${duelTopPct}%`;
+      leftFighter.style.left = '-90px';
+      leftFighter.style.transition = 'left 3.6s linear, opacity 0.4s ease';
+      leftFighter.innerHTML = `
+        <div class="roaming-bob flex flex-col items-center">
+          <div class="w-14 h-14 rounded-full bg-white/95 border-2 border-sky-400 shadow-lg flex items-center justify-center overflow-hidden">
+            ${renderAvatar(fighterA.avatar, 'text-3xl')}
+          </div>
+          <span class="mt-1 px-2 py-0.5 rounded-full bg-sky-900/80 text-white font-display font-bold text-[10px]">${escapeHtml(nameA)}</span>
+        </div>
+      `;
+
+      const rightFighter = document.createElement('div');
+      rightFighter.className = 'roaming-runner';
+      rightFighter.style.top = `${duelTopPct}%`;
+      rightFighter.style.left = 'calc(100vw + 90px)';
+      rightFighter.style.transition = 'left 3.6s linear, opacity 0.4s ease';
+      rightFighter.innerHTML = `
+        <div class="roaming-bob flex flex-col items-center">
+          <div class="w-14 h-14 rounded-full bg-white/95 border-2 border-rose-400 shadow-lg flex items-center justify-center overflow-hidden">
+            ${renderAvatar(fighterB.avatar, 'text-3xl')}
+          </div>
+          <span class="mt-1 px-2 py-0.5 rounded-full bg-rose-900/80 text-white font-display font-bold text-[10px]">${escapeHtml(nameB)}</span>
+        </div>
+      `;
+
+      layer.appendChild(leftFighter);
+      layer.appendChild(rightFighter);
+
+      // Mulai berjalan saling mendekat ke titik temu
+      requestAnimationFrame(() => {
+        leftFighter.style.left = `calc(${meetXPct}vw - 38px)`;
+        rightFighter.style.left = `calc(${meetXPct}vw + 10px)`;
+      });
+
+      // Detik ke-3.6: Kedua karakter bertemu -> Kabut Pertarungan Kartun muncul!
+      setTimeout(() => {
+        leftFighter.style.opacity = '0';
+        rightFighter.style.opacity = '0';
+
+        const fogEl = document.createElement('div');
+        fogEl.className = 'duel-fog-cloud';
+        fogEl.style.top = `${duelTopPct + 3}%`;
+        fogEl.style.left = `${meetXPct}%`;
+        fogEl.innerHTML = `
+          <div class="relative w-36 h-28 flex items-center justify-center">
+            <div class="duel-fog-spin absolute inset-0 rounded-full bg-white/90 blur-md border-4 border-amber-200 shadow-2xl"></div>
+            <div class="relative z-10 flex flex-col items-center text-center">
+              <div class="text-3xl tracking-widest">💥☁️⚡</div>
+              <span class="mt-1 px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-[10px] shadow">
+                DUEL SERU!
+              </span>
+            </div>
+          </div>
+        `;
+        layer.appendChild(fogEl);
+
+        // Detik ke-6.3: Kabut selesai -> Muncul pemenang duel & kedua karakter melanjutkan jalan
+        setTimeout(() => {
+          if (fogEl.parentNode) fogEl.parentNode.removeChild(fogEl);
+
+          const aWins = Math.random() >= 0.5;
+          const winnerObj = aWins ? fighterA : fighterB;
+          const winnerName = aWins ? nameA : nameB;
+
+          const banner = document.createElement('div');
+          banner.className = 'duel-winner-banner';
+          banner.style.top = `${duelTopPct + 2}%`;
+          banner.style.left = `${meetXPct}%`;
+          banner.innerHTML = `
+            <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 border-2 border-white shadow-xl">
+              <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center overflow-hidden shrink-0">
+                ${renderAvatar(winnerObj.avatar, 'text-lg')}
+              </div>
+              <span class="font-display font-bold text-xs text-slate-950 whitespace-nowrap">
+                🏆 ${escapeHtml(winnerName)} Menang Duel!
+              </span>
+            </div>
+          `;
+          layer.appendChild(banner);
+
+          // Kedua karakter muncul kembali dan berjalan keluar layar
+          leftFighter.style.opacity = '0.9';
+          rightFighter.style.opacity = '0.9';
+          leftFighter.style.transition = 'left 4.5s linear';
+          rightFighter.style.transition = 'left 4.5s linear';
+          leftFighter.style.left = 'calc(100vw + 120px)';
+          rightFighter.style.left = '-120px';
+
+          setTimeout(() => {
+            if (banner.parentNode) banner.parentNode.removeChild(banner);
+            if (leftFighter.parentNode) leftFighter.parentNode.removeChild(leftFighter);
+            if (rightFighter.parentNode) rightFighter.parentNode.removeChild(rightFighter);
+          }, 4600);
+        }, 2700);
+      }, 3600);
+
+      // B. Tambahkan 1 - 2 karakter lain berjalan santai di jalur berbeda
+      const extraCount = Math.floor(Math.random() * 2) + 1;
+      const extraLanes = [10, 68, 80];
+      for (let k = 0; k < extraCount; k++) {
+        const char = pool[(k + 2) % pool.length];
+        if (!char) continue;
+        const goRight = Math.random() > 0.5;
+        const duration = (16 + Math.random() * 6).toFixed(1);
+        const delay = (k * 2.2 + 0.8).toFixed(1);
+        const laneTop = extraLanes[k % extraLanes.length];
 
         const runner = document.createElement('div');
         runner.className = 'roaming-runner';
-        runner.style.top = `${topPct}%`;
+        runner.style.top = `${laneTop}%`;
         runner.style.animation = `${goRight ? 'roamLeftToRight' : 'roamRightToLeft'} ${duration}s linear ${delay}s forwards`;
-
-        const firstName = String(char.name || 'Siswa').split(' ')[0];
         runner.innerHTML = `
           <div class="roaming-bob flex flex-col items-center">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/90 border-2 border-amber-300 shadow-lg flex items-center justify-center overflow-hidden">
-              ${renderAvatar(char.avatar, 'text-2xl sm:text-3xl')}
+            <div class="w-11 h-11 rounded-full bg-white/90 border-2 border-amber-300 shadow flex items-center justify-center overflow-hidden">
+              ${renderAvatar(char.avatar, 'text-2xl')}
             </div>
-            <span class="mt-1 px-2 py-0.5 rounded-full bg-slate-900/75 text-white font-display font-bold text-[10px] shadow">
-              ${escapeHtml(firstName)}
+            <span class="mt-0.5 px-2 py-0.5 rounded-full bg-slate-900/75 text-white font-display font-bold text-[10px]">
+              ${escapeHtml(String(char.name || 'Siswa').split(' ')[0])}
             </span>
           </div>
         `;
-
         layer.appendChild(runner);
-
-        const totalMs = (parseFloat(duration) + parseFloat(delay) + 0.5) * 1000;
         setTimeout(() => {
           if (runner.parentNode) runner.parentNode.removeChild(runner);
-        }, totalMs);
-      });
+        }, (parseFloat(duration) + parseFloat(delay) + 0.5) * 1000);
+      }
+    }
+
+    // =========================================================================
+    // 3. RODA UNDIAN / PEMILIH SISWA ACAK ("SPINNER ARENA")
+    // =========================================================================
+    function openSpinnerModal() {
+      const modal = document.getElementById('spinnerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      document.getElementById('spinnerAvatar').innerHTML = '🎲';
+      document.getElementById('spinnerName').textContent = 'Siap Mengundi!';
+      document.getElementById('spinnerSub').textContent = `${players.length} Petualang Kelas 6B terdaftar`;
+    }
+
+    function spinRandomStudent() {
+      if (isSpinning || players.length === 0) return;
+      isSpinning = true;
+
+      const btn = document.getElementById('btnSpinStart');
+      const stage = document.getElementById('spinnerStage');
+      const avatarEl = document.getElementById('spinnerAvatar');
+      const nameEl = document.getElementById('spinnerName');
+      const subEl = document.getElementById('spinnerSub');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-60');
+      stage.classList.add('scale-105', 'border-fuchsia-500');
+      subEl.textContent = 'Mengacak petualang terpilih...';
+
+      let step = 0;
+      const totalSteps = 28;
+      let chosenPlayer = players[Math.floor(Math.random() * players.length)];
+
+      function tick() {
+        const candidate = players[Math.floor(Math.random() * players.length)];
+        chosenPlayer = candidate;
+        avatarEl.innerHTML = renderAvatar(candidate.avatar, 'text-5xl');
+        nameEl.textContent = candidate.name;
+        playSoundEffect('tick');
+
+        step++;
+        if (step < totalSteps) {
+          // Melambat secara alami di 8 langkah terakhir
+          const delay = step < 18 ? 65 : 65 + (step - 18) * 38;
+          setTimeout(tick, delay);
+        } else {
+          // Pemenang undian berhenti!
+          isSpinning = false;
+          btn.disabled = false;
+          btn.classList.remove('opacity-60');
+          stage.classList.remove('scale-105', 'border-fuchsia-500');
+          stage.classList.add('border-emerald-500');
+
+          subEl.textContent = `🎉 Terpilih! (${formatNumber(chosenPlayer.score)} pts)`;
+          playSoundEffect('fanfare');
+          playApplauseSound(2.5);
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 95, spread: 75, origin: { y: 0.55 } });
+          }
+          speakCommentary(`Selamat! ${chosenPlayer.name} terpilih untuk maju!`, 700);
+        }
+      }
+
+      tick();
     }
 
     // =========================================================================
@@ -511,7 +835,6 @@
       }
     }
 
-    // Efek suara tepuk tangan keramaian kelas (Web Audio API - tanpa file MP3 eksternal)
     function playApplauseSound(durationSec = 2.6) {
       const ctx = getAudioCtx();
       if (!ctx) return;
@@ -520,7 +843,6 @@
       const sampleRate = ctx.sampleRate;
       const totalSamples = Math.floor(sampleRate * durationSec);
 
-      // Membuat white/pink noise untuk tekstur tepukan tangan banyak orang
       const noiseBuffer = ctx.createBuffer(1, totalSamples, sampleRate);
       const output = noiseBuffer.getChannelData(0);
       let b0 = 0, b1 = 0, b2 = 0;
@@ -532,7 +854,6 @@
         output[i] = (b0 + b1 + b2 + white * 0.18) * 1.4;
       }
 
-      // 3 lapisan tepukan dengan tempo sedikit berbeda agar terdengar seperti satu kelas bertepuk tangan
       [0, 0.06, 0.13].forEach((offset, layerIdx) => {
         const src = ctx.createBufferSource();
         src.buffer = noiseBuffer;
@@ -548,7 +869,6 @@
         masterGain.gain.setValueAtTime(0.24, now + durationSec - 0.65);
         masterGain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
 
-        // Modulasi ritme tepukan tangan (~5-7 tepukan per detik)
         const clapLfo = ctx.createOscillator();
         const lfoGain = ctx.createGain();
         clapLfo.type = 'sine';
@@ -573,6 +893,7 @@
       if (!ctx) return;
       const now = ctx.currentTime;
       const melodies = {
+        tick: [740],
         coin: [987.77, 1318.51],
         levelup: [523.25, 659.25, 783.99, 1046.50],
         fanfare: [523.25, 659.25, 783.99, 1046.50, 783.99, 1046.50]
@@ -581,24 +902,22 @@
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = type === 'coin' ? 'sine' : 'triangle';
+        osc.type = type === 'tick' || type === 'coin' ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(freq, now + idx * 0.075);
-        gain.gain.setValueAtTime(0.08, now + idx * 0.075);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.22);
+        gain.gain.setValueAtTime(type === 'tick' ? 0.05 : 0.08, now + idx * 0.075);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + (type === 'tick' ? 0.06 : 0.22));
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now + idx * 0.075);
-        osc.stop(now + idx * 0.075 + 0.22);
+        osc.stop(now + idx * 0.075 + (type === 'tick' ? 0.06 : 0.22));
       });
     }
 
-    // Membacakan teks berita pengumuman dengan suara Bahasa Indonesia (Web Speech API)
     function speakCommentary(rawText, delayMs = 900) {
       if (!soundEnabled || !('speechSynthesis' in window)) return;
       const text = String(rawText || '').trim();
       if (!text) return;
 
-      // Bersihkan emoji dan simbol agar pembacaan suara terdengar halus & alami
       const cleanText = text
         .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
         .replace(/\bpts\b/gi, 'poin')
@@ -660,13 +979,13 @@
       const text = document.getElementById('syncText');
       text.textContent = label;
       if (state === 'ok') {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-emerald-700 shadow-sm';
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-white/95 text-emerald-700 shadow-sm';
         dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
       } else if (state === 'loading') {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-white/95 text-amber-700 shadow-sm';
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-white/95 text-amber-700 shadow-sm';
         dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
       } else {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1 rounded-full bg-rose-100 text-rose-700 shadow-sm';
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 shadow-sm';
         dot.className = 'w-2 h-2 rounded-full bg-rose-500';
       }
     }
@@ -756,7 +1075,6 @@
 
           const hadDataChange = renderAll();
 
-          // Bacakan pengumuman otomatis jika ada perubahan berita dari admin (bukan saat pertama kali muat halaman)
           if (newCommentary && newCommentary !== lastSpokenCommentary) {
             if (!isFirstLoad) {
               speakCommentary(newCommentary, hadDataChange ? 1500 : 300);
@@ -838,7 +1156,6 @@
         }
       });
 
-      // Picu efek suara tepuk tangan & fanfare setiap kali ada perubahan poin/peringkat!
       const isNewTop1 = sorted.length > 0 && lastTop1Id && lastTop1Id !== sorted[0].id;
       if (isNewTop1) {
         playSoundEffect('fanfare');
@@ -855,7 +1172,6 @@
         playSoundEffect('coin');
       }
 
-      // Jika skor berubah langsung di Google Sheets (tanpa mengubah teks berita), buat & bacakan pengumuman otomatis
       if (topGainer && !isFirstLoad) {
         const autoNews = `Luar biasa! ${topGainer.name.split(' ')[0]} meraih tambahan ${topGainer.diff} poin! Total kini ${formatNumber(topGainer.score)} poin!`;
         const currentBanner = document.getElementById('commentaryText').textContent.trim();
@@ -1070,13 +1386,26 @@
     };
 
     document.addEventListener('DOMContentLoaded', () => {
-      // Muat daftar suara browser lebih awal untuk Text-to-Speech Bahasa Indonesia
+      // Terapkan tema cuaca & waktu otomatis
+      applyWeatherTheme();
+      setInterval(() => {
+        if (!weatherOverride) applyWeatherTheme();
+      }, 60000);
+
+      // Klik tombol cuaca di header untuk uji coba ganti tema Pagi -> Siang -> Senja -> Malam -> Otomatis
+      document.getElementById('btnWeatherTheme').addEventListener('click', () => {
+        const order = [null, 'morning', 'afternoon', 'sunset', 'night'];
+        const nextIdx = (order.indexOf(weatherOverride) + 1) % order.length;
+        weatherOverride = order[nextIdx];
+        applyWeatherTheme(weatherOverride);
+      });
+
+      // Muat daftar suara browser untuk Text-to-Speech
       if ('speechSynthesis' in window) {
         window.speechSynthesis.getVoices();
         window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
       }
 
-      // Buka kunci audio otomatis pada interaksi klik pertama di layar TV/laptop
       document.body.addEventListener('click', () => {
         if (soundEnabled) getAudioCtx();
       }, { once: true });
@@ -1084,16 +1413,30 @@
       fetchLeaderboard(false);
       setInterval(() => fetchLeaderboard(true), 4000);
 
-      // Jalankan parade 2-4 karakter melintas di belakang layar setiap 30 detik
+      // Parade karakter + duel kabut kartun setiap 30 detik
       setInterval(spawnRoamingCharacters, 30000);
+
+      // Event Modal Undian (Spinner Arena)
+      document.getElementById('btnOpenSpinner').addEventListener('click', openSpinnerModal);
+      document.getElementById('btnSpinStart').addEventListener('click', spinRandomStudent);
+      document.getElementById('btnCloseSpinner').addEventListener('click', () => {
+        if (isSpinning) return;
+        const modal = document.getElementById('spinnerModal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      });
+      document.getElementById('spinnerModal').addEventListener('click', e => {
+        if (e.target.id === 'spinnerModal' && !isSpinning) {
+          e.currentTarget.classList.add('hidden');
+          e.currentTarget.classList.remove('flex');
+        }
+      });
 
       document.getElementById('btnRefresh').addEventListener('click', () => fetchLeaderboard(false));
 
-      // Tombol uji/bacakan ulang berita pengumuman sekarang juga
       document.getElementById('btnSpeakNow').addEventListener('click', () => {
         soundEnabled = true;
         document.getElementById('soundIcon').textContent = '🔊';
-        document.getElementById('soundLabel').textContent = 'Suara ON';
         const currentNews = document.getElementById('commentaryText').textContent;
         playApplauseSound(1.8);
         speakCommentary(currentNews, 400);
@@ -1102,7 +1445,6 @@
       document.getElementById('btnSound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-        document.getElementById('soundLabel').textContent = soundEnabled ? 'Suara ON' : 'Bisukan';
         if (soundEnabled) {
           playApplauseSound(1.6);
           const currentNews = document.getElementById('commentaryText').textContent;
