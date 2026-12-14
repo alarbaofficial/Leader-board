@@ -352,6 +352,23 @@
 
     .rank-card { will-change: transform; }
 
+    /* CAROUSEL CERITA DUNIA ARENA (GESER KE KANAN / SWIPE) */
+    .story-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .story-track::-webkit-scrollbar {
+      display: none;
+    }
+    .story-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+    }
+
     body.projector-mode .hide-in-projector { display: none !important; }
     body.projector-mode .arena-container { max-width: 84rem; padding-top: 0.65rem; padding-bottom: 0.65rem; }
   </style>
@@ -575,7 +592,7 @@
     </section>
 
     <!-- PAPAN PERINGKAT 8 - 12 & SETERUSNYA -->
-    <section class="rounded-3xl bg-white/92 backdrop-blur-md border-2 border-white p-3.5 sm:p-4 shadow-xl">
+    <section class="mb-4 rounded-3xl bg-white/92 backdrop-blur-md border-2 border-white p-3.5 sm:p-4 shadow-xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3 pb-2 border-b border-slate-200/80">
         <div class="flex items-center gap-2">
           <span class="text-lg">🏅</span>
@@ -606,6 +623,44 @@
         <p id="emptyTitle" class="font-display text-sm font-bold text-slate-700">Memuat data petualang...</p>
         <p id="emptySubtitle" class="text-xs text-slate-500 mt-0.5">Menghubungkan ke server Arena Kelas 6B...</p>
       </div>
+    </section>
+
+    <!-- KRONIK DUNIA PERMAINAN (PALING BAWAH, GESER KE KANAN UNTUK LANJUT MEMBACA) -->
+    <section id="worldStorySection" class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-2 border-amber-300/80 p-4 sm:p-5 shadow-2xl text-white">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 mb-3 pb-2.5 border-b border-white/15">
+        <div class="flex items-center gap-2.5">
+          <span class="w-9 h-9 rounded-2xl bg-amber-400/20 border border-amber-300/50 flex items-center justify-center text-xl shrink-0">📜</span>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="font-display text-base sm:text-lg font-bold text-amber-300">Kronik Dunia Petualang 6B</h2>
+              <span id="storyChapterIndicator" class="px-2 py-0.5 rounded-full bg-indigo-500/40 border border-indigo-300/40 text-[11px] font-extrabold text-indigo-100">
+                Bab 1 / 4
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-300">Geser kartu ke kanan atau tekan tombol Lanjut untuk mengikuti kisah terkini arena</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button id="btnSpeakStory" title="Bacakan Bab Cerita Ini" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow transition active:scale-95 flex items-center gap-1">
+            <span>🔊</span>
+            <span>Bacakan Kisah</span>
+          </button>
+          <button id="btnStoryPrev" title="Bab Sebelumnya" class="px-2.5 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-extrabold text-xs border border-white/20 transition active:scale-95">
+            ◀
+          </button>
+          <button id="btnStoryNext" title="Geser ke Kanan / Bab Berikutnya" class="px-3 py-1.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-extrabold text-xs shadow transition active:scale-95 flex items-center gap-1">
+            <span>Lanjut</span>
+            <span>▶</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Trek Cerita Horizontal (Bisa di-swipe ke kanan/kiri) -->
+      <div id="storyCarouselTrack" class="story-track rounded-2xl"></div>
+
+      <!-- Titik Indikator Halaman Cerita -->
+      <div id="storyDots" class="flex items-center justify-center gap-2 mt-3"></div>
     </section>
 
   </div>
@@ -752,6 +807,8 @@
     let previewMapStage = null;
     let currentCardPlayerId = null;
     let currentLandscapeKey = '';
+    let currentStoryIndex = 0;
+    let currentStoryChapters = [];
 
     // =========================================================================
     // 0. SILUET SVG LANSKAP WILAYAH EKSPEDISI (BERUBAH OTOMATIS DI LATAR BELAKANG)
@@ -861,7 +918,8 @@
         themeCls: 'theme-map-forest',
         landscapeKey: 'forest',
         stars: false,
-        badgeCls: 'bg-emerald-100 text-emerald-800'
+        badgeCls: 'bg-emerald-100 text-emerald-800',
+        lore: 'Pepohonan raksasa menjulang tinggi di Hutan Rimba Hijau. Rombongan Kelas 6B menyusuri jalur setapak penuh teka-teki ilmu demi menemukan Peti Harta Karun pertama!'
       },
       {
         stage: 1,
@@ -872,7 +930,8 @@
         themeCls: 'theme-map-crystal',
         landscapeKey: 'crystal',
         stars: false,
-        badgeCls: 'bg-sky-100 text-sky-800'
+        badgeCls: 'bg-sky-100 text-sky-800',
+        lore: 'Kristal-kristal biru memantulkan cahaya semangat para petualang! Setiap jawaban benar dan ketekunan belajar membuat kristal di lembah ini bersinar semakin terang.'
       },
       {
         stage: 2,
@@ -883,7 +942,8 @@
         themeCls: 'theme-map-canyon',
         landscapeKey: 'canyon',
         stars: false,
-        badgeCls: 'bg-amber-100 text-amber-800'
+        badgeCls: 'bg-amber-100 text-amber-800',
+        lore: 'Tebing-tebing keemasan di Ngarai Pasir Emas menguji ketangguhan para penjelajah Kelas 6B. Hanya kerja sama dan fokus tinggi yang mampu menembus badai pasir!'
       },
       {
         stage: 3,
@@ -894,7 +954,8 @@
         themeCls: 'theme-map-volcano',
         landscapeKey: 'volcano',
         stars: true,
-        badgeCls: 'bg-rose-100 text-rose-800'
+        badgeCls: 'bg-rose-100 text-rose-800',
+        lore: 'Bara semangat membara di puncak Gunung Api Bara! Di tengah malam berbintang dan aliran lava hangat, para ksatria 6B bersiap menaklukkan ujian paling menantang.'
       },
       {
         stage: 4,
@@ -905,7 +966,8 @@
         themeCls: 'theme-map-skycastle',
         landscapeKey: 'skycastle',
         stars: true,
-        badgeCls: 'bg-purple-100 text-purple-800'
+        badgeCls: 'bg-purple-100 text-purple-800',
+        lore: 'Rombongan Kelas 6B telah mencapai Kastil Awan Langit, singgasana tertinggi para legenda! Cahaya keemasan menyelimuti setiap petualang yang bertahan hingga puncak.'
       }
     ];
 
@@ -1031,6 +1093,184 @@
       previewMapStage = (previewMapStage === idx) ? null : idx;
       const totalScore = players.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
       renderAdventureMap(totalScore);
+    };
+
+    // =========================================================================
+    // KRONIK DUNIA PERMAINAN (BACAAN DINAMIS YANG BISA DIGESER KE KANAN)
+    // =========================================================================
+    function buildWorldStoryChapters(sorted) {
+      const totalScore = sorted.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
+      const questLevel = Math.floor(totalScore / QUEST_STEP_PTS);
+      const regionIdx = Math.min(EXPEDITION_STAGES.length - 1, questLevel);
+      const region = EXPEDITION_STAGES[regionIdx];
+      const nextTarget = (questLevel + 1) * QUEST_STEP_PTS;
+      const remainingPts = Math.max(0, nextTarget - totalScore);
+
+      const top1 = sorted[0];
+      const top2 = sorted[1];
+      const top3 = sorted[2];
+      const tieGroups = findTieGroups();
+
+      const hotNames = sorted
+        .filter(p => hotStreakIds[p.id])
+        .map(p => p.name.split(' ')[0]);
+
+      // BAB 1: KEADAAN DUNIA & EKSPEDISI SAAT INI
+      const ch1 = {
+        tag: `BAB 1 • KEADAAN WILAYAH EKSPEDISI`,
+        icon: region.icon,
+        title: `Perjalanan Rombongan di ${region.name}`,
+        body: `${region.lore} Saat ini rombongan ${sorted.length} petualang Kelas 6B telah mengumpulkan total ${formatNumber(totalScore)} poin. Hanya tersisa ${formatNumber(remainingPts)} poin lagi untuk membuka Peti Harta Karun berikutnya!`,
+        highlight: `📍 Posisi Balon Udara: Wilayah ${regionIdx + 1} dari 5 (${region.shortName})`
+      };
+
+      // BAB 2: SANG PENGUASA TAKHTA & PERSAINGAN PODIUM
+      let ch2Body = 'Panggung takhta masih menanti para petualang terbaik Kelas 6B untuk merebut posisi puncak.';
+      let ch2Highlight = '👑 Takhta Utama Menanti Juara';
+      if (top1) {
+        const t1Tier = getTierInfo(top1.score);
+        const t1Costume = getPlayerCostume(top1);
+        const costumeNote = t1Costume.id !== 'none' ? ` sambil mengenakan ${t1Costume.icon} ${t1Costume.name}` : '';
+        const gapTo2 = top2 ? Math.max(0, top1.score - top2.score) : 0;
+
+        ch2Body = `Di puncak menara klasemen, ${top1.name} berdiri gagah menyandang gelar ${t1Tier.label}${costumeNote} dengan koleksi ${formatNumber(top1.score)} poin! `;
+        if (top2 && top3) {
+          ch2Body += `Namun tahta itu belum sepenuhnya aman, karena ${top2.name.split(' ')[0]} (${formatNumber(top2.score)} pts) hanya terpaut ${formatNumber(gapTo2)} poin dan terus membayangi bersama ${top3.name.split(' ')[0]} di posisi ketiga.`;
+        }
+        ch2Highlight = `👑 Penguasa Takhta: ${top1.name.split(' ')[0]} (${formatNumber(top1.score)} pts)`;
+      }
+      const ch2 = {
+        tag: `BAB 2 • KISAH TAKHTA & PODIUM TOP 7`,
+        icon: '👑',
+        title: top1 ? `Kepemimpinan ${top1.name.split(' ')[0]} di Puncak Arena` : 'Perebutan Takhta Podium',
+        body: ch2Body,
+        highlight: ch2Highlight
+      };
+
+      // BAB 3: KABAR DUEL SKOR KEMBAR & PERTEMPURAN BOSS
+      let ch3Icon = '⚔️';
+      let ch3Title = 'Suasana Tegang di Lapangan Duel';
+      let ch3Body = '';
+      let ch3Highlight = '';
+
+      if (bossState.active) {
+        const currentBoss = BOSS_ROSTER[bossState.index % BOSS_ROSTER.length];
+        ch3Icon = currentBoss.icon;
+        ch3Title = `Ancaman ${currentBoss.name} di Arena!`;
+        ch3Body = `Langit arena tiba-tiba menggelap! ${currentBoss.name} muncul menghadang jalan rombongan Kelas 6B dengan sisa kekuatan ${formatNumber(bossState.hp)} dari ${formatNumber(bossState.maxHp)} HP. Setiap poin yang diraih siswa langsung berubah menjadi serangan cahaya ke arah monster!`;
+        ch3Highlight = `🐉 Status Boss Raid: Sisa ${formatNumber(bossState.hp)} HP`;
+      } else if (tieGroups.length > 0) {
+        const largestTie = tieGroups[0];
+        const duelNames = largestTie.group.map(p => p.name.split(' ')[0]).join(', ');
+        ch3Icon = '⚔️';
+        ch3Title = `Ketegangan Duel Skor Kembar (${formatNumber(largestTie.score)} Pts)`;
+        ch3Body = `Kabar panas beredar di seluruh penjuru arena! Tercatat ada ${tieGroups.length} kelompok skor kembar yang saling berhadapan. Salah satunya adalah pertarungan sengit antara ${duelNames} yang sama-sama mengantongi ${formatNumber(largestTie.score)} poin dan siap berduel di tengah layar!`;
+        ch3Highlight = `⚔️ Duel Aktif: ${largestTie.group.length} Petualang di Skor ${formatNumber(largestTie.score)} pts`;
+      } else {
+        ch3Icon = '🛡️';
+        ch3Title = 'Gencatan Senjata & Persiapan Strategi';
+        ch3Body = `Untuk sementara waktu, tidak ada petualang yang memiliki skor kembar di papan klasemen. Para penjelajah memanfaatkan ketenangan ini untuk menyusun strategi, memilih kostum terbaik di butik, dan bersiap menghadapi tantangan guru berikutnya.`;
+        ch3Highlight = `🛡️ Arena Damai • Siap Tantangan Berikutnya`;
+      }
+      const ch3 = {
+        tag: `BAB 3 • PERISTIWA & PERTARUNGAN ARENA`,
+        icon: ch3Icon,
+        title: ch3Title,
+        body: ch3Body,
+        highlight: ch3Highlight
+      };
+
+      // BAB 4: SEMANGAT PARA PENANTANG & MOMEN ON FIRE
+      let ch4Body = '';
+      let ch4Highlight = '';
+      if (hotNames.length > 0) {
+        ch4Body = `Sorak-sorai penonton menggema ketika ${hotNames.join(', ')} berhasil mencetak tambahan poin beruntun dan menyalakan api semangat (On Fire 🔥)! Semangat pantang menyerah dari peringkat 8 hingga akhir membuat suasana kelas semakin hidup.`;
+        ch4Highlight = `🔥 Sedang On Fire: ${hotNames.join(', ')}`;
+      } else {
+        const midRunner = sorted[7] || sorted[sorted.length - 1];
+        const midName = midRunner ? midRunner.name.split(' ')[0] : 'Para Penantang';
+        ch4Body = `Dari barisan penantang di papan tengah, ${midName} dan kawan-kawan terus mengintai peluang untuk menembus panggung utama Top 7. Di Dunia Petualang 6B, satu jawaban tepat bisa mengubah urutan klasemen dalam sekejap!`;
+        ch4Highlight = `🚀 ${sorted.length} Petualang Aktif Berjuang`;
+      }
+      const ch4 = {
+        tag: `BAB 4 • GELORA PENANTANG KELAS 6B`,
+        icon: '🔥',
+        title: 'Kebangkitan Para Penantang Arena',
+        body: ch4Body,
+        highlight: ch4Highlight
+      };
+
+      return [ch1, ch2, ch3, ch4];
+    }
+
+    function renderWorldStory(sorted) {
+      currentStoryChapters = buildWorldStoryChapters(sorted);
+      const track = document.getElementById('storyCarouselTrack');
+      const dotsEl = document.getElementById('storyDots');
+      if (!track || !dotsEl) return;
+
+      if (currentStoryIndex >= currentStoryChapters.length) {
+        currentStoryIndex = 0;
+      }
+
+      track.innerHTML = currentStoryChapters.map((ch, idx) => `
+        <article class="story-slide px-1">
+          <div class="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4 sm:p-5 flex flex-col justify-between min-h-[155px]">
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 font-extrabold text-[10px] tracking-wider uppercase">
+                  ${escapeHtml(ch.tag)}
+                </span>
+                <span class="text-xs font-bold text-sky-200">
+                  ${escapeHtml(ch.highlight)}
+                </span>
+              </div>
+              <h3 class="font-display text-base sm:text-xl font-bold text-white flex items-center gap-2 mb-1.5">
+                <span class="text-2xl">${ch.icon}</span>
+                <span>${escapeHtml(ch.title)}</span>
+              </h3>
+              <p class="text-xs sm:text-sm text-slate-100/95 leading-relaxed">
+                ${escapeHtml(ch.body)}
+              </p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-amber-200/90 font-bold">
+              <span>📖 Bab ${idx + 1} dari ${currentStoryChapters.length}</span>
+              <span>${idx < currentStoryChapters.length - 1 ? 'Geser ke kanan untuk bab berikutnya 👉' : '✨ Akhir kronik terkini'}</span>
+            </div>
+          </div>
+        </article>
+      `).join('');
+
+      dotsEl.innerHTML = currentStoryChapters.map((_, idx) => `
+        <button type="button" onclick="goToStorySlide(${idx})" aria-label="Bab ${idx + 1}"
+          class="h-2 rounded-full transition-all ${idx === currentStoryIndex ? 'w-7 bg-amber-400' : 'w-2 bg-white/35 hover:bg-white/60'}">
+        </button>
+      `).join('');
+
+      updateStoryIndicators();
+    }
+
+    function updateStoryIndicators() {
+      const total = currentStoryChapters.length || 4;
+      const ind = document.getElementById('storyChapterIndicator');
+      if (ind) ind.textContent = `Bab ${currentStoryIndex + 1} / ${total}`;
+
+      const dots = document.querySelectorAll('#storyDots button');
+      dots.forEach((btn, idx) => {
+        btn.className = `h-2 rounded-full transition-all ${idx === currentStoryIndex ? 'w-7 bg-amber-400' : 'w-2 bg-white/35 hover:bg-white/60'}`;
+      });
+    }
+
+    window.goToStorySlide = function(idx) {
+      const track = document.getElementById('storyCarouselTrack');
+      if (!track || currentStoryChapters.length === 0) return;
+      const total = currentStoryChapters.length;
+      currentStoryIndex = ((idx % total) + total) % total;
+      track.scrollTo({
+        left: currentStoryIndex * track.clientWidth,
+        behavior: 'smooth'
+      });
+      updateStoryIndicators();
     };
 
     // =========================================================================
@@ -2067,6 +2307,7 @@
       updateCommunityQuest(sorted);
       renderPodiumTop7(sorted.slice(0, 7));
       renderList(sorted, currentRanks);
+      renderWorldStory(sorted);
       animateRollingNumbers();
 
       requestAnimationFrame(() => {
@@ -2296,6 +2537,37 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       renderAdventureMap(0);
+      renderWorldStory([]);
+
+      const storyTrack = document.getElementById('storyCarouselTrack');
+      if (storyTrack) {
+        let scrollDebounce = null;
+        storyTrack.addEventListener('scroll', () => {
+          clearTimeout(scrollDebounce);
+          scrollDebounce = setTimeout(() => {
+            const width = storyTrack.clientWidth || 1;
+            const newIdx = Math.round(storyTrack.scrollLeft / width);
+            if (newIdx !== currentStoryIndex && newIdx >= 0 && newIdx < currentStoryChapters.length) {
+              currentStoryIndex = newIdx;
+              updateStoryIndicators();
+            }
+          }, 80);
+        });
+      }
+
+      document.getElementById('btnStoryPrev').addEventListener('click', () => {
+        goToStorySlide(currentStoryIndex - 1);
+      });
+      document.getElementById('btnStoryNext').addEventListener('click', () => {
+        goToStorySlide(currentStoryIndex + 1);
+      });
+      document.getElementById('btnSpeakStory').addEventListener('click', () => {
+        const ch = currentStoryChapters[currentStoryIndex];
+        if (!ch) return;
+        soundEnabled = true;
+        document.getElementById('soundIcon').textContent = '🔊';
+        speakCommentary(`${ch.title}. ${ch.body}`, 150);
+      });
 
       document.getElementById('btnWeatherTheme').addEventListener('click', () => {
         const order = ['map', 'morning', 'afternoon', 'sunset', 'night'];
@@ -2336,6 +2608,7 @@
       document.getElementById('btnToggleBoss').addEventListener('click', () => {
         bossState.active = !bossState.active;
         updateBossUI();
+        renderWorldStory(sortPlayers(players));
         if (bossState.active) {
           playSoundEffect('levelup');
           speakCommentary(`Perhatian seluruh petualang! Tantangan Kilat dimulai! ${BOSS_ROSTER[bossState.index].name} telah muncul di Arena!`, 300);
@@ -2344,6 +2617,7 @@
       document.getElementById('btnBossClose').addEventListener('click', () => {
         bossState.active = false;
         updateBossUI();
+        renderWorldStory(sortPlayers(players));
       });
       document.getElementById('btnBossAttackTest').addEventListener('click', () => {
         damageBoss(25, 'Serangan Kilat');
@@ -2355,6 +2629,7 @@
         bossState.hp = nextBoss.maxHp;
         document.getElementById('bossStatusBadge').textContent = 'Monster baru siap ditantang!';
         updateBossUI();
+        renderWorldStory(sortPlayers(players));
       });
 
       document.getElementById('btnOpenShop').addEventListener('click', () => openShopModal());
