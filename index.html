@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Arena Petualangan Kelas 6B • Papan Klasemen & Evolusi Maskot</title>
+  <title>Arena Petualangan Kelas 6B • Podium Top 10 &amp; Evolusi Maskot</title>
 
   <!-- Google Fonts: Fredoka (Judul Game) & Plus Jakarta Sans (Teks Jelas di TV) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -43,7 +43,7 @@
       overflow-x: hidden;
     }
 
-    /* Mode TV / Proyektor: Menyembunyikan tombol admin & mengoptimalkan tampilan layar lebar */
+    /* Mode TV / Proyektor: Menyembunyikan tombol admin */
     body.projector-mode .hide-on-tv {
       display: none !important;
     }
@@ -100,7 +100,7 @@
     }
 
     /* =========================================================================
-       SILINDER PODIUM 3D TOP 7
+       SILINDER PODIUM 3D TOP 10
        ========================================================================= */
     .cylinder-gold {
       background: linear-gradient(180deg, #fde047 0%, #f59e0b 55%, #b45309 100%);
@@ -126,6 +126,11 @@
       background: linear-gradient(180deg, #a7f3d0 0%, #34d399 55%, #047857 100%);
       box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.65), 0 6px 16px rgba(16, 185, 129, 0.3);
       border-top: 3px solid #d1fae5;
+    }
+    .cylinder-violet {
+      background: linear-gradient(180deg, #ddd6fe 0%, #a78bfa 55%, #5b21b6 100%);
+      box-shadow: inset 0 4px 8px rgba(255, 255, 255, 0.6), 0 6px 14px rgba(124, 58, 237, 0.3);
+      border-top: 3px solid #ede9fe;
     }
 
     /* =========================================================================
@@ -190,11 +195,113 @@
     .card-flash { animation: flashHighlight 2.5s ease-out; }
 
     /* =========================================================================
-       DUEL SKOR KEMBAR (TIAP 3 MENIT) + PERBAN KEPALA & PLESTER HANSAPLAS
+       ANIMASI KEDATANGAN & DUEL SKOR KEMBAR (1V1 & BERKELOMPOK) + PERBAN/HANSAPLAS
        ========================================================================= */
-    .duel-fog-cloud {
-      position: fixed;
-      transform: translate(-50%, -50%);
+    @keyframes duelBackdropFade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .duel-stage-backdrop {
+      animation: duelBackdropFade 0.35s ease-out forwards;
+    }
+
+    /* Kedatangan dari Sisi Kiri ke Tengah Arena */
+    @keyframes duelMarchFromLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-48vw) translateY(12px) scale(0.72) rotate(-14deg);
+      }
+      55% {
+        opacity: 1;
+        transform: translateX(-18px) translateY(-10px) scale(1.06) rotate(6deg);
+      }
+      78% {
+        transform: translateX(8px) translateY(0) scale(1.12) rotate(-3deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) translateY(0) scale(1) rotate(0deg);
+      }
+    }
+    .duel-enter-left {
+      animation: duelMarchFromLeft 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Kedatangan dari Sisi Kanan ke Tengah Arena */
+    @keyframes duelMarchFromRight {
+      0% {
+        opacity: 0;
+        transform: translateX(48vw) translateY(12px) scale(0.72) rotate(14deg);
+      }
+      55% {
+        opacity: 1;
+        transform: translateX(18px) translateY(-10px) scale(1.06) rotate(-6deg);
+      }
+      78% {
+        transform: translateX(-8px) translateY(0) scale(1.12) rotate(3deg);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0) translateY(0) scale(1) rotate(0deg);
+      }
+    }
+    .duel-enter-right {
+      animation: duelMarchFromRight 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Kedatangan dari Atas untuk Peserta Tengah pada Duel Berkelompok */
+    @keyframes duelMarchFromTop {
+      0% {
+        opacity: 0;
+        transform: translateY(-38vh) scale(0.72);
+      }
+      65% {
+        opacity: 1;
+        transform: translateY(10px) scale(1.08);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    .duel-enter-top {
+      animation: duelMarchFromTop 1.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Gelombang Kejut saat Pemain Bertemu di Tengah */
+    @keyframes duelShockwavePulse {
+      0% {
+        opacity: 0.95;
+        transform: scale(0.35);
+      }
+      100% {
+        opacity: 0;
+        transform: scale(2.6);
+      }
+    }
+    .duel-shockwave-ring {
+      animation: duelShockwavePulse 0.9s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+    }
+
+    /* Gerakan Bentrokan Dinamis Tiap Peserta di Tengah */
+    @keyframes duelFighterClashLeft {
+      0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
+      25% { transform: translateX(16px) translateY(-8px) rotate(10deg) scale(1.1); }
+      50% { transform: translateX(-8px) translateY(4px) rotate(-6deg) scale(0.96); }
+      75% { transform: translateX(14px) translateY(-5px) rotate(8deg) scale(1.08); }
+    }
+    .duel-clash-left {
+      animation: duelFighterClashLeft 0.55s ease-in-out infinite;
+    }
+
+    @keyframes duelFighterClashRight {
+      0%, 100% { transform: translateX(0) rotate(0deg) scale(1); }
+      25% { transform: translateX(-16px) translateY(-8px) rotate(-10deg) scale(1.1); }
+      50% { transform: translateX(8px) translateY(4px) rotate(6deg) scale(0.96); }
+      75% { transform: translateX(-14px) translateY(-5px) rotate(-8deg) scale(1.08); }
+    }
+    .duel-clash-right {
+      animation: duelFighterClashRight 0.55s ease-in-out infinite;
     }
 
     @keyframes duelCloudShake {
@@ -205,7 +312,7 @@
       80% { transform: translate(6px, -3px) rotate(2deg) scale(1.01); }
     }
     .duel-cloud-shake {
-      animation: duelCloudShake 0.45s ease-in-out infinite;
+      animation: duelCloudShake 0.42s ease-in-out infinite;
     }
 
     /* Perban Kartun di Kepala untuk Pemain yang Kalah Duel */
@@ -316,9 +423,9 @@
   <!-- LAYER ATMOSFER LATAR BELAKANG (MENYESUAIKAN WAKTU & KONDISI WILAYAH) -->
   <div id="worldAtmosphereLayer" class="fixed inset-0 pointer-events-none z-0 overflow-hidden"></div>
 
-  <!-- LAYER EFEK PARADE, DUEL SKOR KEMBAR & SERANGAN BOSS -->
+  <!-- LAYER EFEK PARADE, ARENA KEDATANGAN & DUEL SKOR KEMBAR, SERTA SERANGAN BOSS -->
   <div id="roamingLayer" class="fixed inset-0 pointer-events-none z-20 overflow-hidden"></div>
-  <div id="tieDuelLayer" class="fixed inset-0 pointer-events-none z-40 overflow-hidden"></div>
+  <div id="tieDuelLayer" class="fixed inset-0 pointer-events-none z-40 hidden items-center justify-center overflow-hidden"></div>
   <div id="bossAttackOverlay" class="fixed inset-0 pointer-events-none z-50 hidden items-center justify-center bg-rose-950/55 backdrop-blur-[2px] p-4"></div>
   <div id="ultimateAttackOverlay" class="fixed inset-0 pointer-events-none z-50 hidden items-center justify-center bg-gradient-to-br from-rose-950/90 via-red-900/90 to-amber-950/90 backdrop-blur-md p-4"></div>
 
@@ -410,7 +517,7 @@
       </div>
     </div>
 
-    <!-- BAR KOMENTATOR BERITA LIVE (RINGKAS) -->
+    <!-- BAR KOMENTATOR BERITA LIVE (RINGKAS & BEBAS BERITA DUEL KEMBAR) -->
     <div class="mt-2 rounded-2xl bg-slate-950/65 backdrop-blur-md border border-white/15 px-3.5 py-1.5 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span id="megaphoneIcon" class="text-base shrink-0">📣</span>
@@ -474,15 +581,15 @@
     </section>
 
     <!-- =======================================================================
-         BAGIAN UTAMA ATAS (ABOVE THE FOLD DI TV): PODIUM TOP 7 & PAPAN KLASEMEN
+         BAGIAN UTAMA ATAS (ABOVE THE FOLD DI TV): PODIUM TOP 10 & PAPAN KLASEMEN
          ======================================================================= -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-      <!-- PODIUM KEHORMATAN TOP 7 -->
-      <section class="lg:col-span-7 rounded-3xl bg-slate-950/35 backdrop-blur-md border-2 border-white/20 p-4 sm:p-5 shadow-2xl flex flex-col justify-between">
+      <!-- PODIUM KEHORMATAN TOP 10 -->
+      <section class="lg:col-span-8 rounded-3xl bg-slate-950/35 backdrop-blur-md border-2 border-white/20 p-4 sm:p-5 shadow-2xl flex flex-col justify-between">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
           <h2 class="font-display text-lg sm:text-xl font-bold text-white flex items-center gap-2">
             <span>🏛️</span>
-            <span>Podium Kehormatan Top 7</span>
+            <span>Podium Kehormatan Top 10</span>
           </h2>
           <div class="flex items-center gap-1.5">
             <span id="tieCountBadge" class="hidden px-2.5 py-0.5 rounded-full bg-rose-500/30 border border-rose-300/50 text-rose-100 font-extrabold text-[11px]">
@@ -494,21 +601,21 @@
           </div>
         </div>
 
-        <div id="podiumTop7" class="grid grid-cols-3 sm:grid-cols-7 gap-2 sm:gap-2.5 items-end pt-7 mt-auto"></div>
+        <div id="podiumTop10" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 sm:gap-2 items-end pt-7 mt-auto"></div>
       </section>
 
-      <!-- PAPAN KLASEMEN LENGKAP -->
-      <section class="lg:col-span-5 rounded-3xl bg-white/95 p-4 sm:p-5 shadow-2xl border-2 border-white flex flex-col">
+      <!-- PAPAN KLASEMEN LENGKAP (11–AKHIR / SEMUA) -->
+      <section class="lg:col-span-4 rounded-3xl bg-white/95 p-4 sm:p-5 shadow-2xl border-2 border-white flex flex-col">
         <div class="flex items-center justify-between gap-2 mb-2.5">
           <div class="flex items-center gap-2">
-            <h2 class="font-display text-lg font-bold text-slate-900">📋 Papan Klasemen</h2>
+            <h2 class="font-display text-lg font-bold text-slate-900">📋 Klasemen</h2>
             <span id="totalBadge" class="px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-800 font-extrabold text-xs">
               0 Siswa
             </span>
           </div>
           <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl">
-            <button id="tabFrom8" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition">
-              8–Akhir
+            <button id="tabFrom11" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition">
+              11–Akhir
             </button>
             <button id="tabAll" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
               Semua
@@ -524,19 +631,19 @@
         <div id="emptyState" class="hidden text-center py-8">
           <div class="text-4xl mb-2">🧭</div>
           <p id="emptyTitle" class="font-display text-base font-bold text-slate-700">Belum ada data petualang</p>
-          <p id="emptySubtitle" class="text-xs text-slate-500 mt-1">Tambahkan siswa melalui Portal Guru.</p>
+          <p id="emptySubtitle" class="text-xs text-slate-500 mt-1">Semua petualang saat ini berada di Podium Top 10!</p>
         </div>
       </section>
     </div>
 
     <!-- =======================================================================
-         BAGIAN TENGAH: KRONIK PETUALANGAN & EVOLUSI MASKOT (DRAMATIS & DINAMIS)
+         BAGIAN TENGAH: KRONIK PETUALANGAN & INTERAKSI MASKOT YANG BERKEMBANG
          ======================================================================= -->
     <section class="rounded-3xl bg-slate-950/45 backdrop-blur-md border border-white/20 p-4 sm:p-6 shadow-2xl text-white">
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-extrabold text-[10px] uppercase tracking-wider">
-            📜 Hikayat Hidup &amp; Kejadian Unik Kelas 6B
+            📜 Hikayat Hidup &amp; Ikatan Pemain Bersama Maskot
           </span>
           <h2 class="font-display text-lg sm:text-2xl font-bold text-white mt-0.5">
             Kronik Petualangan &amp; Evolusi Maskot
@@ -776,7 +883,7 @@
     let tieGroupRotationIdx = 0;
     let isScreenRotated = false;
     let soundEnabled = true;
-    let filterMode = 'from8';
+    let filterMode = 'from11';
     let skyOverrideMode = 'auto'; // 'auto' | 'dawn' | 'day' | 'sunset' | 'night'
     let selectedRegionIdx = null;
     let currentCardPlayerId = null;
@@ -1164,7 +1271,15 @@
     ];
 
     function getCompanionForPlayer(player) {
-      if (!player) return { species: COMPANION_SPECIES[0], stageIdx: 0, current: COMPANION_SPECIES[0].stages[0], nextThreshold: 150, progressPct: 0 };
+      if (!player) {
+        return {
+          species: COMPANION_SPECIES[0],
+          stageIdx: 0,
+          current: COMPANION_SPECIES[0].stages[0],
+          nextThreshold: 150,
+          progressPct: 0
+        };
+      }
 
       const sortedIds = [...players].map(p => String(p.id)).sort();
       let uniqueIndex = sortedIds.indexOf(String(player.id));
@@ -1207,7 +1322,13 @@
         ? 100
         : Math.min(100, Math.max(5, Math.round(((score - prevThreshold) / (nextThreshold - prevThreshold)) * 100)));
 
-      return { species, stageIdx, current: species.stages[stageIdx], nextThreshold, progressPct };
+      return {
+        species,
+        stageIdx,
+        current: species.stages[stageIdx],
+        nextThreshold,
+        progressPct
+      };
     }
 
     function getRarityPillClass(rarity) {
@@ -1455,7 +1576,8 @@
     }
 
     // =========================================================================
-    // 7. DUEL SKOR KEMBAR (TIAP 3 MENIT + PEMENANG & YANG KALAH DIPERBAN + HANSAPLAST)
+    // 7. ANIMASI KEDATANGAN & DUEL SKOR KEMBAR (1V1 & BERKELOMPOK) + PERBAN/HANSAPLAS
+    //    Catatan: Tidak dimasukkan ke berita/komentator maupun log kronik
     // =========================================================================
     function findTieGroups() {
       const byScore = {};
@@ -1471,6 +1593,22 @@
         .sort((a, b) => b.score - a.score);
     }
 
+    function showTieDuelOverlay(html) {
+      const layer = document.getElementById('tieDuelLayer');
+      if (!layer) return;
+      layer.innerHTML = html;
+      layer.classList.remove('hidden');
+      layer.classList.add('flex');
+    }
+
+    function hideTieDuelOverlay() {
+      const layer = document.getElementById('tieDuelLayer');
+      if (!layer) return;
+      layer.innerHTML = '';
+      layer.classList.add('hidden');
+      layer.classList.remove('flex');
+    }
+
     function triggerTieDuel(manualTrigger = false) {
       if (isTieDuelActive || players.length < 2) return;
       const groups = findTieGroups();
@@ -1480,113 +1618,182 @@
       if (groups.length > 0) {
         const chosen = groups[tieGroupRotationIdx % groups.length];
         tieGroupRotationIdx++;
-        fighters = chosen.group.slice(0, 2);
+        fighters = chosen.group.slice(0, 6); // Mendukung 1v1 maupun berkelompok hingga 6 peserta sekaligus!
         duelScore = chosen.score;
       } else if (manualTrigger) {
         const sorted = [...players].sort((a, b) => b.score - a.score);
-        fighters = [sorted[0], sorted[1]];
+        // Jika tombol manual ditekan saat belum ada skor kembar, simulasikan duel berkelompok (3 orang) atau 1v1
+        const count = sorted.length >= 3 ? 3 : 2;
+        fighters = sorted.slice(0, count);
         duelScore = sorted[0].score;
       } else {
         return;
       }
 
       isTieDuelActive = true;
-      const layer = document.getElementById('tieDuelLayer');
-      if (!layer) return;
+      const isGroupBattle = fighters.length > 2;
+      const modeTitle = isGroupBattle
+        ? `PERTARUNGAN BERKELOMPOK (${fighters.length} PETUALANG)`
+        : 'DUEL SATU LAWAN SATU (1 VS 1)';
 
-      const p1 = fighters[0];
-      const p2 = fighters[1];
-      const winnerIdx = Math.random() < 0.5 ? 0 : 1;
-      const winner = fighters[winnerIdx];
-      const loser = fighters[1 - winnerIdx];
+      // FASE 1: KEDATANGAN PEMAIN DARI TEPI LAYAR MENUJU TENGAH ARENA
+      playTone(330, 'triangle', 0.18, 0, 0.16);
+      playTone(440, 'triangle', 0.22, 0.15, 0.16);
 
-      playAttackSfx();
-      layer.innerHTML = `
-        <div class="duel-fog-cloud left-1/2 top-1/2 z-40 flex flex-col items-center">
-          <div class="duel-cloud-shake relative w-72 h-48 rounded-full bg-white/95 border-4 border-amber-400 shadow-2xl flex items-center justify-center gap-4 px-5">
-            <span class="absolute -top-5 -left-4 text-4xl animate-bounce">💨</span>
-            <span class="absolute -bottom-4 -right-4 text-4xl animate-ping">💥</span>
-            <div class="flex flex-col items-center">
-              <div class="w-16 h-16 rounded-full bg-amber-100 border-2 border-amber-500 overflow-hidden flex items-center justify-center">
-                ${renderAvatar(p1.avatar, 'text-3xl')}
+      const arrivalCardsHtml = fighters.map((p, idx) => {
+        const comp = getCompanionForPlayer(p);
+        let enterCls = idx % 2 === 0 ? 'duel-enter-left' : 'duel-enter-right';
+        if (isGroupBattle && fighters.length % 2 === 1 && idx === Math.floor(fighters.length / 2)) {
+          enterCls = 'duel-enter-top';
+        }
+        const delaySec = (idx * 0.12).toFixed(2);
+        return `
+          <div class="${enterCls} flex flex-col items-center bg-slate-900/90 border-2 border-amber-300/80 rounded-2xl px-3 py-2.5 shadow-2xl relative"
+               style="animation-delay:${delaySec}s">
+            <span class="absolute -top-3 -left-2 text-xl">💨</span>
+            <div class="relative w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center shadow-lg">
+              <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                ${renderAvatar(p.avatar, 'text-2xl sm:text-3xl')}
               </div>
-              <span class="mt-1 font-display font-bold text-xs text-slate-900">${escapeHtml(p1.name.split(' ')[0])}</span>
-            </div>
-            <span class="font-display font-bold text-3xl text-rose-600 animate-bounce">⚔️</span>
-            <div class="flex flex-col items-center">
-              <div class="w-16 h-16 rounded-full bg-rose-100 border-2 border-rose-500 overflow-hidden flex items-center justify-center">
-                ${renderAvatar(p2.avatar, 'text-3xl')}
-              </div>
-              <span class="mt-1 font-display font-bold text-xs text-slate-900">${escapeHtml(p2.name.split(' ')[0])}</span>
-            </div>
-          </div>
-          <span class="mt-2 px-4 py-1 rounded-full bg-rose-600 text-white font-display font-bold text-xs shadow-lg border border-white">
-            ⚔️ PERTIKAIAN SKOR KEMBAR (${formatNumber(duelScore)} PTS)!
-          </span>
-        </div>
-      `;
-
-      setTimeout(() => {
-        // Tandai pemain yang kalah agar memakai Perban Kepala & Plester Hansaplas selama 2.5 menit
-        bruisedPlayerIds[loser.id] = Date.now() + 150000;
-        playFanfare();
-
-        layer.innerHTML = `
-          <div class="duel-fog-cloud left-1/2 top-1/2 z-40 w-full max-w-md px-4">
-            <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-4 border-amber-400 p-5 shadow-2xl text-white text-center">
-              <span class="px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[11px] uppercase">
-                🏆 HASIL PERTIKAIAN SKOR KEMBAR (${formatNumber(duelScore)} PTS)
+              <span class="absolute -bottom-1.5 -right-1.5 w-6 h-6 rounded-full bg-slate-950 border border-amber-300 flex items-center justify-center text-xs">
+                ${comp.current.icon}
               </span>
-              <div class="mt-4 grid grid-cols-2 gap-3 items-center">
+            </div>
+            <span class="mt-1.5 font-display font-bold text-xs sm:text-sm text-white truncate max-w-[92px]">
+              ${escapeHtml(p.name.split(' ')[0])}
+            </span>
+            <span class="text-[10px] font-extrabold text-amber-300">${formatNumber(duelScore)} pts</span>
+          </div>
+        `;
+      }).join('');
+
+      showTieDuelOverlay(`
+        <div class="duel-stage-backdrop fixed inset-0 bg-slate-950/60 backdrop-blur-[2px] flex flex-col items-center justify-center p-4">
+          <div class="mb-4 px-4 py-1.5 rounded-full bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-white">
+            ⚡ PENANTANG SKOR KEMBAR MEMASUKI TENGAH ARENA • ${modeTitle}!
+          </div>
+          <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 max-w-3xl">
+            ${arrivalCardsHtml}
+          </div>
+          <div class="mt-4 text-2xl sm:text-3xl animate-bounce">⚔️</div>
+        </div>
+      `);
+
+      // FASE 2: BERTEMU & BERBENTROKAN SERU DI TENGAH ARENA (1.35 detik setelah masuk)
+      setTimeout(() => {
+        playAttackSfx();
+        const clashFightersHtml = fighters.map((p, idx) => {
+          const isLeftSide = idx < Math.ceil(fighters.length / 2);
+          const clashCls = isLeftSide ? 'duel-clash-left' : 'duel-clash-right';
+          return `
+            <div class="${clashCls} flex flex-col items-center">
+              <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white border-3 ${isLeftSide ? 'border-amber-400' : 'border-rose-500'} overflow-hidden flex items-center justify-center shadow-xl">
+                ${renderAvatar(p.avatar, 'text-2xl sm:text-3xl')}
+              </div>
+              <span class="mt-1 px-2 py-0.2 rounded-full bg-slate-900 text-white font-display font-bold text-[11px]">
+                ${escapeHtml(p.name.split(' ')[0])}
+              </span>
+            </div>
+          `;
+        }).join('');
+
+        showTieDuelOverlay(`
+          <div class="fixed inset-0 bg-slate-950/65 backdrop-blur-[2px] flex flex-col items-center justify-center p-4">
+            <div class="relative flex items-center justify-center">
+              <!-- Cincin Gelombang Kejut Pertemuan di Tengah -->
+              <span class="duel-shockwave-ring absolute w-56 h-56 rounded-full border-4 border-amber-300/80 pointer-events-none"></span>
+              <span class="duel-shockwave-ring absolute w-72 h-72 rounded-full border-4 border-rose-400/70 pointer-events-none" style="animation-delay:0.35s"></span>
+
+              <div class="duel-cloud-shake relative min-w-[290px] sm:min-w-[380px] max-w-xl rounded-full bg-white/95 border-4 border-amber-400 shadow-2xl px-6 py-6 flex flex-wrap items-center justify-center gap-3 sm:gap-4">
+                <span class="absolute -top-6 -left-3 text-4xl animate-bounce">💨</span>
+                <span class="absolute -top-6 -right-3 text-4xl animate-ping">⚡</span>
+                <span class="absolute -bottom-5 left-6 text-3xl animate-bounce">🔥</span>
+                <span class="absolute -bottom-5 right-6 text-4xl animate-ping">💥</span>
+
+                ${clashFightersHtml}
+              </div>
+            </div>
+            <span class="mt-4 px-5 py-1.5 rounded-full bg-rose-600 text-white font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-amber-300">
+              💥 BENTROKAN ${modeTitle} (${formatNumber(duelScore)} PTS)!
+            </span>
+          </div>
+        `);
+      }, 1350);
+
+      // FASE 3: PENENTUAN PEMENANG & PESERTA KALAH DIPERBAN + HANSAPLAS (3.9 detik)
+      setTimeout(() => {
+        const winnerIdx = Math.floor(Math.random() * fighters.length);
+        const winner = fighters[winnerIdx];
+        const losers = fighters.filter((_, idx) => idx !== winnerIdx);
+
+        // Semua peserta yang kalah dalam duel 1v1 maupun berkelompok mengenakan Perban & Hansaplas selama 3 menit
+        losers.forEach(l => {
+          bruisedPlayerIds[l.id] = Date.now() + 180000;
+        });
+
+        playFanfare();
+        renderAll();
+
+        const losersCardsHtml = losers.map(l => `
+          <div class="rounded-2xl bg-rose-500/20 border-2 border-rose-400 p-2.5 flex flex-col items-center">
+            <span class="text-lg -mb-1">🤕</span>
+            <div class="relative w-14 h-14 rounded-full bg-white border-2 border-rose-400 flex items-center justify-center shadow-lg overflow-visible">
+              <span class="cartoon-head-bandage"></span>
+              <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                ${renderAvatar(l.avatar, 'text-2xl')}
+              </div>
+              <span class="hansaplast-strip" title="Plester Hansaplas"></span>
+            </div>
+            <p class="font-display font-bold text-xs sm:text-sm text-rose-200 mt-1.5 truncate max-w-full">
+              ${escapeHtml(l.name.split(' ')[0])}
+            </p>
+            <span class="mt-0.5 px-2 py-0.2 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[9px]">
+              PERBAN &amp; HANSAPLAS 🩹
+            </span>
+          </div>
+        `).join('');
+
+        showTieDuelOverlay(`
+          <div class="fixed inset-0 bg-slate-950/65 backdrop-blur-[2px] flex items-center justify-center p-4">
+            <div class="w-full max-w-xl rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 border-4 border-amber-400 p-5 shadow-2xl text-white text-center">
+              <span class="px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 font-extrabold text-[11px] uppercase">
+                🏆 HASIL ${modeTitle} (${formatNumber(duelScore)} PTS)
+              </span>
+
+              <div class="mt-4 grid grid-cols-1 ${losers.length > 1 ? 'sm:grid-cols-12' : 'sm:grid-cols-2'} gap-3 items-center">
                 <!-- Pemenang -->
-                <div class="rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 p-3 flex flex-col items-center">
-                  <span class="text-2xl -mb-1">👑</span>
+                <div class="${losers.length > 1 ? 'sm:col-span-5' : ''} rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 p-3 flex flex-col items-center justify-center h-full">
+                  <span class="text-2xl -mb-1 animate-crown">👑</span>
                   <div class="w-16 h-16 rounded-full bg-white border-2 border-emerald-400 overflow-hidden flex items-center justify-center shadow-lg">
                     ${renderAvatar(winner.avatar, 'text-3xl')}
                   </div>
-                  <p class="font-display font-bold text-sm text-emerald-300 mt-1.5 truncate max-w-full">
+                  <p class="font-display font-bold text-sm sm:text-base text-emerald-300 mt-1.5 truncate max-w-full">
                     ${escapeHtml(winner.name.split(' ')[0])}
                   </p>
-                  <span class="mt-0.5 px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-[10px]">
-                    PEMENANG DUEL!
+                  <span class="mt-0.5 px-2.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 font-extrabold text-[10px]">
+                    PEMENANG ARENA!
                   </span>
                 </div>
 
-                <!-- Kalah (Diperban & Hansaplas) -->
-                <div class="rounded-2xl bg-rose-500/20 border-2 border-rose-400 p-3 flex flex-col items-center">
-                  <span class="text-xl -mb-1">🤕</span>
-                  <div class="relative w-16 h-16 rounded-full bg-white border-2 border-rose-400 flex items-center justify-center shadow-lg overflow-visible">
-                    <span class="cartoon-head-bandage"></span>
-                    <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-                      ${renderAvatar(loser.avatar, 'text-3xl')}
-                    </div>
-                    <span class="hansaplast-strip" title="Plester Hansaplas"></span>
-                  </div>
-                  <p class="font-display font-bold text-sm text-rose-200 mt-1.5 truncate max-w-full">
-                    ${escapeHtml(loser.name.split(' ')[0])}
-                  </p>
-                  <span class="mt-0.5 px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-extrabold text-[10px]">
-                    DIPERBAN &amp; HANSAPLAS 🩹
-                  </span>
+                <!-- Peserta yang Kalah (1 atau Berkelompok) -->
+                <div class="${losers.length > 1 ? 'sm:col-span-7' : ''} grid ${losers.length >= 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+                  ${losersCardsHtml}
                 </div>
               </div>
+
               <p class="text-xs text-slate-200 mt-3">
-                Ayo kumpulkan poin berikutnya untuk memecah kebuntuan dan melepas perban!
+                Ayo kumpulkan poin berikutnya untuk memecah angka kembar dan melepas perban!
               </p>
             </div>
           </div>
-        `;
+        `);
 
-        const msg = `⚔️ Pertikaian Skor Kembar (${formatNumber(duelScore)} pts): ${winner.name.split(' ')[0]} keluar sebagai pemenang, sementara ${loser.name.split(' ')[0]} harus memakai perban dan Hansaplas!`;
-        updateCommentary(msg, false);
-        logAdventureEvent('⚔️', `Duel Skor Kembar (${formatNumber(duelScore)} pts)`, `${winner.name} mengungguli ${loser.name} dalam duel persahabatan; ${loser.name.split(' ')[0]} tampil gagah dengan perban & Hansaplas!`);
-        renderAll();
-
+        // Catatan: Sengaja TIDAK memanggil updateCommentary atau logAdventureEvent agar tidak masuk berita!
         setTimeout(() => {
-          layer.innerHTML = '';
+          hideTieDuelOverlay();
           isTieDuelActive = false;
-        }, 5500);
-      }, 2600);
+        }, 5200);
+      }, 3900);
     }
 
     function triggerBackgroundParade() {
@@ -1600,18 +1807,24 @@
         const dur = 18 + i * 4;
         const delay = i * 1.8;
         const isBruised = bruisedPlayerIds[p.id] && bruisedPlayerIds[p.id] > Date.now();
+        const comp = getCompanionForPlayer(p);
         return `
           <div class="roaming-runner" style="bottom:${bottomPx}px; animation:${goRight ? 'roamLeftToRight' : 'roamRightToLeft'} ${dur}s linear ${delay}s 1 forwards;">
-            <div class="roaming-bob flex flex-col items-center">
-              <div class="relative w-11 h-11 rounded-full bg-white/95 border-2 border-amber-300 shadow-md flex items-center justify-center overflow-visible">
-                ${isBruised ? '<span class="cartoon-head-bandage"></span>' : ''}
-                <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-                  ${renderAvatar(p.avatar, 'text-xl')}
+            <div class="roaming-bob flex items-center gap-1.5">
+              <div class="flex flex-col items-center">
+                <div class="relative w-11 h-11 rounded-full bg-white/95 border-2 border-amber-300 shadow-md flex items-center justify-center overflow-visible">
+                  ${isBruised ? '<span class="cartoon-head-bandage"></span>' : ''}
+                  <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                    ${renderAvatar(p.avatar, 'text-xl')}
+                  </div>
+                  ${isBruised ? '<span class="hansaplast-strip"></span>' : ''}
                 </div>
-                ${isBruised ? '<span class="hansaplast-strip"></span>' : ''}
+                <span class="mt-0.5 px-2 py-0.2 rounded-full bg-slate-900/80 text-white text-[10px] font-bold">
+                  ${escapeHtml(p.name.split(' ')[0])}
+                </span>
               </div>
-              <span class="mt-0.5 px-2 py-0.2 rounded-full bg-slate-900/80 text-white text-[10px] font-bold">
-                ${escapeHtml(p.name.split(' ')[0])}
+              <span class="w-7 h-7 rounded-full bg-slate-900/90 border border-amber-300 flex items-center justify-center text-sm shadow">
+                ${comp.current.icon}
               </span>
             </div>
           </div>
@@ -1863,36 +2076,40 @@
     }
 
     // =========================================================================
-    // 9. RENDER PODIUM TOP 7, PAPAN KLASEMEN, KRONIK DRAMATIS & ATLAS WILAYAH
+    // 9. RENDER PODIUM TOP 10, PAPAN KLASEMEN 11–AKHIR, KRONIK & ATLAS WILAYAH
     // =========================================================================
-    function renderPodiumTop7(sorted) {
-      const container = document.getElementById('podiumTop7');
+    function renderPodiumTop10(sorted) {
+      const container = document.getElementById('podiumTop10');
       if (!container) return;
-      const top7 = sorted.slice(0, 7);
-      if (top7.length === 0) { container.innerHTML = ''; return; }
+      const top10 = sorted.slice(0, 10);
+      if (top10.length === 0) { container.innerHTML = ''; return; }
 
       const tieGroups = findTieGroups();
       const tieBadge = document.getElementById('tieCountBadge');
       if (tieBadge) {
         if (tieGroups.length > 0) {
           tieBadge.classList.remove('hidden');
-          tieBadge.textContent = `⚔️ ${tieGroups.length} Pasang Skor Kembar`;
+          tieBadge.textContent = `⚔️ ${tieGroups.length} Kelompok Skor Kembar`;
         } else {
           tieBadge.classList.add('hidden');
         }
       }
 
+      // Tata letak simetris piramida 10 podium di layar TV (#10, #8, #6, #4, #2, #1, #3, #5, #7, #9)
       const specs = [
-        { rank: 1, orderCls: 'col-span-3 sm:col-span-1 sm:order-4', heightCls: 'h-32 sm:h-40', cylCls: 'cylinder-gold', avatarSize: 'w-16 h-16 sm:w-20 sm:h-20', textColor: 'text-amber-950' },
-        { rank: 2, orderCls: 'sm:order-3', heightCls: 'h-24 sm:h-32', cylCls: 'cylinder-silver', avatarSize: 'w-14 h-14 sm:w-16 sm:h-16', textColor: 'text-slate-900' },
-        { rank: 3, orderCls: 'sm:order-5', heightCls: 'h-20 sm:h-28', cylCls: 'cylinder-bronze', avatarSize: 'w-14 h-14 sm:w-16 sm:h-16', textColor: 'text-orange-950' },
-        { rank: 4, orderCls: 'sm:order-2', heightCls: 'h-16 sm:h-24', cylCls: 'cylinder-sky', avatarSize: 'w-12 h-12 sm:w-14 sm:h-14', textColor: 'text-sky-950' },
-        { rank: 5, orderCls: 'sm:order-6', heightCls: 'h-16 sm:h-24', cylCls: 'cylinder-sky', avatarSize: 'w-12 h-12 sm:w-14 sm:h-14', textColor: 'text-sky-950' },
-        { rank: 6, orderCls: 'sm:order-1', heightCls: 'h-14 sm:h-20', cylCls: 'cylinder-emerald', avatarSize: 'w-11 h-11 sm:w-12 sm:h-12', textColor: 'text-emerald-950' },
-        { rank: 7, orderCls: 'sm:order-7', heightCls: 'h-14 sm:h-20', cylCls: 'cylinder-emerald', avatarSize: 'w-11 h-11 sm:w-12 sm:h-12', textColor: 'text-emerald-950' }
+        { rank: 1,  orderCls: 'col-span-5 sm:col-span-1 sm:order-6', heightCls: 'h-32 sm:h-40', cylCls: 'cylinder-gold',    avatarSize: 'w-16 h-16 sm:w-18 sm:h-18', textColor: 'text-amber-950' },
+        { rank: 2,  orderCls: 'sm:order-5',                          heightCls: 'h-24 sm:h-32', cylCls: 'cylinder-silver',  avatarSize: 'w-12 h-12 sm:w-14 sm:h-14', textColor: 'text-slate-900' },
+        { rank: 3,  orderCls: 'sm:order-7',                          heightCls: 'h-22 sm:h-28', cylCls: 'cylinder-bronze',  avatarSize: 'w-12 h-12 sm:w-14 sm:h-14', textColor: 'text-orange-950' },
+        { rank: 4,  orderCls: 'sm:order-4',                          heightCls: 'h-18 sm:h-24', cylCls: 'cylinder-sky',     avatarSize: 'w-11 h-11 sm:w-12 sm:h-12', textColor: 'text-sky-950' },
+        { rank: 5,  orderCls: 'sm:order-8',                          heightCls: 'h-18 sm:h-24', cylCls: 'cylinder-sky',     avatarSize: 'w-11 h-11 sm:w-12 sm:h-12', textColor: 'text-sky-950' },
+        { rank: 6,  orderCls: 'sm:order-3',                          heightCls: 'h-16 sm:h-20', cylCls: 'cylinder-emerald', avatarSize: 'w-10 h-10 sm:w-11 sm:h-11', textColor: 'text-emerald-950' },
+        { rank: 7,  orderCls: 'sm:order-9',                          heightCls: 'h-16 sm:h-20', cylCls: 'cylinder-emerald', avatarSize: 'w-10 h-10 sm:w-11 sm:h-11', textColor: 'text-emerald-950' },
+        { rank: 8,  orderCls: 'sm:order-2',                          heightCls: 'h-14 sm:h-18', cylCls: 'cylinder-violet',  avatarSize: 'w-10 h-10 sm:w-11 sm:h-11', textColor: 'text-violet-950' },
+        { rank: 9,  orderCls: 'sm:order-10',                         heightCls: 'h-14 sm:h-18', cylCls: 'cylinder-violet',  avatarSize: 'w-10 h-10 sm:w-11 sm:h-11', textColor: 'text-violet-950' },
+        { rank: 10, orderCls: 'sm:order-1',                          heightCls: 'h-12 sm:h-16', cylCls: 'cylinder-violet',  avatarSize: 'w-9 h-9 sm:w-10 sm:h-10',   textColor: 'text-violet-950' }
       ];
 
-      container.innerHTML = top7.map((p, idx) => {
+      container.innerHTML = top10.map((p, idx) => {
         const spec = specs[idx];
         const tier = getTierInfo(p.score);
         const costume = getPlayerCostume(p);
@@ -1905,35 +2122,35 @@
         return `
           <div onclick="openPlayerCard('${escapeHtml(p.id)}')"
             class="${spec.orderCls} cursor-pointer group flex flex-col items-center select-none relative">
-            ${gain > 0 ? `<div class="xp-popup absolute -top-6 z-30 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-xs shadow-lg border border-white">+${gain}</div>` : ''}
+            ${gain > 0 ? `<div class="xp-popup absolute -top-6 z-30 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-[11px] shadow-lg border border-white">+${gain}</div>` : ''}
 
             <div class="relative mb-1.5 flex flex-col items-center">
               ${idx === 0 ? `<span class="text-2xl sm:text-3xl animate-crown -mb-2 z-20 drop-shadow">👑</span>` : ''}
               <div class="relative ${spec.avatarSize} rounded-full bg-white ${tier.frameCls} ${costume.auraCls} shadow-lg flex items-center justify-center overflow-visible transition-transform group-hover:scale-105">
                 ${isBruised ? '<span class="cartoon-head-bandage"></span>' : ''}
                 <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-                  ${renderAvatar(p.avatar, idx === 0 ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl')}
+                  ${renderAvatar(p.avatar, idx === 0 ? 'text-3xl sm:text-4xl' : 'text-xl sm:text-2xl')}
                 </div>
                 <span title="${escapeHtml(comp.current.stage)} (${comp.current.rarity})"
-                  class="absolute -bottom-1.5 -left-1.5 w-7 h-7 rounded-full bg-slate-900 border-2 border-amber-300 flex items-center justify-center text-sm shadow-md ${comp.stageIdx === 0 ? 'animate-egg-wobble' : ''}">
+                  class="absolute -bottom-1.5 -left-1.5 w-6 h-6 rounded-full bg-slate-900 border border-amber-300 flex items-center justify-center text-xs shadow-md ${comp.stageIdx === 0 ? 'animate-egg-wobble' : ''}">
                   ${comp.current.icon}
                 </span>
-                ${costume.badgeIcon ? `<span class="absolute -bottom-1 -right-1 text-base drop-shadow">${costume.badgeIcon}</span>` : ''}
+                ${costume.badgeIcon ? `<span class="absolute -bottom-1 -right-1 text-sm drop-shadow">${costume.badgeIcon}</span>` : ''}
                 ${isBruised ? '<span class="hansaplast-strip" title="Diperban & Hansaplas"></span>' : ''}
               </div>
             </div>
 
             <div class="w-full text-center px-0.5 mb-1">
-              <p class="font-display font-bold text-xs sm:text-sm text-slate-900 bg-white/95 rounded-full px-2 py-0.5 shadow-sm truncate">
+              <p class="font-display font-bold text-[11px] sm:text-xs text-slate-900 bg-white/95 rounded-full px-1.5 py-0.5 shadow-sm truncate">
                 ${escapeHtml(firstName)}
               </p>
             </div>
 
             <div class="w-full ${spec.heightCls} ${spec.cylCls} rounded-t-2xl flex flex-col items-center justify-center px-1 text-center">
-              <span class="font-display font-bold text-base sm:text-xl ${spec.textColor} leading-none">#${spec.rank}</span>
-              <span class="font-display font-bold text-xs sm:text-sm ${spec.textColor} mt-1">${formatNumber(p.score)}</span>
+              <span class="font-display font-bold text-sm sm:text-base ${spec.textColor} leading-none">#${spec.rank}</span>
+              <span class="font-display font-bold text-[11px] sm:text-xs ${spec.textColor} mt-0.5">${formatNumber(p.score)}</span>
               ${rDelta !== 0 ? `
-                <span class="mt-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-extrabold ${rDelta > 0 ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                <span class="mt-0.5 px-1 py-0.2 rounded-full text-[8px] font-extrabold ${rDelta > 0 ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
                   ${rDelta > 0 ? `▲${rDelta}` : `▼${Math.abs(rDelta)}`}
                 </span>
               ` : ''}
@@ -1952,7 +2169,7 @@
       if (totalBadge) totalBadge.textContent = `${sorted.length} Siswa`;
 
       let items = sorted.map((p, idx) => ({ ...p, rank: idx + 1 }));
-      if (filterMode === 'from8' && !query) items = items.filter(p => p.rank >= 8);
+      if (filterMode === 'from11' && !query) items = items.filter(p => p.rank >= 11);
       if (query) {
         items = items.filter(p => {
           const comp = getCompanionForPlayer(p);
@@ -1984,7 +2201,7 @@
             ${gain > 0 ? `<span class="xp-popup absolute right-3 -top-4 z-20 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-xs shadow">+${gain}</span>` : ''}
 
             <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-8 h-8 rounded-xl ${p.rank <= 7 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'} font-display font-bold text-xs flex flex-col items-center justify-center shrink-0">
+              <div class="w-8 h-8 rounded-xl ${p.rank <= 10 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'} font-display font-bold text-xs flex flex-col items-center justify-center shrink-0">
                 <span>#${p.rank}</span>
                 ${rDelta !== 0 ? `<span class="text-[8px] leading-none ${rDelta > 0 ? 'text-emerald-600' : 'text-rose-600'}">${rDelta > 0 ? `▲${rDelta}` : `▼${Math.abs(rDelta)}`}</span>` : ''}
               </div>
@@ -2024,16 +2241,35 @@
     }
 
     // =========================================================================
-    // KRONIK PETUALANGAN & EVOLUSI MASKOT (6 BAB DRAMATIS + KEJADIAN UNIK)
+    // KRONIK PETUALANGAN & INTERAKSI PEMAIN BERSAMA PELIHARAAN YANG BERKEMBANG
     // =========================================================================
+    function describeCompanionInteraction(player) {
+      const comp = getCompanionForPlayer(player);
+      const first = String(player.name || 'Petualang').split(' ')[0];
+      const stageName = comp.current.stage;
+      const speciesName = comp.species.name;
+      const skill = comp.species.skill;
+
+      if (comp.stageIdx === 0) {
+        return `${first} mendekap erat ${stageName} (${speciesName}) yang berdenyut hangat di dalam pelukannya—setiap jawaban benar membuat retakan cahaya di cangkangnya makin bersinar!`;
+      }
+      if (comp.stageIdx === 1) {
+        return `${first} dan ${stageName} kini berlatih berdampingan! Sang maskot kecil melompat riang di bahu ${first} sambil memancarkan percikan awal jurus ${skill}.`;
+      }
+      if (comp.stageIdx === 2) {
+        return `Ikatan batin ${first} dengan ${stageName} telah mencapai tingkat Legendary—keduanya bergerak selaras dalam satu irama saat melepaskan aura ${skill}!`;
+      }
+      return `Puncak harmoni Mythic! ${first} berdiri gagah di bawah lindungan ${stageName} (${speciesName}) yang memancarkan cahaya kosmik abadi ke seluruh arena!`;
+    }
+
     function buildDramaticChronicles(sorted, totalScore) {
       const top1 = sorted[0];
       const top2 = sorted[1];
       const top3 = sorted[2];
       const mythicOwners = sorted.filter(p => (Number(p.score) || 0) >= 1300);
       const legendaryOwners = sorted.filter(p => (Number(p.score) || 0) >= 600 && (Number(p.score) || 0) < 1300);
+      const epicOwners = sorted.filter(p => (Number(p.score) || 0) >= 150 && (Number(p.score) || 0) < 600);
       const almostHatch = sorted.filter(p => (Number(p.score) || 0) >= 100 && (Number(p.score) || 0) < 150);
-      const tieGroups = findTieGroups();
       const bruisedNow = sorted.filter(p => bruisedPlayerIds[p.id] && bruisedPlayerIds[p.id] > Date.now());
       const boss = getDailyBossState();
 
@@ -2042,18 +2278,20 @@
       const nextRegion = EXPEDITION_STAGES[Math.min(EXPEDITION_STAGES.length - 1, questLevel + 1)];
       const gapToTop1 = top1 && top2 ? Math.max(0, (Number(top1.score) || 0) - (Number(top2.score) || 0)) : 0;
 
-      const spotlightPlayer = sorted.length > 0 ? sorted[Math.floor(Date.now() / 60000) % sorted.length] : null;
-      const spotlightComp = spotlightPlayer ? getCompanionForPlayer(spotlightPlayer) : null;
+      // Pilih 2 pemain nyata dari daftar untuk disorot interaksi bersama peliharaannya
+      const pFocusA = sorted.length > 0 ? sorted[Math.floor(Date.now() / 60000) % sorted.length] : null;
+      const pFocusB = sorted.length > 1 ? sorted[(Math.floor(Date.now() / 60000) + 3) % sorted.length] : null;
+      const compFocusA = pFocusA ? getCompanionForPlayer(pFocusA) : null;
 
       return [
         {
-          tag: 'Bab I • Perebutan Takhta Podium',
+          tag: 'Bab I • Perebutan Takhta Podium Top 10',
           badge: top1 ? `Selisih #1 & #2: ${formatNumber(gapToTop1)} pts` : 'Menanti Juara',
           icon: '👑⚔️',
-          title: top1 ? `Bayang-Bayang Takhta ${top1.name} di Puncak Arena!` : 'Genderang Perang Arena Kelas 6B Telah Ditabuh!',
+          title: top1 ? `Bayang-Bayang Takhta ${top1.name} di Puncak Podium!` : 'Genderang Perang Arena Kelas 6B Telah Ditabuh!',
           paragraphs: [
             top1
-              ? `Di bawah sorotan cahaya Podium Utama, ${top1.name} berdiri tegak mempertahankan mahkota Peringkat #1 dengan koleksi ${formatNumber(top1.score)} poin! Namun takhta itu tidak pernah benar-benar tenang.`
+              ? `Di puncak Podium Kehormatan Top 10, ${top1.name} berdiri tegak mempertahankan mahkota Peringkat #1 dengan koleksi ${formatNumber(top1.score)} poin! Namun takhta itu tidak pernah benar-benar tenang.`
               : 'Seluruh petualang Kelas 6B bersiap menorehkan sejarah pertama di papan klasemen hari ini.',
             top2 && top3
               ? `Hanya terpaut ${formatNumber(gapToTop1)} poin di belakangnya, ${top2.name} (${formatNumber(top2.score)} pts) bersama ${top3.name} (${formatNumber(top3.score)} pts) terus mengintai celah untuk melakukan kudeta podium pada tantangan berikutnya!`
@@ -2062,49 +2300,47 @@
           sideNoteTitle: '📊 Sorotan Podium',
           sideNoteText: top1
             ? `Gelar saat ini: ${getTierInfo(top1.score).label} • Kostum aktif: ${getPlayerCostume(top1).name}.`
-            : 'Kumpulkan poin pertama untuk naik ke Podium Top 7!'
+            : 'Kumpulkan poin pertama untuk naik ke Podium Top 10!'
         },
         {
-          tag: 'Bab II • Kebangkitan Telur & Evolusi Maskot',
-          badge: `${mythicOwners.length} Mythic • ${legendaryOwners.length} Legendary`,
-          icon: '🥚🐉',
-          title: spotlightPlayer
-            ? `Legenda ${spotlightComp.current.stage} Milik ${spotlightPlayer.name.split(' ')[0]}!`
-            : 'Misteri 24 Telur Penjaga Purba Kelas 6B',
+          tag: 'Bab II • Ikatan Hati & Evolusi Peliharaan',
+          badge: `${mythicOwners.length} Mythic • ${legendaryOwners.length} Legendary • ${epicOwners.length} Epic`,
+          icon: '🥚🐾',
+          title: pFocusA
+            ? `Kisah Persahabatan ${pFocusA.name.split(' ')[0]} & ${compFocusA.current.stage}!`
+            : 'Ikatan Suci antara Petualang dan Peliharaannya',
           paragraphs: [
-            spotlightPlayer
-              ? `Di sisi ${spotlightPlayer.name}, bersemayam ${spotlightComp.current.stage} (${spotlightComp.species.name}) berelemen ${spotlightComp.species.element}. ${spotlightComp.species.story}`
-              : 'Setiap petualang memiliki satu Telur Petualang eksklusif yang hanya akan menetas oleh ketekunan pemiliknya.',
+            pFocusA
+              ? `${describeCompanionInteraction(pFocusA)} ${pFocusB ? describeCompanionInteraction(pFocusB) : ''}`
+              : 'Setiap petualang Kelas 6B merawat Telur Petualang eksklusif yang tumbuh seiring bertambahnya ilmu dan keberanian mereka di kelas.',
             mythicOwners.length > 0
-              ? `Langit arena bergetar menyaksikan ${mythicOwners.length} maskot Tier MYTHIC telah bangkit sepenuhnya (${mythicOwners.map(p => `${p.name.split(' ')[0]} • ${getCompanionForPlayer(p).current.stage}`).join(', ')}), sementara ${almostHatch.length} telur lainnya mulai retak bersiap menetas ke Tier Epic!`
-              : `Sebanyak ${legendaryOwners.length} maskot telah menembus Tier Legendary, dan ${almostHatch.length} telur lainnya memancarkan cahaya retakan menjelang penetasan Epic (150 pts)!`
+              ? `Hingga hari ini, ${mythicOwners.length} peliharaan telah berevolusi mencapai wujud tertinggi MYTHIC (${mythicOwners.map(p => `${p.name.split(' ')[0]} & ${getCompanionForPlayer(p).current.stage}`).join(', ')}), sementara ${almostHatch.length} telur lainnya mulai bergetar hebat bersiap menetas!`
+              : `Sebanyak ${legendaryOwners.length} peliharaan telah gagah di tingkat Legendary, ${epicOwners.length} bayi maskot ceria bermain di tingkat Epic, dan ${almostHatch.length} telur memancarkan cahaya retakan menjelang penetasan!`
           ],
-          sideNoteTitle: '✨ Jurus Andalan Maskot',
-          sideNoteText: spotlightPlayer
-            ? `${spotlightComp.species.skill} (${spotlightComp.current.rarity}) — ${spotlightComp.species.desc}`
-            : 'Capai 150 poin untuk menetaskan telur menjadi wujud Epic!'
+          sideNoteTitle: '💞 Perkembangan Ikatan Maskot',
+          sideNoteText: pFocusA
+            ? `${compFocusA.species.name} (${compFocusA.species.element}) • Jurus: ${compFocusA.species.skill} — ${compFocusA.species.desc}`
+            : 'Telur (0+) → Epic (150+) → Legendary (600+) → Mythic (1.300+).'
         },
         {
-          tag: 'Bab III • Kejadian Unik & Fenomena Ajaib',
-          badge: `${adventureEventsLog.length} Peristiwa Tercatat`,
-          icon: '🔮⚡',
-          title: tieGroups.length > 0
-            ? `Ketegangan Memuncak: ${tieGroups.length} Pasang Petualang Memiliki Skor Identik!`
-            : 'Fenomena Langka & Catatan Peristiwa Langsung di Arena',
+          tag: 'Bab III • Jejak Kejadian & Semangat Pantang Menyerah',
+          badge: `${adventureEventsLog.length} Peristiwa Kelas`,
+          icon: '🔮✨',
+          title: bruisedNow.length > 0
+            ? 'Tanda Kehormatan & Ketangguhan Para Petualang!'
+            : 'Peristiwa Langsung & Dinamika Perjalanan Kelas 6B',
           paragraphs: [
-            tieGroups.length > 0
-              ? `Fenomena langka terjadi di papan klasemen! ${tieGroups.map(g => `${g.group.map(p => p.name.split(' ')[0]).join(' & ')} (${formatNumber(g.score)} pts)`).join('; ')} berada pada angka kembar yang memicu Pertikaian Duel Kehormatan setiap 3 menit!`
-              : 'Tidak ada angka kembar yang menumpuk saat ini, namun setiap perubahan skor kecil dapat memicu duel mendadak di tengah perjalanan.',
             bruisedNow.length > 0
-              ? `Sementara itu, ${bruisedNow.map(p => p.name.split(' ')[0]).join(', ')} terlihat gagah mengenakan perban kepala dan plester Hansaplas seusai pertarungan sengit—tanda keberanian pantang mundur!`
-              : (adventureEventsLog[0]
-                  ? `Kejadian terbaru (${adventureEventsLog[0].timeStr}): ${adventureEventsLog[0].title} — ${adventureEventsLog[0].detail}`
-                  : 'Suasana arena penuh keajaiban; para karakter sesekali melintas di kaki layar membawa kabar dari garis depan.')
+              ? `Di tengah perjalanan, ${bruisedNow.map(p => `${p.name.split(' ')[0]} bersama ${getCompanionForPlayer(p).current.stage}`).join(', ')} terlihat gagah mengenakan perban kepala dan plester Hansaplas—bukti keberanian mereka menghadapi ujian berat tanpa pernah mundur!`
+              : 'Suasana arena terasa hidup; para petualang beserta peliharaannya sesekali melintas di kaki layar membawa kabar semangat dari garis depan.',
+            adventureEventsLog[0]
+              ? `Catatan peristiwa terkini (${adventureEventsLog[0].timeStr}): ${adventureEventsLog[0].title} — ${adventureEventsLog[0].detail}`
+              : 'Setiap langkah kecil hari ini merangkai kisah kebanggaan seluruh keluarga besar Kelas 6B.'
           ],
-          sideNoteTitle: '📜 Log Peristiwa Terkini',
+          sideNoteTitle: '📜 Catatan Perjalanan Terkini',
           sideNoteText: adventureEventsLog.length > 0
             ? adventureEventsLog.slice(0, 2).map(ev => `[${ev.timeStr}] ${ev.icon} ${ev.title}`).join(' • ')
-            : 'Menunggu peristiwa dramatis berikutnya di kelas...'
+            : 'Menunggu peristiwa gemilang berikutnya di kelas...'
         },
         {
           tag: 'Bab IV • Ekspedisi Wilayah Dunia',
@@ -2119,17 +2355,17 @@
           sideNoteText: currentRegion.milestone
         },
         {
-          tag: 'Bab V • Kebangkitan Laskar Peringkat 8+',
-          badge: `${Math.max(0, sorted.length - 7)} Pejuang Garis Depan`,
+          tag: 'Bab V • Kebangkitan Laskar Peringkat 11+',
+          badge: `${Math.max(0, sorted.length - 10)} Pejuang Garis Depan`,
           icon: '🛡️🔥',
-          title: 'Para Penantang Bayangan yang Siap Menembus Top 7!',
+          title: 'Para Penantang Tangguh yang Siap Menembus Podium Top 10!',
           paragraphs: [
-            sorted.length > 7
-              ? `Di balik gemerlap Podium Top 7, sebanyak ${sorted.length - 7} pejuang tangguh mulai dari Peringkat #8 (${sorted[7].name}, ${formatNumber(sorted[7].score)} pts) terus mendaki tangga klasemen tanpa kenal lelah.`
-              : 'Seluruh petualang saat ini menempati podium kehormatan—bersiaplah menyambut penantang baru!',
-            sorted.length > 7 && sorted[6]
-              ? `${sorted[7].name.split(' ')[0]} kini hanya terpaut ${formatNumber(Math.max(0, (Number(sorted[6].score) || 0) - (Number(sorted[7].score) || 0)))} poin dari Peringkat #7 (${sorted[6].name.split(' ')[0]})! Satu jawaban gemilang saja cukup untuk menggeser batas podium!`
-              : 'Setiap langkah maju membawa maskot pendamping semakin dekat menuju evolusi berikutnya.'
+            sorted.length > 10
+              ? `Di balik gemerlap Podium Top 10, sebanyak ${sorted.length - 10} pejuang tangguh mulai dari Peringkat #11 (${sorted[10].name}, ${formatNumber(sorted[10].score)} pts) terus mendaki tangga klasemen bersama peliharaan setianya.`
+              : 'Seluruh petualang saat ini menempati Podium Top 10—bersiaplah menyambut penantang baru!',
+            sorted.length > 10 && sorted[9]
+              ? `${sorted[10].name.split(' ')[0]} kini hanya terpaut ${formatNumber(Math.max(0, (Number(sorted[9].score) || 0) - (Number(sorted[10].score) || 0)))} poin dari Peringkat #10 (${sorted[9].name.split(' ')[0]})! Satu jawaban gemilang saja cukup untuk menembus gerbang Podium Top 10!`
+              : 'Setiap langkah maju membawa peliharaan pendamping semakin dekat menuju evolusi berikutnya.'
           ],
           sideNoteTitle: '🚀 Kunci Naik Peringkat',
           sideNoteText: 'Aktif berdiskusi, disiplin waktu, dan menyelesaikan misi tantangan dari Guru.'
@@ -2143,7 +2379,7 @@
             : 'Ketenangan Sebelum Badai Tantangan Berikutnya',
           paragraphs: [
             boss && boss.active
-              ? `${boss.name} (${boss.evolutionTitle}) masih bertahan dengan sisa ${formatNumber(boss.hp)} HP! Seluruh siswa harus bersatu mengumpulkan poin sebelum pukul 16.00 WIB untuk meraih +20 poin bersama atau menanggung kutukan -10 poin!`
+              ? `${boss.name} (${boss.evolutionTitle}) masih bertahan dengan sisa ${formatNumber(boss.hp)} HP! Seluruh siswa dan peliharaan mereka harus bersatu mengumpulkan poin sebelum pukul 16.00 WIB untuk meraih +20 poin bersama atau menanggung kutukan -10 poin!`
               : 'Langit di atas Arena Kelas 6B tampak tenang, namun para penjaga gerbang berbisik bahwa Boss Evolusi dapat muncul sewaktu-waktu atas panggilan Guru.',
             'Tetap waspada terhadap serangan berkala tiap 1 jam dan hitung mundur Serangan Ultimate Boss Wilayah!'
           ],
@@ -2305,7 +2541,7 @@
 
       updateDynamicWorldBackground(totalScore);
       renderDailyBossPanel();
-      renderPodiumTop7(sorted);
+      renderPodiumTop10(sorted);
       renderLeaderboardList(sorted);
       renderWorldStory(sorted, totalScore);
       renderAdventureMap(totalScore);
@@ -2765,20 +3001,20 @@
       document.getElementById('btnStoryPrev')?.addEventListener('click', () => goToStoryChapter(currentStoryIndex - 1));
       document.getElementById('btnStoryNext')?.addEventListener('click', () => goToStoryChapter(currentStoryIndex + 1));
 
-      // Pencarian & Filter Klasemen
+      // Pencarian & Filter Klasemen (11–Akhir vs Semua)
       document.getElementById('searchPlayer')?.addEventListener('input', () => {
         renderLeaderboardList([...players].sort((a, b) => b.score - a.score));
       });
-      document.getElementById('tabFrom8')?.addEventListener('click', () => {
-        filterMode = 'from8';
-        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
+      document.getElementById('tabFrom11')?.addEventListener('click', () => {
+        filterMode = 'from11';
+        document.getElementById('tabFrom11').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
         document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
         renderLeaderboardList([...players].sort((a, b) => b.score - a.score));
       });
       document.getElementById('tabAll')?.addEventListener('click', () => {
         filterMode = 'all';
         document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
-        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+        document.getElementById('tabFrom11').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
         renderLeaderboardList([...players].sort((a, b) => b.score - a.score));
       });
 
