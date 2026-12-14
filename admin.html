@@ -22,8 +22,13 @@
       }
     };
   </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.2); }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+  </style>
 </head>
-<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen pb-16">
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen pb-24">
 
   <!-- HEADER PORTAL GURU -->
   <header class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 shadow-lg">
@@ -33,34 +38,49 @@
           🔐
         </div>
         <div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <h1 class="font-display text-lg sm:text-xl font-bold text-white">Portal Kendali Guru 6B</h1>
             <span id="saveStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-800 text-emerald-300 border border-slate-700">
               <span id="saveStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
               <span id="saveStatusText">Siap</span>
             </span>
           </div>
-          <p class="text-xs text-slate-400">Kelola poin siswa, angka kustom langsung, Boss Hari Ini, dan Timer Ultimate.</p>
+          <p class="text-xs text-slate-400 hidden sm:block">Upload foto profil, poin angka langsung, seleksi kelompok, Undo 1-klik, &amp; kendali Boss.</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <button id="btnReloadData" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
-          🔄 Muat Ulang Data
+      <!-- Tombol Utilitas Utama -->
+      <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+        <button id="btnUndoAction" type="button" disabled
+          class="px-3 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 disabled:opacity-40 disabled:pointer-events-none text-amber-300 border border-amber-400/40 text-xs font-extrabold transition" title="Batalkan perubahan poin terakhir">
+          ↩️ Undo (<span id="undoCountBadge">0</span>)
         </button>
-        <a href="index.html" target="_blank" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow transition">
-          📺 Buka Layar TV
+        <button id="btnOpenHistoryModal" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+          📜 Log &amp; Backup
+        </button>
+        <button id="btnPinSettings" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition" title="Atur PIN Keamanan Guru">
+          🔒 PIN
+        </button>
+        <button id="btnReloadData" type="button"
+          class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 transition">
+          🔄 Muat Ulang
+        </button>
+        <a href="index.html" target="_blank"
+          class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow transition">
+          📺 Layar TV
         </a>
       </div>
     </div>
   </header>
 
-  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-6">
+  <main class="max-w-7xl mx-auto px-4 pt-5 space-y-5">
 
-    <!-- BARIS ATAS: AKSI MASSAL ANGKA LANGSUNG, BOSS HARI INI & TIMER ULTIMATE -->
+    <!-- BARIS 1: AKSI MASSAL ANGKA LANGSUNG, BOSS HARI INI & TIMER ULTIMATE -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
 
-      <!-- 1. PANEL POIN MASSAL SELURUH SISWA (ANGKA LANGSUNG) -->
+      <!-- 1. PANEL POIN MASSAL SELURUH SISWA -->
       <section class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-xl flex flex-col justify-between">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-extrabold uppercase">
@@ -69,11 +89,13 @@
           <h2 class="font-display text-lg font-bold text-white mt-1.5">Poin Massal Semua Siswa</h2>
           <p class="text-xs text-slate-400 mt-0.5">Isi angka langsung untuk menambah atau mengurangi poin seluruh siswa sekaligus.</p>
 
-          <div class="mt-4 space-y-2.5">
-            <label class="block text-xs font-bold text-slate-300">Jumlah Poin Massal:</label>
+          <div class="mt-3.5 space-y-2">
             <div class="flex items-center gap-2">
-              <input id="bulkCustomAmount" type="number" min="1" step="1" value="10" placeholder="Contoh: 15"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none font-display text-lg font-bold text-amber-300 text-center" />
+              <input id="bulkCustomAmount" type="number" min="1" step="1" value="10" placeholder="Angka..."
+                class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none font-display text-lg font-bold text-amber-300 text-center" />
+              <button type="button" onclick="document.getElementById('bulkCustomAmount').value=5" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">5</button>
+              <button type="button" onclick="document.getElementById('bulkCustomAmount').value=10" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">10</button>
+              <button type="button" onclick="document.getElementById('bulkCustomAmount').value=20" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold">20</button>
             </div>
             <div class="grid grid-cols-2 gap-2 pt-1">
               <button id="btnBulkAdd" type="button"
@@ -88,13 +110,13 @@
           </div>
         </div>
 
-        <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
+        <div class="mt-3 pt-2.5 border-t border-slate-800 flex items-center justify-between text-xs text-slate-400">
           <span>Total Siswa Aktif:</span>
           <strong id="adminTotalPlayers" class="text-white font-extrabold">0 Siswa</strong>
         </div>
       </section>
 
-      <!-- 2. PANEL KENDALI BOSS HARI INI (TERHUBUNG KE LAYAR TV) -->
+      <!-- 2. PANEL KENDALI BOSS HARI INI -->
       <section class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-xl flex flex-col justify-between">
         <div>
           <span class="px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-extrabold uppercase">
@@ -111,13 +133,13 @@
               <option value="Kaisar Galaksi Void|🌌|Evolusi Puncak Mythic|1000">🌌 Kaisar Galaksi Void (1.000 HP)</option>
             </select>
 
-            <div id="adminBossActiveInfo" class="hidden rounded-xl bg-rose-950/50 border border-rose-500/40 p-2.5 text-xs">
+            <div id="adminBossActiveInfo" class="hidden rounded-xl bg-rose-950/50 border border-rose-500/40 p-2 text-xs">
               <p class="font-bold text-amber-300" id="adminBossStatusText">Boss Aktif: -</p>
             </div>
           </div>
         </div>
 
-        <div class="mt-4 grid grid-cols-3 gap-1.5">
+        <div class="mt-3 grid grid-cols-3 gap-1.5">
           <button id="btnSpawnBoss" type="button" class="py-2 px-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs transition">
             🔥 Munculkan
           </button>
@@ -140,8 +162,7 @@
           <p class="text-xs text-slate-400 mt-0.5">Jika waktu habis sebelum dihentikan, semua siswa terkena -5 poin.</p>
 
           <div class="mt-3 space-y-2">
-            <label class="block text-xs font-bold text-slate-300">Durasi Hitung Mundur (Detik):</label>
-            <div class="flex items-center gap-2">
+            <div class="flex items-center gap-1.5">
               <input id="timerSecondsInput" type="number" min="10" max="3600" step="5" value="60"
                 class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-rose-400 focus:outline-none font-display text-base font-bold text-rose-300 text-center" />
               <button type="button" onclick="document.getElementById('timerSecondsInput').value=30" class="px-2.5 py-2 rounded-xl bg-slate-800 text-xs font-bold">30d</button>
@@ -151,7 +172,7 @@
           </div>
         </div>
 
-        <div class="mt-4 grid grid-cols-2 gap-2">
+        <div class="mt-3 grid grid-cols-2 gap-2">
           <button id="btnStartUltTimer" type="button" class="py-2.5 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-xs shadow transition">
             ▶ Mulai Timer
           </button>
@@ -162,55 +183,286 @@
       </section>
     </div>
 
-    <!-- PANEL TAMBAH SISWA BARU & FILTER PENCARIAN -->
+    <!-- BARIS 2: TAMBAH SISWA BARU (DENGAN UPLOAD FOTO PROFIL, PREVIEW, JULUKAN & EMOJI) -->
     <section class="rounded-3xl bg-slate-900 border border-slate-800 p-4 sm:p-5 shadow-xl">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-        <form id="addPlayerForm" class="flex flex-wrap items-center gap-2 flex-1">
-          <input id="newPlayerAvatar" type="text" value="🦁" maxlength="4" placeholder="Emoji"
-            class="w-14 px-2 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-center text-lg" title="Avatar Emoji" />
-          <input id="newPlayerName" type="text" required placeholder="Nama siswa baru..."
-            class="flex-1 min-w-[160px] px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none text-sm font-semibold text-white" />
-          <input id="newPlayerScore" type="number" value="0" min="0" placeholder="Skor awal"
-            class="w-28 px-3 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none text-sm font-bold text-amber-300 text-center" />
-          <button type="submit" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-sm shadow transition">
-            ➕ Tambah Siswa
-          </button>
-        </form>
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="font-display text-base sm:text-lg font-bold text-white">➕ Tambah Siswa Baru &amp; Upload Foto Profil</h2>
+          <p class="text-xs text-slate-400">Bisa pakai foto profil (otomatis dipotong lingkaran &amp; dikompresi), link URL gambar, atau emoji.</p>
+        </div>
+        <span id="newAvatarStatus" class="text-xs font-bold text-emerald-300">Mode: Emoji (🦁)</span>
+      </div>
 
-        <div class="w-full lg:w-72">
+      <form id="addPlayerForm" class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+        <!-- Preview Avatar Lingkaran -->
+        <div class="lg:col-span-2 flex items-center gap-3">
+          <div id="newPlayerAvatarPreview" class="w-14 h-14 rounded-full bg-slate-950 border-2 border-amber-400 overflow-hidden flex items-center justify-center text-3xl shrink-0 shadow">
+            🦁
+          </div>
+          <div class="flex flex-col gap-1">
+            <label for="newPlayerPhotoFile" class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs text-center shadow transition">
+              📷 Upload Foto
+            </label>
+            <input id="newPlayerPhotoFile" type="file" accept="image/*" class="hidden" />
+            <button type="button" id="btnResetNewAvatar" class="text-[11px] text-slate-400 hover:text-white underline text-left">
+              Pakai Emoji
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Emoji / URL Gambar -->
+        <div class="lg:col-span-2">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Emoji / URL Gambar</label>
+          <input id="newPlayerAvatarInput" type="text" value="🦁" placeholder="Emoji atau https://..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-semibold text-white" />
+        </div>
+
+        <!-- Input Nama Siswa -->
+        <div class="lg:col-span-3">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Nama Lengkap Siswa</label>
+          <input id="newPlayerName" type="text" required placeholder="Contoh: Ahmad Fauzan"
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none text-sm font-semibold text-white" />
+        </div>
+
+        <!-- Input Julukan / Title -->
+        <div class="lg:col-span-2">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Julukan / Gelar Awal</label>
+          <input id="newPlayerTitle" type="text" value="Petualang Kelas 6B" placeholder="Julukan siswa..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none text-sm font-semibold text-slate-200" />
+        </div>
+
+        <!-- Input Skor Awal -->
+        <div class="lg:col-span-1">
+          <label class="block text-[10px] font-bold text-slate-400 uppercase mb-1">Skor Awal</label>
+          <input id="newPlayerScore" type="number" value="0" min="0"
+            class="w-full px-2.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-bold text-amber-300 text-center" />
+        </div>
+
+        <!-- Tombol Submit -->
+        <div class="lg:col-span-2 pt-3 lg:pt-4">
+          <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-display font-bold text-sm shadow-lg transition">
+            ➕ Simpan Siswa
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- BARIS 3: PRESET PERILAKU CEPAT & PENCARIAN / FILTER SELEKSI KELOMPOK -->
+    <section class="rounded-3xl bg-slate-900 border border-slate-800 p-4 shadow-xl space-y-3">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="text-xs font-extrabold text-amber-300 mr-1">⚡ Preset Cepat (Untuk Siswa Tercentang):</span>
+          <button type="button" onclick="applyPresetToSelected(5, 'Aktif Bertanya')" class="px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-500/30 text-xs font-bold transition">🙋 Bertanya +5</button>
+          <button type="button" onclick="applyPresetToSelected(10, 'Membantu Teman')" class="px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-500/30 text-xs font-bold transition">🤝 Bantu Teman +10</button>
+          <button type="button" onclick="applyPresetToSelected(15, 'Tugas Tuntas')" class="px-2.5 py-1 rounded-full bg-emerald-500/20 hover:bg-emerald-500/35 text-emerald-200 border border-emerald-500/30 text-xs font-bold transition">📚 Tugas Tuntas +15</button>
+          <button type="button" onclick="applyPresetToSelected(25, 'Juara Kuis')" class="px-2.5 py-1 rounded-full bg-amber-500/20 hover:bg-amber-500/35 text-amber-200 border border-amber-500/30 text-xs font-bold transition">🏆 Juara Kuis +25</button>
+          <button type="button" onclick="applyPresetToSelected(-3, 'Catatan Mengobrol')" class="px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-500/30 text-xs font-bold transition">🗣️ Mengobrol -3</button>
+          <button type="button" onclick="applyPresetToSelected(-5, 'Catatan Terlambat')" class="px-2.5 py-1 rounded-full bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-500/30 text-xs font-bold transition">⏰ Terlambat -5</button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button type="button" id="btnSelectAllVisible" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-700 shrink-0">
+            ☑️ Pilih Semua
+          </button>
           <input id="adminSearchInput" type="search" placeholder="🔍 Cari nama siswa..."
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-semibold text-white" />
+            class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-xs sm:text-sm font-semibold text-white" />
         </div>
       </div>
     </section>
-
-    <!-- DAFTAR KONTROL POIN PER SISWA (DENGAN KOLOM INPUT ANGKA LANGSUNG) -->
+    <!-- BARIS 4: DAFTAR KONTROL POIN PER SISWA -->
     <section class="space-y-3">
-      <div class="flex items-center justify-between px-1">
+      <div class="flex flex-wrap items-center justify-between gap-2 px-1">
         <h2 class="font-display text-lg sm:text-xl font-bold text-white">
-          🎯 Kontrol Poin Individu &amp; Kolom Input Angka Langsung
+          🎯 Kontrol Poin Individu, Foto Profil &amp; Angka Langsung
         </h2>
-        <span class="text-xs text-slate-400">Ketik angka di kolom tengah lalu klik <strong>+</strong>, <strong>-</strong>, atau <strong>Set</strong></span>
+        <span class="text-xs text-slate-400">
+          Klik <strong>✏️ Edit / Foto</strong> untuk ganti foto profil, atau ketik angka lalu tekan <strong>Enter</strong>
+        </span>
       </div>
 
       <div id="adminPlayersGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
     </section>
   </main>
 
+  <!-- FLOATING ACTION BAR: AKSI KELOMPOK TERPILIH (MUNCUL SAAT ADA SISWA DICENTANG) -->
+  <div id="selectionActionBar" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 hidden w-[95%] max-w-2xl rounded-2xl bg-slate-900/95 backdrop-blur-md border-2 border-amber-400 p-3 shadow-2xl">
+    <div class="flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="px-2.5 py-1 rounded-xl bg-amber-400 text-slate-950 font-display font-bold text-xs">
+          ☑️ <span id="selectedCountText">0</span> Terpilih
+        </span>
+        <button type="button" id="btnClearSelection" class="text-xs text-slate-300 hover:text-white underline">
+          Batal
+        </button>
+      </div>
+
+      <div class="flex items-center gap-1.5 flex-1 sm:flex-initial justify-end">
+        <button type="button" id="btnSelectedSub"
+          class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-display font-bold text-xs shadow transition">
+          ➖ Kurangi
+        </button>
+        <input id="selectedGroupAmount" type="number" min="1" step="1" value="10"
+          class="w-20 px-2 py-1.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none font-display font-bold text-sm text-amber-300 text-center" />
+        <button type="button" id="btnSelectedAdd"
+          class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-xs shadow transition">
+          ➕ Tambah
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 1: EDIT PROFIL & UPLOAD FOTO SISWA -->
+  <div id="editPlayerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-3xl bg-slate-900 border-2 border-amber-400 p-5 sm:p-6 shadow-2xl relative">
+      <button type="button" id="btnCloseEditModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">
+        ✕
+      </button>
+
+      <h3 class="font-display text-xl font-bold text-white">✏️ Edit Profil &amp; Foto Siswa</h3>
+      <p class="text-xs text-slate-400 mt-0.5">Foto akan otomatis dipotong persegi dan dikompresi agar ringan di Google Sheets.</p>
+
+      <form id="editPlayerForm" class="mt-4 space-y-3.5">
+        <input type="hidden" id="editPlayerId" />
+
+        <!-- Preview & Upload Foto -->
+        <div class="flex items-center gap-4 bg-slate-950/80 p-3 rounded-2xl border border-slate-800">
+          <div id="editPlayerAvatarPreview" class="w-16 h-16 rounded-full bg-slate-900 border-2 border-amber-400 overflow-hidden flex items-center justify-center text-3xl shrink-0">
+            🦁
+          </div>
+          <div class="space-y-1.5 flex-1">
+            <div class="flex flex-wrap items-center gap-2">
+              <label for="editPlayerPhotoFile" class="cursor-pointer px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs shadow transition">
+                📷 Pilih / Upload Foto
+              </label>
+              <input id="editPlayerPhotoFile" type="file" accept="image/*" class="hidden" />
+              <button type="button" id="btnResetEditAvatar" class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">
+                Ganti Emoji
+              </button>
+            </div>
+            <p id="editAvatarStatus" class="text-[11px] text-emerald-300 font-semibold">Siap digunakan</p>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Emoji atau URL Foto Langsung</label>
+          <input id="editPlayerAvatarInput" type="text" placeholder="Emoji (🦁) atau https://..."
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-semibold text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-300 mb-1">Nama Siswa</label>
+          <input id="editPlayerName" type="text" required
+            class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none text-sm font-semibold text-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Julukan / Gelar</label>
+            <input id="editPlayerTitle" type="text"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-indigo-400 focus:outline-none text-sm font-semibold text-slate-200" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">Total Poin</label>
+            <input id="editPlayerScore" type="number" min="0"
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-sm font-bold text-amber-300 text-center" />
+          </div>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2">
+          <button type="button" id="btnCancelEditModal" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300">
+            Batal
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-bold text-sm shadow transition">
+            💾 Simpan Perubahan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: RIWAYAT LOG & BACKUP DATA -->
+  <div id="historyModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-xl rounded-3xl bg-slate-900 border-2 border-indigo-400 p-5 sm:p-6 shadow-2xl relative max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div>
+          <h3 class="font-display text-lg sm:text-xl font-bold text-white">📜 Log Perubahan Poin &amp; Backup</h3>
+          <p class="text-xs text-slate-400">Catatan aktivitas sesi ini serta unduh cadangan data kelas.</p>
+        </div>
+        <button type="button" id="btnCloseHistoryModal" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-sm">✕</button>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center gap-2">
+        <button type="button" id="btnExportCsv" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow transition">
+          📊 Unduh Excel / CSV
+        </button>
+        <button type="button" id="btnExportJson" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs shadow transition">
+          💾 Unduh Backup JSON
+        </button>
+      </div>
+
+      <div id="historyLogList" class="mt-3 space-y-2 overflow-y-auto pr-1 flex-1 text-xs">
+        <p class="text-slate-400 text-center py-6">Belum ada perubahan poin pada sesi ini.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: PENGATURAN PIN GURU -->
+  <div id="pinModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="w-full max-w-sm rounded-3xl bg-slate-900 border-2 border-amber-400 p-5 shadow-2xl relative">
+      <button type="button" id="btnClosePinModal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-800 text-slate-200 font-bold text-sm">✕</button>
+      <h3 class="font-display text-lg font-bold text-white">🔒 Kunci PIN Portal Guru</h3>
+      <p class="text-xs text-slate-400 mt-1">Lindungi halaman ini agar siswa tidak dapat mengubah poin sendiri.</p>
+
+      <div class="mt-4 space-y-3">
+        <input id="newPinInput" type="password" inputmode="numeric" maxlength="6" placeholder="Masukkan 4-6 digit PIN baru..."
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-center font-display text-lg tracking-widest text-amber-300" />
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btnSavePin" class="py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs">
+            🔐 Aktifkan PIN
+          </button>
+          <button type="button" id="btnRemovePin" class="py-2 rounded-xl bg-slate-800 hover:bg-rose-600/30 text-slate-300 hover:text-rose-200 font-bold text-xs border border-slate-700">
+            🔓 Hapus PIN
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYAR KUNCI PIN (MUNCUL OTOMATIS JIKA PIN DIAKTIFKAN) -->
+  <div id="pinLockOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/95 backdrop-blur-md p-4">
+    <div class="w-full max-w-xs rounded-3xl bg-slate-900 border-2 border-amber-400 p-6 text-center shadow-2xl">
+      <div class="w-14 h-14 rounded-2xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center text-3xl mx-auto mb-3">
+        🔐
+      </div>
+      <h2 class="font-display text-xl font-bold text-white">Portal Guru Terkunci</h2>
+      <p class="text-xs text-slate-400 mt-1">Masukkan PIN Guru Kelas 6B untuk melanjutkan.</p>
+      <form id="unlockPinForm" class="mt-4 space-y-3">
+        <input id="unlockPinInput" type="password" inputmode="numeric" maxlength="6" required placeholder="••••"
+          class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-amber-400 focus:outline-none text-center font-display text-2xl tracking-widest text-amber-300" />
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-display font-bold text-sm shadow">
+          Buka Portal
+        </button>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST NOTIFIKASI -->
   <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-2xl bg-slate-900 border-2 border-amber-400 text-white font-bold text-xs sm:text-sm shadow-2xl"></div>
 
   <script>
     // =========================================================================
-    // 1. KONFIGURASI ENDPOINT & KUNCI SINKRONISASI (SAMA PERSIS DENGAN INDEX.HTML)
+    // 1. KONFIGURASI API, KUNCI PENYIMPANAN & STATE GLOBAL
     // =========================================================================
     const VERCEL_PROXY_URL = '/api/leaderboard';
     const GAS_DIRECT_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
     const DAILY_BOSS_KEY = 'arena6b_daily_boss_state';
     const BOSS_TIMER_KEY = 'arena6b_boss_timer_state';
+    const ADMIN_PIN_KEY = 'arena6b_admin_pin';
 
     let players = [];
-    let isSaving = false;
+    let selectedPlayerIds = new Set();
+    let undoStack = [];
+    let actionLogs = [];
 
     function escapeHtml(str) {
       return String(str ?? '')
@@ -223,6 +475,18 @@
 
     function formatNumber(num) {
       return (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function isImageAvatar(val) {
+      return /^(https?:\/\/|data:image\/)/i.test(String(val || '').trim());
+    }
+
+    function renderAvatarContent(val, emojiSize = 'text-2xl') {
+      const clean = String(val || '🐱').trim();
+      if (isImageAvatar(clean)) {
+        return `<img src="${escapeHtml(clean)}" alt="Foto" class="w-full h-full object-cover" />`;
+      }
+      return `<span class="${emojiSize} leading-none select-none">${escapeHtml(clean)}</span>`;
     }
 
     function showToast(msg, isError = false) {
@@ -250,7 +514,95 @@
     }
 
     // =========================================================================
-    // 2. KOMUNIKASI API (DUAL-FALLBACK VERCEL PROXY + GOOGLE APPS SCRIPT)
+    // 2. KOMPRESI & AUTO-CROP FOTO PROFIL (AMAN UNTUK GOOGLE SHEETS)
+    // =========================================================================
+    function compressAndCropImageFile(file, targetSize = 140, quality = 0.76) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Gagal membaca file gambar.'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Format gambar tidak didukung.'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = targetSize;
+            canvas.height = targetSize;
+            const ctx = canvas.getContext('2d');
+
+            // Potong bagian tengah menjadi persegi (center square crop)
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, targetSize, targetSize);
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, targetSize, targetSize);
+
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            resolve(dataUrl);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // =========================================================================
+    // 3. SISTEM UNDO 1-KLIK & LOG AKTIVITAS KELAS
+    // =========================================================================
+    function pushUndoSnapshot(description) {
+      const snapshot = players.map(p => ({ id: p.id, name: p.name, score: Number(p.score) || 0 }));
+      undoStack.push({ description, snapshot });
+      if (undoStack.length > 20) undoStack.shift();
+      updateUndoButtonUI();
+    }
+
+    function updateUndoButtonUI() {
+      const btn = document.getElementById('btnUndoAction');
+      const badge = document.getElementById('undoCountBadge');
+      if (badge) badge.textContent = String(undoStack.length);
+      if (btn) btn.disabled = undoStack.length === 0;
+    }
+
+    async function performUndo() {
+      if (undoStack.length === 0) return;
+      const last = undoStack.pop();
+      updateUndoButtonUI();
+
+      const scoreMap = new Map(last.snapshot.map(item => [String(item.id), item.score]));
+      players = players.map(p => (
+        scoreMap.has(String(p.id)) ? { ...p, score: scoreMap.get(String(p.id)) } : p
+      ));
+
+      renderAdminPlayers();
+      recordLog('↩️', `Undo: ${last.description}`);
+      showToast(`↩️ Dibatalkan: ${last.description}`);
+
+      await postToBackend({
+        action: 'bulkAddScore',
+        delta: 0,
+        players: players.map(p => ({ id: p.id, name: p.name, score: p.score }))
+      });
+    }
+
+    function recordLog(icon, text) {
+      const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      actionLogs.unshift({ icon, text, time });
+      if (actionLogs.length > 60) actionLogs.pop();
+
+      const listEl = document.getElementById('historyLogList');
+      if (listEl) {
+        listEl.innerHTML = actionLogs.map(item => `
+          <div class="rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 flex items-center justify-between gap-2">
+            <span class="text-slate-200 font-semibold">${item.icon} ${escapeHtml(item.text)}</span>
+            <span class="text-[10px] font-bold text-slate-500 shrink-0">${item.time}</span>
+          </div>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 4. KOMUNIKASI API (DUAL-FALLBACK VERCEL PROXY + GOOGLE APPS SCRIPT)
     // =========================================================================
     function normalizePlayers(raw) {
       const arr = Array.isArray(raw) ? raw : (Array.isArray(raw?.players) ? raw.players : (Array.isArray(raw?.data) ? raw.data : []));
@@ -267,7 +619,6 @@
       setSaveStatus('saving', 'Menyimpan...');
       let success = false;
 
-      // 1. Coba lewat proxy Vercel (/api/leaderboard)
       try {
         const res = await fetch(VERCEL_PROXY_URL, {
           method: 'POST',
@@ -277,7 +628,6 @@
         if (res.ok) success = true;
       } catch (_) {}
 
-      // 2. Fallback langsung ke Google Apps Script dengan text/plain (anti CORS preflight)
       if (!success) {
         try {
           const res2 = await fetch(GAS_DIRECT_URL, {
@@ -325,9 +675,9 @@
     }
 
     // =========================================================================
-    // 3. FUNGSI PENAMBAHAN, PENGURANGAN & SET SKOR LANGSUNG
+    // 5. OPERASI SKOR INDIVIDU, KELOMPOK TERPILIH, & MASSAL
     // =========================================================================
-    window.adjustPlayerScore = async function(playerId, delta) {
+    window.adjustPlayerScore = async function(playerId, delta, reason = '') {
       const idx = players.findIndex(p => String(p.id) === String(playerId));
       if (idx === -1) return;
 
@@ -337,12 +687,14 @@
       const oldScore = Number(players[idx].score) || 0;
       const newScore = Math.max(0, oldScore + numericDelta);
       const actualDelta = newScore - oldScore;
+      const signStr = actualDelta >= 0 ? `+${actualDelta}` : `${actualDelta}`;
 
-      // Update UI langsung (Optimistic UI)
+      pushUndoSnapshot(`${players[idx].name} (${signStr} pts)`);
       players[idx].score = newScore;
       renderAdminPlayers();
 
-      const signStr = actualDelta >= 0 ? `+${actualDelta}` : `${actualDelta}`;
+      const labelNote = reason ? ` [${reason}]` : '';
+      recordLog(actualDelta >= 0 ? '⚡' : '🔻', `${players[idx].name}: ${signStr} pts → ${formatNumber(newScore)} pts${labelNote}`);
       showToast(`${players[idx].name}: ${signStr} poin (Total: ${formatNumber(newScore)} pts)`);
 
       await postToBackend({
@@ -366,7 +718,7 @@
       }
 
       const delta = direction === 'sub' ? -Math.abs(Math.round(rawVal)) : Math.abs(Math.round(rawVal));
-      await adjustPlayerScore(playerId, delta);
+      await adjustPlayerScore(playerId, delta, 'Input Angka Langsung');
     };
 
     window.setExactPlayerScore = async function(playerId) {
@@ -376,7 +728,7 @@
 
       const rawVal = Number(inputEl.value);
       if (!Number.isFinite(rawVal) || rawVal < 0) {
-        showToast('⚠️ Masukkan angka skor tujuan yang valid (0 atau lebih).', true);
+        showToast('⚠️ Masukkan angka tujuan yang valid (0 atau lebih).', true);
         inputEl.focus();
         return;
       }
@@ -385,8 +737,11 @@
       const oldScore = Number(players[idx].score) || 0;
       const delta = targetScore - oldScore;
 
+      pushUndoSnapshot(`Set skor ${players[idx].name} ke ${targetScore}`);
       players[idx].score = targetScore;
       renderAdminPlayers();
+
+      recordLog('🎯', `Set skor ${players[idx].name} menjadi ${formatNumber(targetScore)} pts`);
       showToast(`🎯 Skor ${players[idx].name} diatur menjadi ${formatNumber(targetScore)} pts`);
 
       await postToBackend({
@@ -398,6 +753,44 @@
       });
     };
 
+    window.applyPresetToSelected = async function(delta, reason) {
+      if (selectedPlayerIds.size === 0) {
+        showToast('⚠️ Centang minimal 1 siswa terlebih dahulu untuk memakai Preset Cepat.', true);
+        return;
+      }
+
+      const signStr = delta >= 0 ? `+${delta}` : `${delta}`;
+      pushUndoSnapshot(`Preset ${reason} (${signStr}) ke ${selectedPlayerIds.size} siswa`);
+
+      players = players.map(p => {
+        if (!selectedPlayerIds.has(String(p.id))) return p;
+        return { ...p, score: Math.max(0, (Number(p.score) || 0) + delta) };
+      });
+
+      renderAdminPlayers();
+      recordLog('🏷️', `Preset "${reason}" (${signStr} pts) diberikan ke ${selectedPlayerIds.size} siswa terpilih`);
+      showToast(`🏷️ ${reason} (${signStr} pts) untuk ${selectedPlayerIds.size} siswa!`);
+
+      await postToBackend({
+        action: 'bulkAddScore',
+        delta,
+        players: players.map(p => ({ id: p.id, name: p.name, score: p.score }))
+      });
+    };
+
+    async function handleSelectedGroupDelta(direction) {
+      if (selectedPlayerIds.size === 0) return;
+      const inputEl = document.getElementById('selectedGroupAmount');
+      const rawVal = Number(inputEl?.value);
+      if (!Number.isFinite(rawVal) || rawVal <= 0) {
+        showToast('⚠️ Masukkan angka lebih dari 0.', true);
+        return;
+      }
+
+      const delta = direction === 'sub' ? -Math.abs(Math.round(rawVal)) : Math.abs(Math.round(rawVal));
+      await applyPresetToSelected(delta, 'Kelompok Terpilih');
+    }
+
     async function handleBulkScore(direction) {
       const inputEl = document.getElementById('bulkCustomAmount');
       const rawVal = Number(inputEl?.value);
@@ -408,13 +801,16 @@
       }
 
       const delta = direction === 'sub' ? -Math.abs(Math.round(rawVal)) : Math.abs(Math.round(rawVal));
+      const signStr = delta > 0 ? `+${delta}` : `${delta}`;
+
+      pushUndoSnapshot(`Massal seluruh kelas (${signStr} pts)`);
       players = players.map(p => ({
         ...p,
         score: Math.max(0, (Number(p.score) || 0) + delta)
       }));
-      renderAdminPlayers();
 
-      const signStr = delta > 0 ? `+${delta}` : `${delta}`;
+      renderAdminPlayers();
+      recordLog('📣', `Poin Massal Seluruh Kelas: ${signStr} pts (${players.length} siswa)`);
       showToast(`⚡ Semua siswa (${players.length}) mendapatkan ${signStr} poin!`);
 
       await postToBackend({
@@ -424,13 +820,43 @@
       });
     }
 
+    // =========================================================================
+    // 6. EDIT PROFIL & UPLOAD FOTO SISWA + HAPUS SISWA
+    // =========================================================================
+    window.openEditPlayerModal = function(playerId) {
+      const p = players.find(item => String(item.id) === String(playerId));
+      if (!p) return;
+
+      document.getElementById('editPlayerId').value = p.id;
+      document.getElementById('editPlayerName').value = p.name;
+      document.getElementById('editPlayerTitle').value = p.title || 'Petualang Kelas 6B';
+      document.getElementById('editPlayerScore').value = Number(p.score) || 0;
+      document.getElementById('editPlayerAvatarInput').value = p.avatar || '🐱';
+      document.getElementById('editPlayerAvatarPreview').innerHTML = renderAvatarContent(p.avatar, 'text-3xl');
+      document.getElementById('editAvatarStatus').textContent = isImageAvatar(p.avatar)
+        ? '✅ Menggunakan Foto Profil'
+        : `Mode: Emoji (${p.avatar || '🐱'})`;
+
+      const modal = document.getElementById('editPlayerModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    };
+
+    function closeEditPlayerModal() {
+      const modal = document.getElementById('editPlayerModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
     window.deletePlayer = async function(playerId) {
       const target = players.find(p => String(p.id) === String(playerId));
       if (!target) return;
       if (!confirm(`Hapus ${target.name} dari papan klasemen?`)) return;
 
+      selectedPlayerIds.delete(String(playerId));
       players = players.filter(p => String(p.id) !== String(playerId));
       renderAdminPlayers();
+      recordLog('🗑️', `Siswa dihapus: ${target.name}`);
       showToast(`🗑️ ${target.name} dihapus.`);
 
       await postToBackend({
@@ -441,19 +867,41 @@
     };
 
     // =========================================================================
-    // 4. RENDER DAFTAR SISWA & KOLOM INPUT ANGKA LANGSUNG
+    // 7. SELEKSI KELOMPOK & RENDER DAFTAR KARTU SISWA
     // =========================================================================
+    window.togglePlayerSelection = function(playerId) {
+      const key = String(playerId);
+      if (selectedPlayerIds.has(key)) selectedPlayerIds.delete(key);
+      else selectedPlayerIds.add(key);
+      updateSelectionBarUI();
+      renderAdminPlayers();
+    };
+
+    function updateSelectionBarUI() {
+      const bar = document.getElementById('selectionActionBar');
+      const countEl = document.getElementById('selectedCountText');
+      if (!bar || !countEl) return;
+
+      if (selectedPlayerIds.size > 0) {
+        countEl.textContent = String(selectedPlayerIds.size);
+        bar.classList.remove('hidden');
+      } else {
+        bar.classList.add('hidden');
+      }
+    }
+
     function renderAdminPlayers() {
       const grid = document.getElementById('adminPlayersGrid');
       const totalEl = document.getElementById('adminTotalPlayers');
       const query = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
 
       if (totalEl) totalEl.textContent = `${players.length} Siswa`;
+      updateSelectionBarUI();
 
       const sorted = [...players]
         .sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0))
         .map((p, idx) => ({ ...p, rank: idx + 1 }))
-        .filter(p => !query || p.name.toLowerCase().includes(query));
+        .filter(p => !query || p.name.toLowerCase().includes(query) || String(p.title || '').toLowerCase().includes(query));
 
       if (sorted.length === 0) {
         grid.innerHTML = `
@@ -465,35 +913,44 @@
       }
 
       grid.innerHTML = sorted.map(p => {
-        const isUrl = /^(https?:\/\/|data:image\/)/i.test(String(p.avatar || ''));
-        const avatarHtml = isUrl
-          ? `<img src="${escapeHtml(p.avatar)}" class="w-full h-full object-cover" alt="" />`
-          : `<span class="text-2xl">${escapeHtml(p.avatar || '🐱')}</span>`;
-
+        const isChecked = selectedPlayerIds.has(String(p.id));
         return `
-          <div class="rounded-3xl bg-slate-900 border border-slate-800 hover:border-slate-700 p-4 shadow-lg flex flex-col gap-3">
-            <!-- Baris Info Siswa & Total Poin Saat Ini -->
-            <div class="flex items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-8 h-8 rounded-xl ${p.rank <= 10 ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30' : 'bg-slate-800 text-slate-300'} font-display font-bold text-xs flex items-center justify-center shrink-0">
+          <div class="rounded-3xl bg-slate-900 border ${isChecked ? 'border-amber-400 ring-2 ring-amber-400/30' : 'border-slate-800 hover:border-slate-700'} p-4 shadow-lg flex flex-col gap-3 transition">
+            <!-- Baris Info Siswa, Checkbox Kelompok, Foto Profil & Skor -->
+            <div class="flex items-center justify-between gap-2.5">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="togglePlayerSelection('${escapeHtml(p.id)}')"
+                  class="w-4 h-4 rounded accent-amber-400 cursor-pointer shrink-0" title="Pilih untuk aksi kelompok" />
+
+                <span class="w-7 h-7 rounded-xl ${p.rank <= 10 ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30' : 'bg-slate-800 text-slate-300'} font-display font-bold text-xs flex items-center justify-center shrink-0">
                   #${p.rank}
                 </span>
-                <div class="w-11 h-11 rounded-full bg-slate-800 border border-slate-700 overflow-hidden flex items-center justify-center shrink-0">
-                  ${avatarHtml}
-                </div>
+
+                <button type="button" onclick="openEditPlayerModal('${escapeHtml(p.id)}')" title="Klik untuk ganti foto profil atau edit nama"
+                  class="relative w-12 h-12 rounded-full bg-slate-800 border-2 border-slate-700 hover:border-amber-400 overflow-hidden flex items-center justify-center shrink-0 group transition">
+                  ${renderAvatarContent(p.avatar, 'text-2xl')}
+                  <span class="absolute inset-0 bg-black/55 opacity-0 group-hover:opacity-100 flex items-center justify-center text-[10px] font-extrabold text-amber-300 transition">
+                    📷
+                  </span>
+                </button>
+
                 <div class="min-w-0">
                   <h3 class="font-display font-bold text-base text-white truncate">${escapeHtml(p.name)}</h3>
-                  <p class="text-[11px] text-slate-400 truncate">ID: ${escapeHtml(p.id)}</p>
+                  <p class="text-[11px] text-slate-400 truncate">${escapeHtml(p.title || 'Petualang Kelas 6B')}</p>
                 </div>
               </div>
 
-              <div class="flex items-center gap-2 shrink-0">
-                <div class="text-right px-3 py-1 rounded-2xl bg-slate-950 border border-slate-800">
-                  <span class="font-display font-bold text-lg text-amber-300">${formatNumber(p.score)}</span>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="text-right px-2.5 py-1 rounded-2xl bg-slate-950 border border-slate-800">
+                  <span class="font-display font-bold text-base sm:text-lg text-amber-300">${formatNumber(p.score)}</span>
                   <span class="text-[10px] font-bold text-slate-400 ml-0.5">pts</span>
                 </div>
+                <button type="button" onclick="openEditPlayerModal('${escapeHtml(p.id)}')"
+                  class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-amber-500/25 text-slate-200 hover:text-amber-300 text-xs font-bold transition" title="Edit Profil & Upload Foto">
+                  ✏️
+                </button>
                 <button type="button" onclick="deletePlayer('${escapeHtml(p.id)}')"
-                  class="w-8 h-8 rounded-xl bg-slate-800 hover:bg-rose-600/30 text-slate-400 hover:text-rose-300 text-xs font-bold transition" title="Hapus Siswa">
+                  class="px-2 py-1.5 rounded-xl bg-slate-800 hover:bg-rose-600/30 text-slate-400 hover:text-rose-300 text-xs font-bold transition" title="Hapus Siswa">
                   🗑️
                 </button>
               </div>
@@ -527,7 +984,7 @@
               </button>
             </div>
 
-            <!-- KOLOM INPUT ANGKA LANGSUNG (CUSTOM DELTA & SET SKOR) -->
+            <!-- KOLOM INPUT ANGKA LANGSUNG -->
             <div class="flex items-center gap-1.5 bg-slate-950/90 p-2 rounded-2xl border border-slate-800">
               <button type="button" onclick="applyCustomInputDelta('${escapeHtml(p.id)}', 'sub')"
                 class="px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 active:scale-95 text-white font-display font-bold text-xs shadow transition shrink-0">
@@ -544,7 +1001,7 @@
               </button>
 
               <button type="button" onclick="setExactPlayerScore('${escapeHtml(p.id)}')"
-                class="px-2.5 py-2 rounded-xl bg-indigo-600/80 hover:bg-indigo-500 active:scale-95 text-white font-bold text-[11px] transition shrink-0" title="Ubah total poin siswa menjadi persis angka ini">
+                class="px-2.5 py-2 rounded-xl bg-indigo-600/85 hover:bg-indigo-500 active:scale-95 text-white font-bold text-[11px] transition shrink-0" title="Set total poin siswa menjadi persis angka ini">
                 🎯 Set
               </button>
             </div>
@@ -554,8 +1011,33 @@
     }
 
     // =========================================================================
-    // 5. SINKRONISASI BOSS HARI INI & TIMER ULTIMATE KE INDEX.HTML
+    // 8. BACKUP CSV/JSON, BOSS HARI INI, TIMER ULTIMATE & PIN KEAMANAN GURU
     // =========================================================================
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportPlayersCsv() {
+      const sorted = [...players].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      const lines = ['Peringkat,ID,Nama,Julukan,Skor'];
+      sorted.forEach((p, idx) => {
+        lines.push(`${idx + 1},"${p.id}","${p.name.replace(/"/g, '""')}","${(p.title || '').replace(/"/g, '""')}",${p.score}`);
+      });
+      downloadFile(`klasemen-kelas-6b-${new Date().toISOString().slice(0, 10)}.csv`, lines.join('\n'), 'text/csv;charset=utf-8;');
+      showToast('📊 File CSV berhasil diunduh!');
+    }
+
+    function exportPlayersJson() {
+      downloadFile(`backup-arena-6b-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(players, null, 2), 'application/json');
+      showToast('💾 File Backup JSON berhasil diunduh!');
+    }
+
     function refreshBossAdminUI() {
       const infoBox = document.getElementById('adminBossActiveInfo');
       const statusTxt = document.getElementById('adminBossStatusText');
@@ -570,32 +1052,73 @@
       } catch (_) {}
     }
 
+    function checkAdminPinLock() {
+      const savedPin = localStorage.getItem(ADMIN_PIN_KEY);
+      if (savedPin) {
+        const overlay = document.getElementById('pinLockOverlay');
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      }
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
-      // Tombol Muat Ulang & Pencarian
-      document.getElementById('btnReloadData')?.addEventListener('click', fetchPlayers);
-      document.getElementById('adminSearchInput')?.addEventListener('input', renderAdminPlayers);
+      checkAdminPinLock();
 
-      // Poin Massal Angka Langsung
-      document.getElementById('btnBulkAdd')?.addEventListener('click', () => handleBulkScore('add'));
-      document.getElementById('btnBulkSub')?.addEventListener('click', () => handleBulkScore('sub'));
+      // Upload & Preview Foto Profil (Tambah Siswa Baru)
+      const newPhotoFile = document.getElementById('newPlayerPhotoFile');
+      const newAvatarInput = document.getElementById('newPlayerAvatarInput');
+      const newAvatarPreview = document.getElementById('newPlayerAvatarPreview');
+      const newAvatarStatus = document.getElementById('newAvatarStatus');
 
-      // Tambah Siswa Baru
+      newPhotoFile?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          newAvatarStatus.textContent = '⏳ Memproses & memotong foto...';
+          const compressedDataUrl = await compressAndCropImageFile(file, 140, 0.76);
+          newAvatarInput.value = compressedDataUrl;
+          newAvatarPreview.innerHTML = renderAvatarContent(compressedDataUrl, 'text-3xl');
+          newAvatarStatus.textContent = `✅ Foto siap (${Math.round(compressedDataUrl.length / 1024)} KB)`;
+        } catch (err) {
+          newAvatarStatus.textContent = '❌ Gagal memproses foto';
+          showToast(err.message, true);
+        }
+      });
+
+      newAvatarInput?.addEventListener('input', () => {
+        const val = newAvatarInput.value.trim() || '🦁';
+        newAvatarPreview.innerHTML = renderAvatarContent(val, 'text-3xl');
+        newAvatarStatus.textContent = isImageAvatar(val) ? '✅ URL / Foto Gambar' : `Mode: Emoji (${val})`;
+      });
+
+      document.getElementById('btnResetNewAvatar')?.addEventListener('click', () => {
+        const emojis = ['🦁', '🐯', '🦅', '🐉', '🦊', '🐼', '🦈', '🦄', '🦉', '🐢'];
+        const pick = emojis[Math.floor(Math.random() * emojis.length)];
+        newAvatarInput.value = pick;
+        newAvatarPreview.innerHTML = renderAvatarContent(pick, 'text-3xl');
+        newAvatarStatus.textContent = `Mode: Emoji (${pick})`;
+        if (newPhotoFile) newPhotoFile.value = '';
+      });
+
+      // Submit Siswa Baru
       document.getElementById('addPlayerForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const nameEl = document.getElementById('newPlayerName');
-        const avatarEl = document.getElementById('newPlayerAvatar');
+        const titleEl = document.getElementById('newPlayerTitle');
         const scoreEl = document.getElementById('newPlayerScore');
 
         const name = nameEl.value.trim();
         if (!name) return;
-        const avatar = avatarEl.value.trim() || '🦁';
+        const avatar = newAvatarInput.value.trim() || '🦁';
+        const title = titleEl.value.trim() || 'Petualang Kelas 6B';
         const score = Math.max(0, Number(scoreEl.value) || 0);
         const newId = `p_${Date.now()}`;
 
-        players.push({ id: newId, name, avatar, score, title: 'Petualang Kelas 6B' });
+        players.push({ id: newId, name, avatar, score, title });
         nameEl.value = '';
         scoreEl.value = '0';
         renderAdminPlayers();
+        recordLog('➕', `Siswa baru ditambahkan: ${name} (${score} pts)`);
         showToast(`🎉 ${name} ditambahkan ke Arena!`);
 
         await postToBackend({
@@ -603,11 +1126,168 @@
           id: newId,
           name,
           avatar,
+          title,
           score
         });
       });
 
-      // Kendali Boss Hari Ini
+      // Upload & Preview Foto Profil (Modal Edit Siswa)
+      const editPhotoFile = document.getElementById('editPlayerPhotoFile');
+      const editAvatarInput = document.getElementById('editPlayerAvatarInput');
+      const editAvatarPreview = document.getElementById('editPlayerAvatarPreview');
+      const editAvatarStatus = document.getElementById('editAvatarStatus');
+
+      editPhotoFile?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          editAvatarStatus.textContent = '⏳ Memproses foto...';
+          const compressedDataUrl = await compressAndCropImageFile(file, 140, 0.76);
+          editAvatarInput.value = compressedDataUrl;
+          editAvatarPreview.innerHTML = renderAvatarContent(compressedDataUrl, 'text-3xl');
+          editAvatarStatus.textContent = `✅ Foto terpasang (${Math.round(compressedDataUrl.length / 1024)} KB)`;
+        } catch (err) {
+          editAvatarStatus.textContent = '❌ Gagal memproses foto';
+          showToast(err.message, true);
+        }
+      });
+
+      editAvatarInput?.addEventListener('input', () => {
+        const val = editAvatarInput.value.trim() || '🐱';
+        editAvatarPreview.innerHTML = renderAvatarContent(val, 'text-3xl');
+        editAvatarStatus.textContent = isImageAvatar(val) ? '✅ Foto Gambar' : `Mode: Emoji (${val})`;
+      });
+
+      document.getElementById('btnResetEditAvatar')?.addEventListener('click', () => {
+        const emojis = ['🦁', '🐯', '🦅', '🐉', '🦊', '🐼', '🦈', '🦄', '🦉', '🐢'];
+        const pick = emojis[Math.floor(Math.random() * emojis.length)];
+        editAvatarInput.value = pick;
+        editAvatarPreview.innerHTML = renderAvatarContent(pick, 'text-3xl');
+        editAvatarStatus.textContent = `Mode: Emoji (${pick})`;
+        if (editPhotoFile) editPhotoFile.value = '';
+      });
+
+      document.getElementById('editPlayerForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('editPlayerId').value;
+        const idx = players.findIndex(p => String(p.id) === String(id));
+        if (idx === -1) return;
+
+        const name = document.getElementById('editPlayerName').value.trim();
+        const title = document.getElementById('editPlayerTitle').value.trim() || 'Petualang Kelas 6B';
+        const score = Math.max(0, Number(document.getElementById('editPlayerScore').value) || 0);
+        const avatar = editAvatarInput.value.trim() || '🐱';
+        const oldScore = Number(players[idx].score) || 0;
+
+        players[idx] = { ...players[idx], name, title, score, avatar };
+        closeEditPlayerModal();
+        renderAdminPlayers();
+        recordLog('✏️', `Profil diperbarui: ${name}`);
+        showToast(`✅ Profil & foto ${name} disimpan!`);
+
+        await postToBackend({
+          action: 'editPlayer',
+          id,
+          name,
+          title,
+          avatar,
+          score,
+          delta: score - oldScore
+        });
+      });
+
+      document.getElementById('btnCloseEditModal')?.addEventListener('click', closeEditPlayerModal);
+      document.getElementById('btnCancelEditModal')?.addEventListener('click', closeEditPlayerModal);
+
+      // Seleksi Kelompok & Pencarian
+      document.getElementById('btnSelectAllVisible')?.addEventListener('click', () => {
+        const query = (document.getElementById('adminSearchInput')?.value || '').trim().toLowerCase();
+        const visible = players.filter(p => !query || p.name.toLowerCase().includes(query));
+        const allAlreadySelected = visible.length > 0 && visible.every(p => selectedPlayerIds.has(String(p.id)));
+
+        if (allAlreadySelected) {
+          visible.forEach(p => selectedPlayerIds.delete(String(p.id)));
+        } else {
+          visible.forEach(p => selectedPlayerIds.add(String(p.id)));
+        }
+        renderAdminPlayers();
+      });
+
+      document.getElementById('btnClearSelection')?.addEventListener('click', () => {
+        selectedPlayerIds.clear();
+        renderAdminPlayers();
+      });
+
+      document.getElementById('btnSelectedAdd')?.addEventListener('click', () => handleSelectedGroupDelta('add'));
+      document.getElementById('btnSelectedSub')?.addEventListener('click', () => handleSelectedGroupDelta('sub'));
+      document.getElementById('adminSearchInput')?.addEventListener('input', renderAdminPlayers);
+
+      // Undo & Poin Massal
+      document.getElementById('btnUndoAction')?.addEventListener('click', performUndo);
+      document.getElementById('btnReloadData')?.addEventListener('click', fetchPlayers);
+      document.getElementById('btnBulkAdd')?.addEventListener('click', () => handleBulkScore('add'));
+      document.getElementById('btnBulkSub')?.addEventListener('click', () => handleBulkScore('sub'));
+
+      // Log & Backup Modal
+      document.getElementById('btnOpenHistoryModal')?.addEventListener('click', () => {
+        const m = document.getElementById('historyModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+      document.getElementById('btnCloseHistoryModal')?.addEventListener('click', () => {
+        const m = document.getElementById('historyModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('btnExportCsv')?.addEventListener('click', exportPlayersCsv);
+      document.getElementById('btnExportJson')?.addEventListener('click', exportPlayersJson);
+
+      // Pengaturan PIN Guru
+      document.getElementById('btnPinSettings')?.addEventListener('click', () => {
+        const m = document.getElementById('pinModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      });
+      document.getElementById('btnClosePinModal')?.addEventListener('click', () => {
+        const m = document.getElementById('pinModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('btnSavePin')?.addEventListener('click', () => {
+        const pin = document.getElementById('newPinInput').value.trim();
+        if (pin.length < 4) {
+          showToast('⚠️ PIN minimal 4 digit angka.', true);
+          return;
+        }
+        localStorage.setItem(ADMIN_PIN_KEY, pin);
+        document.getElementById('newPinInput').value = '';
+        const m = document.getElementById('pinModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        showToast('🔐 PIN Portal Guru berhasil diaktifkan!');
+      });
+      document.getElementById('btnRemovePin')?.addEventListener('click', () => {
+        localStorage.removeItem(ADMIN_PIN_KEY);
+        const m = document.getElementById('pinModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+        showToast('🔓 Kunci PIN Guru dinonaktifkan.');
+      });
+      document.getElementById('unlockPinForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = document.getElementById('unlockPinInput').value.trim();
+        const saved = localStorage.getItem(ADMIN_PIN_KEY);
+        if (entered === saved) {
+          const overlay = document.getElementById('pinLockOverlay');
+          overlay.classList.add('hidden');
+          overlay.classList.remove('flex');
+          document.getElementById('unlockPinInput').value = '';
+        } else {
+          showToast('❌ PIN salah! Silakan coba lagi.', true);
+        }
+      });
+
+      // Kendali Boss Hari Ini & Timer Ultimate
       document.getElementById('btnSpawnBoss')?.addEventListener('click', () => {
         const raw = document.getElementById('bossPresetSelect').value.split('|');
         const [name, icon, evolutionTitle, hpStr] = raw;
@@ -617,7 +1297,7 @@
         deadline.setHours(16, 0, 0, 0);
         if (deadline.getTime() <= now) deadline.setDate(deadline.getDate() + 1);
 
-        const state = {
+        localStorage.setItem(DAILY_BOSS_KEY, JSON.stringify({
           id: `boss_${now}`,
           active: true,
           defeated: false,
@@ -631,9 +1311,9 @@
           spawnedAt: now,
           lastHourlyAttackTs: now,
           deadlineTs: deadline.getTime()
-        };
-        localStorage.setItem(DAILY_BOSS_KEY, JSON.stringify(state));
+        }));
         refreshBossAdminUI();
+        recordLog('🐉', `Boss Hari Ini dimunculkan: ${name}`);
         showToast(`🐉 ${name} dimunculkan di layar TV!`);
       });
 
@@ -646,6 +1326,7 @@
           }
           boss.manualStrikeNonce = String(Date.now());
           localStorage.setItem(DAILY_BOSS_KEY, JSON.stringify(boss));
+          recordLog('☄️', 'Memicu serangan berkala Boss (-1 poin)');
           showToast('☄️ Serangan acak Boss (-1 poin) dipicu ke layar TV!');
         } catch (_) {}
       });
@@ -656,7 +1337,6 @@
         showToast('Boss Hari Ini ditutup.');
       });
 
-      // Kendali Timer Serangan Ultimate
       document.getElementById('btnStartUltTimer')?.addEventListener('click', () => {
         const sec = Math.max(10, Number(document.getElementById('timerSecondsInput').value) || 60);
         const now = Date.now();
@@ -667,11 +1347,13 @@
           endTs: now + sec * 1000,
           triggeredUltimate: false
         }));
+        recordLog('⏳', `Timer Serangan Ultimate dimulai (${sec} detik)`);
         showToast(`⏳ Timer Ultimate (${sec} detik) dimulai di layar TV!`);
       });
 
       document.getElementById('btnStopUltTimer')?.addEventListener('click', () => {
         localStorage.removeItem(BOSS_TIMER_KEY);
+        recordLog('🛡️', 'Timer Serangan Ultimate dihentikan dengan aman');
         showToast('🛡️ Timer Ultimate dihentikan. Kelas aman!');
       });
 
