@@ -10,6 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
+    html { scroll-behavior: smooth; }
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
       min-height: 100vh;
@@ -18,6 +19,19 @@
       transition: background 1.4s ease;
     }
     .font-display { font-family: 'Fredoka', cursive, sans-serif; }
+
+    /* MODE ROTASI LAYAR MANUAL (FALLBACK JIKA SCREEN ORIENTATION API DIBATASI BROWSER) */
+    html.force-landscape-rotate {
+      width: 100vh;
+      height: 100vw;
+      overflow-x: hidden;
+      overflow-y: auto;
+      transform: rotate(90deg);
+      transform-origin: top left;
+      position: fixed;
+      top: 0;
+      left: 100vw;
+    }
 
     /* TEMA WAKTU / CUACA MANUAL */
     body.theme-morning {
@@ -95,14 +109,9 @@
       0%, 100% { opacity: 0.45; transform: skewX(-6deg) scaleY(0.95); }
       50% { opacity: 0.9; transform: skewX(6deg) scaleY(1.06); }
     }
-    @keyframes sunRaySpin {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
     .pano-float { animation: panoramaFloatSlow 4s ease-in-out infinite; }
     .pano-bird { animation: panoramaBirdGlide 6s ease-in-out infinite; }
     .pano-aurora { animation: auroraWave 5s ease-in-out infinite; }
-    .pano-sun-rays { transform-origin: center; animation: sunRaySpin 38s linear infinite; }
 
     /* BINTANG & PARTIKEL LATAR */
     @keyframes starTwinkle {
@@ -486,8 +495,9 @@
   <div class="arena-container relative z-10 max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-4 pb-4">
 
     <!-- HEADER ARENA RINGKAS UNTUK TV -->
-    <header class="flex flex-col md:flex-row items-center justify-between gap-2 mb-2.5">
-      <div class="flex flex-wrap items-center justify-center gap-1.5">
+    <header class="flex flex-col lg:flex-row items-center justify-between gap-2.5 mb-3">
+      <!-- KIRI: STATUS LIVE, SINKRONISASI & TEMA -->
+      <div class="flex flex-wrap items-center justify-center lg:justify-start gap-1.5">
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider bg-emerald-500 text-white shadow-md border-2 border-white">
           <span class="w-2 h-2 rounded-full bg-white animate-ping"></span> LIVE
         </span>
@@ -495,48 +505,60 @@
           <span id="syncDot" class="w-2 h-2 rounded-full bg-sky-500 animate-pulse"></span>
           <span id="syncText">Menghubungkan...</span>
         </span>
-        <button id="btnWeatherTheme" title="Mode Tema: Sinkron Peta Ekspedisi / Waktu" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-sm transition">
+        <button id="btnWeatherTheme" title="Mode Tema: Sinkron Peta Ekspedisi / Waktu" class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-slate-700 shadow-sm transition active:scale-95">
           <span id="weatherIcon">🌲</span>
           <span id="weatherLabel" class="hidden xl:inline">Hutan Rimba</span>
         </button>
       </div>
 
+      <!-- TENGAH: JUDUL UTAMA ARENA -->
       <h1 id="boardTitle" class="game-title text-xl sm:text-3xl md:text-4xl font-bold text-center tracking-wide uppercase">
         KLASEMEN PETUALANG KELAS 6B
       </h1>
 
-      <div class="flex flex-wrap items-center justify-center gap-1.5">
-        <button id="btnToggleMap" title="Tampilkan / Sembunyikan Peta Ekspedisi" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:brightness-110 text-white font-extrabold text-xs shadow-md border border-sky-200 transition active:scale-95 flex items-center gap-1">
-          <span>🗺️</span>
-          <span class="hidden lg:inline">Peta</span>
-        </button>
-        <button id="btnToggleBoss" title="Tantangan Kilat / Boss Battle Kelas" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-red-600 to-orange-600 hover:brightness-110 text-white font-extrabold text-xs shadow-md border border-amber-300 transition active:scale-95 flex items-center gap-1">
-          <span>🐉</span>
-          <span class="hidden lg:inline">Boss</span>
-        </button>
-        <button id="btnOpenShop" title="Toko Kostum & Aksesoris Karakter" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-extrabold text-xs shadow-md border border-emerald-200 transition active:scale-95 flex items-center gap-1">
-          <span>🛍️</span>
-          <span class="hidden lg:inline">Kostum</span>
-        </button>
-        <button id="btnTestTieDuel" title="Uji Duel Skor Kembar (Otomatis tiap 3 menit)" class="px-2.5 py-1.5 rounded-2xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs shadow-md border border-rose-300 transition active:scale-95 flex items-center gap-1">
-          <span>⚔️</span>
-        </button>
-        <button id="btnOpenSpinner" title="Undian Pemilih Siswa Acak" class="px-2.5 py-1.5 rounded-2xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:brightness-110 text-white font-extrabold text-xs shadow-md border border-fuchsia-300 transition active:scale-95 flex items-center gap-1">
-          <span>🎰</span>
-          <span class="hidden sm:inline">Undian</span>
-        </button>
-        <button id="btnRefresh" class="px-2.5 py-1.5 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white transition active:scale-95 flex items-center gap-1">
-          <span id="refreshIcon">🔄</span>
-        </button>
-        <button id="btnProjector" title="Mode Layar Penuh TV" class="px-2.5 py-1.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm border border-indigo-400 transition active:scale-95 flex items-center gap-1">
-          <span>📺</span>
-        </button>
-        <a href="admin.html" title="Portal Kontrol Guru" class="hide-in-projector px-2.5 py-1.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm border border-amber-200 transition active:scale-95 flex items-center gap-1">
-          <span>🔐</span>
-        </a>
-        <button id="btnSound" title="Aktif/Matikan Suara & Pembaca Berita" class="px-2.5 h-8 rounded-2xl bg-white/95 hover:bg-white text-slate-700 font-bold text-xs shadow-sm border border-white flex items-center justify-center transition active:scale-95">
-          <span id="soundIcon">🔊</span>
-        </button>
+      <!-- KANAN: BARIS TOMBOL AKSI FITUR & KONTROL LAYAR -->
+      <div class="flex flex-wrap items-center justify-center lg:justify-end gap-1.5">
+        <!-- Grup Fitur Permainan -->
+        <div class="flex items-center gap-1 bg-white/40 backdrop-blur-sm p-1 rounded-2xl border border-white/60 shadow-sm">
+          <button id="btnToggleMap" title="Tampilkan / Sembunyikan Peta Ekspedisi" class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-sky-500 to-indigo-600 hover:brightness-110 text-white font-extrabold text-xs shadow-sm transition active:scale-95 flex items-center gap-1">
+            <span>🗺️</span>
+            <span class="hidden xl:inline">Peta</span>
+          </button>
+          <button id="btnToggleBoss" title="Tantangan Kilat / Boss Battle Kelas" class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-red-600 to-orange-600 hover:brightness-110 text-white font-extrabold text-xs shadow-sm transition active:scale-95 flex items-center gap-1">
+            <span>🐉</span>
+            <span class="hidden xl:inline">Boss</span>
+          </button>
+          <button id="btnOpenShop" title="Toko Kostum & Aksesoris Karakter" class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:brightness-110 text-white font-extrabold text-xs shadow-sm transition active:scale-95 flex items-center gap-1">
+            <span>🛍️</span>
+            <span class="hidden xl:inline">Kostum</span>
+          </button>
+          <button id="btnTestTieDuel" title="Uji Duel Skor Kembar (Otomatis tiap 3 menit)" class="px-2.5 py-1 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs shadow-sm transition active:scale-95 flex items-center gap-1">
+            <span>⚔️</span>
+          </button>
+          <button id="btnOpenSpinner" title="Undian Pemilih Siswa Acak" class="px-2.5 py-1 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:brightness-110 text-white font-extrabold text-xs shadow-sm transition active:scale-95 flex items-center gap-1">
+            <span>🎰</span>
+            <span class="hidden sm:inline">Undian</span>
+          </button>
+        </div>
+
+        <!-- Grup Utilitas Layar TV, Rotasi & Admin -->
+        <div class="flex items-center gap-1 bg-white/40 backdrop-blur-sm p-1 rounded-2xl border border-white/60 shadow-sm">
+          <button id="btnRefresh" title="Muat Ulang Data Klasemen" class="px-2.5 py-1 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-sm transition active:scale-95 flex items-center justify-center">
+            <span id="refreshIcon">🔄</span>
+          </button>
+          <button id="btnRotateScreen" title="Putar Orientasi Layar (Portrait / Landscape)" class="px-2.5 py-1 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs shadow-sm transition active:scale-95 flex items-center justify-center">
+            <span id="rotateIcon">📱</span>
+          </button>
+          <button id="btnProjector" title="Mode Layar Penuh TV" class="px-2.5 py-1 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-sm transition active:scale-95 flex items-center justify-center">
+            <span>📺</span>
+          </button>
+          <a href="admin.html" title="Portal Kontrol Guru" class="hide-in-projector px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs shadow-sm transition active:scale-95 flex items-center justify-center">
+            <span>🔐</span>
+          </a>
+          <button id="btnSound" title="Aktif/Matikan Suara & Pembaca Berita" class="px-2.5 py-1 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs shadow-sm flex items-center justify-center transition active:scale-95">
+            <span id="soundIcon">🔊</span>
+          </button>
+        </div>
       </div>
     </header>
 
@@ -598,7 +620,7 @@
           </p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="btnSpeakNow" title="Bacakan Ulang Pengumuman" class="px-2 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold shadow-sm transition active:scale-95 flex items-center gap-1">
+          <button id="btnSpeakNow" title="Bacakan Ulang Pengumuman" class="px-2.5 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-extrabold shadow-sm transition active:scale-95 flex items-center gap-1">
             <span>🗣️</span>
             <span class="hidden sm:inline">Bacakan</span>
           </button>
@@ -682,12 +704,12 @@
 
         <div class="hide-in-projector flex flex-wrap items-center gap-2">
           <input id="searchPlayer" type="search" placeholder="🔍 Cari nama siswa..."
-            class="px-3 py-1 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-700 w-full sm:w-40" />
+            class="px-3 py-1 rounded-xl bg-white border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold text-slate-700 w-full sm:w-44" />
           <div class="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl">
-            <button id="tabFrom8" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm">
+            <button id="tabFrom8" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition">
               Peringkat 8+
             </button>
-            <button id="tabAll" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900">
+            <button id="tabAll" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition">
               Semua (1–Akhir)
             </button>
           </div>
@@ -705,7 +727,7 @@
 
   </div>
 
-  <!-- PANORAMA SUASANA PEMANDANGAN WILAYAH AKTIF (TEPAT SEBELUM KRONIK DUNIA PETUALANG) -->
+  <!-- PANORAMA SUASANA PEMANDANGAN WILAYAH AKTIF -->
   <section id="regionPanoramaSection" class="relative z-10 w-full mt-2 bg-gradient-to-b from-slate-900/95 via-slate-950 to-slate-950 border-t-4 border-emerald-400 text-white shadow-2xl">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
@@ -749,7 +771,7 @@
     </div>
   </section>
 
-  <!-- KRONIK DUNIA PERMAINAN PENUH LAYAR PALING BAWAH (GESER KE KANAN UNTUK LANJUT MEMBACA) -->
+  <!-- KRONIK DUNIA PERMAINAN PENUH LAYAR PALING BAWAH -->
   <section id="worldStorySection" class="relative z-10 w-full bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950 border-t-4 border-amber-400 shadow-2xl text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-8">
       <!-- Header Bab Cerita -->
@@ -798,7 +820,7 @@
   <div id="shopModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
     <div class="relative w-full max-w-3xl rounded-3xl bg-gradient-to-b from-emerald-500 via-teal-600 to-amber-200 p-1.5 shadow-2xl max-h-[92vh] flex flex-col">
       <div class="rounded-[22px] bg-white p-5 sm:p-6 relative overflow-y-auto">
-        <button id="btnCloseShop" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">
+        <button id="btnCloseShop" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center transition">
           ✕
         </button>
 
@@ -837,7 +859,7 @@
   <div id="spinnerModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
     <div class="relative w-full max-w-md rounded-3xl bg-gradient-to-b from-fuchsia-600 via-indigo-600 to-amber-300 p-1.5 shadow-2xl">
       <div class="rounded-[22px] bg-white p-6 text-center relative overflow-hidden">
-        <button id="btnCloseSpinner" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">
+        <button id="btnCloseSpinner" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center transition">
           ✕
         </button>
 
@@ -868,7 +890,7 @@
   <div id="playerCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4">
     <div class="relative w-full max-w-sm rounded-3xl bg-gradient-to-b from-indigo-600 via-sky-500 to-amber-100 p-1.5 shadow-2xl">
       <div class="rounded-[22px] bg-white p-6 text-center relative overflow-hidden">
-        <button id="btnCloseCard" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center">
+        <button id="btnCloseCard" class="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm flex items-center justify-center transition">
           ✕
         </button>
 
@@ -939,6 +961,7 @@
     let currentPanoramaKey = '';
     let currentStoryIndex = 0;
     let currentStoryChapters = [];
+    let isScreenRotated = false;
 
     // =========================================================================
     // 0. SILUET SVG LANSKAP WILAYAH EKSPEDISI (10 WILAYAH)
@@ -1097,7 +1120,6 @@
             </linearGradient>
           </defs>
           <rect width="1200" height="320" fill="url(#skyForest)"/>
-          <!-- Matahari Pagi & Sinar Hangat -->
           <circle cx="940" cy="78" r="42" fill="#fef08a" opacity="0.95"/>
           <circle cx="940" cy="78" r="68" fill="#fef08a" opacity="0.28"/>
           <g stroke="#fef9c3" stroke-width="2.5" opacity="0.35">
@@ -1105,18 +1127,14 @@
             <line x1="940" y1="78" x2="720" y2="290"/>
             <line x1="940" y1="78" x2="1080" y2="280"/>
           </g>
-          <!-- Kawanan Burung Terbang -->
           <g class="pano-bird" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" opacity="0.65">
             <path d="M320 75 Q330 66 340 75 Q350 66 360 75"/>
             <path d="M375 60 Q383 52 391 60 Q399 52 407 60"/>
             <path d="M280 95 Q288 88 296 95 Q304 88 312 95"/>
           </g>
-          <!-- Pegunungan Kabut Jauh -->
           <path d="M0,210 Q210,115 440,185 T880,145 T1200,190 L1200,320 L0,320 Z" fill="#0f766e" opacity="0.5"/>
           <path d="M0,235 Q310,165 640,215 T1200,195 L1200,320 L0,320 Z" fill="#047857" opacity="0.8"/>
-          <!-- Sungai Jernih Berkelok -->
           <path d="M560,225 Q630,245 520,275 T440,320 L660,320 Q720,280 650,250 T595,225 Z" fill="url(#riverForest)" opacity="0.9"/>
-          <!-- Pepohonan Raksasa & Cemara Rimba -->
           <g fill="#064e3b">
             <polygon points="80,275 125,130 170,275"/>
             <polygon points="92,215 125,95 158,215"/>
@@ -1125,7 +1143,6 @@
             <polygon points="1002,220 1035,100 1068,220"/>
             <polygon points="1100,290 1135,175 1170,290"/>
           </g>
-          <!-- Padang Rumput Depan & Kunang-kunang Cahaya -->
           <path d="M0,275 Q360,245 720,280 T1200,265 L1200,320 L0,320 Z" fill="#065f46"/>
           <g class="crystal-glow" fill="#fef08a">
             <circle cx="290" cy="230" r="4"/>
@@ -1145,11 +1162,8 @@
             </linearGradient>
           </defs>
           <rect width="1200" height="320" fill="url(#skyCrystal)"/>
-          <!-- Puncak Tebing Kristal Belakang -->
           <polygon points="0,320 0,190 180,95 360,210 580,115 810,200 1030,85 1200,175 1200,320" fill="#1d4ed8" opacity="0.55"/>
-          <!-- Danau Pantulan Kristal -->
           <ellipse cx="600" cy="295" rx="540" ry="38" fill="#67e8f9" opacity="0.55"/>
-          <!-- Pilar Kristal Raksasa Bercahaya -->
           <g class="crystal-glow">
             <polygon points="110,320 155,105 205,320" fill="#38bdf8"/>
             <polygon points="155,105 205,320 175,320" fill="#bae6fd"/>
@@ -1159,7 +1173,6 @@
             <polygon points="1010,320 1060,90 1110,320" fill="#38bdf8"/>
             <polygon points="540,320 575,180 610,320" fill="#7dd3fc" opacity="0.85"/>
           </g>
-          <!-- Kilau Permata Melayang -->
           <g class="pano-float" fill="#ffffff">
             <polygon points="410,120 416,134 430,140 416,146 410,160 404,146 390,140 404,134"/>
             <polygon points="780,95 785,106 796,111 785,116 780,127 775,116 764,111 775,106"/>
@@ -1177,15 +1190,12 @@
           </defs>
           <rect width="1200" height="320" fill="url(#skyCanyon)"/>
           <circle cx="600" cy="125" r="54" fill="#fef08a" opacity="0.92"/>
-          <!-- Tebing Batu Berlapis Ngarai -->
           <polygon points="0,320 0,130 140,130 175,90 330,90 375,165 490,165 530,240 0,240" fill="#b45309"/>
           <polygon points="0,155 345,155 365,185 0,185" fill="#d97706" opacity="0.7"/>
           <polygon points="690,240 735,160 855,160 895,85 1065,85 1105,135 1200,135 1200,320 690,320" fill="#92400e"/>
           <polygon points="735,160 1120,160 1140,190 715,190" fill="#f59e0b" opacity="0.65"/>
-          <!-- Hamparan Bukti Pasir Keemasan -->
           <path d="M0,245 Q340,195 680,250 T1200,225 L1200,320 L0,320 Z" fill="#d97706"/>
           <path d="M0,275 Q460,235 920,280 T1200,260 L1200,320 L0,320 Z" fill="#b45309"/>
-          <!-- Kaktus Gurun -->
           <g fill="#065f46">
             <rect x="240" y="190" width="14" height="65" rx="7"/>
             <rect x="224" y="208" width="16" height="9" rx="4"/>
@@ -1206,15 +1216,12 @@
             </linearGradient>
           </defs>
           <rect width="1200" height="320" fill="url(#skyVolcano)"/>
-          <!-- Bintang Malam & Kepulan Asap -->
           <g fill="#fef9c3" opacity="0.75">
             <circle cx="150" cy="45" r="2"/><circle cx="310" cy="65" r="2.5"/><circle cx="890" cy="40" r="2"/><circle cx="1060" cy="70" r="2.5"/>
           </g>
-          <!-- Gunung Api Raksasa -->
           <polygon points="180,320 520,85 680,85 1020,320" fill="#292524"/>
           <polygon points="0,320 140,175 340,320" fill="#1c1917"/>
           <polygon points="860,320 1050,165 1200,320" fill="#1c1917"/>
-          <!-- Aliran Lava Menyala -->
           <g class="lava-glow">
             <polygon points="520,85 680,85 710,145 660,130 635,195 600,140 565,205 540,135 495,150" fill="#f97316"/>
             <polygon points="545,85 655,85 668,120 625,112 600,160 575,112 532,122" fill="#fde047"/>
@@ -1232,7 +1239,6 @@
             </linearGradient>
           </defs>
           <rect width="1200" height="320" fill="url(#skyCastle)"/>
-          <!-- Kastil Megah di Atas Awan -->
           <g class="pano-float">
             <rect x="470" y="125" width="42" height="115" fill="#f8fafc"/>
             <polygon points="464,125 491,75 518,125" fill="#f59e0b"/>
@@ -1241,12 +1247,10 @@
             <polygon points="564,95 600,38 636,95" fill="#facc15"/>
             <rect x="688" y="125" width="42" height="115" fill="#f8fafc"/>
             <polygon points="682,125 709,75 736,125" fill="#f59e0b"/>
-            <!-- Jendela Bercahaya -->
             <rect x="592" y="125" width="16" height="26" rx="8" fill="#fef08a"/>
             <rect x="484" y="150" width="14" height="22" rx="7" fill="#fef08a"/>
             <rect x="702" y="150" width="14" height="22" rx="7" fill="#fef08a"/>
           </g>
-          <!-- Lautan Awan Lembut -->
           <path d="M0,255 Q160,205 330,245 Q510,195 690,245 Q880,200 1050,245 Q1130,220 1200,245 L1200,320 L0,320 Z" fill="#ffffff" opacity="0.92"/>
           <path d="M0,280 Q280,245 580,280 T1200,265 L1200,320 L0,320 Z" fill="#fef3c7"/>
         </svg>
@@ -1261,20 +1265,16 @@
             </linearGradient>
           </defs>
           <rect width="1200" height="320" fill="url(#skyOcean)"/>
-          <!-- Sinar Cahaya Menembus Air -->
           <g fill="#bae6fd" opacity="0.18">
             <polygon points="320,0 410,0 560,320 220,320"/>
             <polygon points="740,0 840,0 980,320 650,320"/>
           </g>
-          <!-- Terumbu Karang & Mutiara Bercahaya -->
           <path d="M0,245 Q240,205 480,245 T960,245 T1200,235 L1200,320 L0,320 Z" fill="#0f766e"/>
           <path d="M0,275 Q320,240 640,275 T1200,260 L1200,320 L0,320 Z" fill="#115e59"/>
-          <!-- Kerang Raksasa dengan Mutiara -->
           <g class="crystal-glow">
             <path d="M555,260 Q600,215 645,260 Z" fill="#f472b6"/>
             <circle cx="600" cy="248" r="14" fill="#fef9c3"/>
           </g>
-          <!-- Gelembung Udara Naik -->
           <g class="pano-float" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.8">
             <circle cx="240" cy="180" r="10"/><circle cx="265" cy="135" r="6"/><circle cx="920" cy="165" r="12"/><circle cx="890" cy="115" r="7"/>
           </g>
@@ -1290,14 +1290,11 @@
             </linearGradient>
           </defs>
           <rect width="1200" height="320" fill="url(#skyGlacier)"/>
-          <!-- Aurora Kutub -->
           <path class="pano-aurora" d="M0,95 Q300,35 600,90 T1200,65 L1200,130 Q900,155 600,125 T0,145 Z" fill="#5eead4" opacity="0.45"/>
-          <!-- Puncak Gunung Es Raksasa -->
           <polygon points="0,320 0,210 220,75 450,225 680,95 940,220 1120,85 1200,155 1200,320" fill="#bfdbfe"/>
           <polygon points="220,75 310,225 130,225" fill="#ffffff"/>
           <polygon points="680,95 785,225 575,225" fill="#ffffff"/>
           <polygon points="1120,85 1195,225 1035,225" fill="#ffffff"/>
-          <!-- Dataran Salju -->
           <path d="M0,255 Q420,220 840,255 T1200,240 L1200,320 L0,320 Z" fill="#eff6ff"/>
         </svg>
       `,
@@ -1311,14 +1308,12 @@
             </linearGradient>
           </defs>
           <rect width="1200" height="320" fill="url(#skyGalaxy)"/>
-          <!-- Nebula & Planet Bercincin -->
           <ellipse cx="600" cy="145" rx="340" ry="75" fill="#c084fc" opacity="0.22"/>
           <g class="pano-float">
             <circle cx="880" cy="110" r="44" fill="#38bdf8"/>
             <ellipse cx="880" cy="110" rx="82" ry="18" fill="none" stroke="#facc15" stroke-width="5"/>
             <circle cx="290" cy="95" r="26" fill="#f472b6"/>
           </g>
-          <!-- Bintang & Komet -->
           <g fill="#fef9c3">
             <circle cx="140" cy="55" r="2.5"/><circle cx="460" cy="45" r="3"/><circle cx="650" cy="70" r="2"/><circle cx="1070" cy="55" r="3"/>
           </g>
@@ -1336,14 +1331,12 @@
           </defs>
           <rect width="1200" height="320" fill="url(#skyGoldCity)"/>
           <circle cx="600" cy="115" r="58" fill="#fef08a" opacity="0.85"/>
-          <!-- Kubah & Pilar Kota Emas -->
           <g fill="#92400e">
             <rect x="260" y="150" width="680" height="125" rx="8"/>
             <path d="M310,150 Q380,85 450,150 Z" fill="#f59e0b"/>
             <path d="M510,150 Q600,65 690,150 Z" fill="#facc15"/>
             <path d="M750,150 Q820,85 890,150 Z" fill="#f59e0b"/>
           </g>
-          <!-- Pilar Cahaya -->
           <g fill="#fef3c7" opacity="0.85">
             <rect x="340" y="170" width="16" height="95"/>
             <rect x="410" y="170" width="16" height="95"/>
@@ -1365,11 +1358,9 @@
             </linearGradient>
           </defs>
           <rect width="1200" height="320" fill="url(#skySanctuary)"/>
-          <!-- Matahari Zamrud & Pelangi Cahaya -->
           <circle cx="600" cy="115" r="52" fill="#fef08a"/>
           <path d="M220,255 A380,210 0 0,1 980,255" fill="none" stroke="#fde047" stroke-width="6" opacity="0.45"/>
           <path d="M250,255 A350,190 0 0,1 950,255" fill="none" stroke="#5eead4" stroke-width="5" opacity="0.45"/>
-          <!-- Bukit Taman Zamrud & Mata Air Bintang -->
           <path d="M0,235 Q320,175 600,225 T1200,205 L1200,320 L0,320 Z" fill="#047857"/>
           <ellipse cx="600" cy="278" rx="220" ry="26" fill="#67e8f9" opacity="0.85"/>
           <g class="crystal-glow" fill="#fef9c3">
@@ -1635,7 +1626,6 @@
       const activeRegion = EXPEDITION_STAGES[activeStageIdx];
       const realRegion = EXPEDITION_STAGES[realStageIdx];
 
-      // Selalu perbarui Panorama Pemandangan Wilayah tepat di atas Kronik Cerita
       renderRegionPanorama(activeRegion, totalRegions);
 
       if (themeMode === 'map' || previewMapStage !== null) {
@@ -1758,7 +1748,7 @@
       const hotPlayers = sorted.filter(p => hotStreakIds[p.id]);
       const hotNames = hotPlayers.map(p => p.name.split(' ')[0]);
 
-      // BAB 1
+      // BAB 1: KISAH EKSPEDISI WILAYAH
       const scouts = sorted.slice(0, 3);
       const ch1Scene = `
         <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br ${region.stageBg} border border-white/20 p-4 flex flex-col items-center justify-between overflow-hidden">
@@ -1795,7 +1785,7 @@
         highlight: `📍 Wilayah ${regionIdx + 1}/${totalRegions} • ${region.name}`
       };
 
-      // BAB 2
+      // BAB 2: KISAH SINGGASANA & PODIUM TOP 3
       const ch2Scene = `
         <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-amber-950 border border-amber-300/40 p-4 flex flex-col items-center justify-between overflow-hidden">
           <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-300 z-10">
@@ -1844,7 +1834,7 @@
         highlight: top1 ? `👑 Peringkat #1 • ${top1.name.split(' ')[0]}` : '👑 Podium Arena'
       };
 
-      // BAB 3
+      // BAB 3: KISAH PERTARUNGAN BOSS RAID ATAU DUEL SKOR KEMBAR
       let ch3Icon = '⚔️';
       let ch3Title = 'Gema Pertarungan di Lapangan Duel';
       let ch3Paragraphs = [];
@@ -1894,60 +1884,56 @@
         ch3Title = `Duel Sengit Pemilik Skor Kembar (${formatNumber(largestTie.score)} Pts)`;
         ch3Paragraphs = [
           `Suasana di tengah lapangan arena mendadak memanas! Tercatat ada ${tieGroups.length} kelompok petualang yang memiliki perolehan skor sama persis, memicu duel kehormatan untuk membuktikan siapa yang paling tangguh.`,
-          `Sorotan mata seluruh penonton kini tertuju pada ${duelNames} yang sama-sama mengantongi ${formatNumber(largestTie.score)} poin. Keduanya berdiri berhadapan di tengah kepulan kabut duel, saling mengadu ketangkasan dan keberanian!`,
-          `Siapa pun yang berhasil mencetak poin lebih dulu setelah ini akan langsung melesat meninggalkan lawannya di papan klasemen!`
+          `Sorotan mata seluruh penonton kini tertuju pada ${duelNames} yang berdiri berhadapan dengan nilai seimbang ${formatNumber(largestTie.score)} poin. Ketika kabut pertarungan menyelimuti lapangan, sorak-sorai teman sekelas menggema dari segala penjuru.`,
+          `Dalam duel arena, tidak ada kedudukan imbang yang bertahan selamanya—siapa pun yang lebih cepat meraih poin berikutnya akan langsung melesat meninggalkan rivalnya!`
         ];
         ch3Scene = `
           <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-rose-950 via-slate-900 to-indigo-950 border border-rose-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
-            <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-300 z-10">
-              <span>⚔️ ARENA DUEL SKOR KEMBAR</span>
-              <span>${formatNumber(largestTie.score)} PTS</span>
+            <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-rose-300 z-10">
+              <span>⚔️ DUEL SKOR KEMBAR</span>
+              <span>⚖️ ${formatNumber(largestTie.score)} PTS</span>
             </div>
             <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-5 my-2">
-              ${renderStoryActorChip(f1, 'story-clash-left', '', 'border-sky-400', 'w-16 h-16 sm:w-20 sm:h-20')}
-              <div class="flex flex-col items-center">
-                <span class="text-3xl sm:text-4xl animate-bounce">💥</span>
-                <span class="px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-[10px]">VS</span>
-              </div>
-              ${renderStoryActorChip(f2, 'story-clash-right', '', 'border-rose-400', 'w-16 h-16 sm:w-20 sm:h-20')}
+              ${f1 ? renderStoryActorChip(f1, 'story-clash-left', '', 'border-amber-400', 'w-16 h-16 sm:w-20 sm:h-20') : ''}
+              <span class="story-energy-beam text-3xl">⚔️💥</span>
+              ${f2 ? renderStoryActorChip(f2, 'story-clash-right', '', 'border-rose-400', 'w-16 h-16 sm:w-20 sm:h-20') : ''}
             </div>
-            <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-white/15 text-center text-[11px] font-bold text-rose-200 z-10">
-              ☁️ ${largestTie.group.length} Petualang bersiap berduel di layar!
+            <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-rose-400/30 text-center text-[11px] font-bold text-rose-200 z-10">
+              🔥 ${tieGroups.length} Kelompok Skor Kembar Siap Beradu!
             </div>
           </div>
         `;
-        ch3Highlight = `⚔️ Skor Kembar • ${formatNumber(largestTie.score)} pts`;
+        ch3Highlight = `⚔️ ${tieGroups.length} Duel Skor Kembar`;
       } else {
-        const pair = sorted.slice(3, 5);
+        const pA = sorted[0];
+        const pB = sorted[1] || sorted[0];
         ch3Icon = '🛡️';
-        ch3Title = 'Gencatan Senjata & Latihan Strategi Arena';
+        ch3Title = 'Ketenangan Sebelum Badai di Lapangan Duel';
         ch3Paragraphs = [
-          `Setelah rangkaian adu cepat dan perebutan poin yang melelahkan, lapangan duel di pusat arena untuk sementara berada dalam masa gencatan senjata. Tidak ada satu pun petualang yang memiliki skor kembar saat ini.`,
-          `Para ksatria memanfaatkan jeda berharga ini untuk memeriksa perlengkapan mereka di Butik Kostum, mengasah ketajaman logika, serta mempelajari pergerakan para pemimpin di panggung Top 7.`,
-          `Namun ketenangan ini hanyalah awal sebelum badai tantangan berikutnya dimulai. Begitu aba-aba guru berkumandang, setiap petualang siap melesat kembali!`
+          `Untuk saat ini, seluruh petualang Kelas 6B menempati posisi skor yang berbeda-beda di papan klasemen. Lapangan duel di tengah arena tampak tenang diterpa angin sepoi-sepoi.`,
+          `Namun para tetua arena tahu ketenangan ini hanyalah jeda sesaat. Begitu dua petualang mencapai angka skor yang sama persis, lonceng duel akan berdentang dan kabut pertarungan kembali menyelimuti panggung!`,
+          `Setiap siswa terus mengasah ketelitian, bersiap melesat naik atau mempertahankan kehormatan di hadapan seluruh warga kelas.`
         ];
         ch3Scene = `
-          <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-sky-950 via-slate-900 to-emerald-950 border border-sky-300/30 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-sky-950 via-indigo-950 to-slate-900 border border-sky-400/30 p-4 flex flex-col items-center justify-between overflow-hidden">
             <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-sky-300 z-10">
-              <span>🛡️ KAMP LATIHAN ARENA</span>
-              <span>SIAP BERTANDING</span>
+              <span>🛡️ LAPANGAN KEHORMATAN</span>
+              <span>SIAGA PENUH</span>
             </div>
             <div class="relative z-10 flex items-center justify-center gap-4 my-2">
-              ${pair.length > 0
-                ? pair.map(p => renderStoryActorChip(p, 'story-hero-float', '🛡️', 'border-teal-400', 'w-16 h-16 sm:w-20 sm:h-20')).join('')
-                : '<div class="story-hero-float text-6xl">🛡️</div>'
-              }
+              ${pA ? renderStoryActorChip(pA, 'story-hero-float', '🛡️', 'border-sky-400', 'w-16 h-16 sm:w-20 sm:h-20') : ''}
+              ${pB && pB.id !== pA?.id ? renderStoryActorChip(pB, 'story-march', '⚡', 'border-amber-300', 'w-16 h-16 sm:w-20 sm:h-20') : ''}
             </div>
-            <div class="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-white/15 text-center text-[11px] font-bold text-sky-200 z-10">
-              ✨ Seluruh petualang bersiap menghadapi tantangan berikutnya
+            <div class="w-full px-3 py-1.5 rounded-xl bg-black/40 border border-sky-400/20 text-center text-[11px] font-bold text-sky-200 z-10">
+              ✨ Semua petualang memiliki skor unik saat ini
             </div>
           </div>
         `;
-        ch3Highlight = `🛡️ Masa Persiapan Strategi`;
+        ch3Highlight = '🛡️ Posisi Skor Unik';
       }
 
       const ch3 = {
-        tag: `BAB 3 • LAPORAN MEDAN PERTARUNGAN`,
+        tag: `BAB 3 • KISAH ARENA PERTARUNGAN`,
         icon: ch3Icon,
         title: ch3Title,
         paragraphs: ch3Paragraphs,
@@ -1955,200 +1941,209 @@
         highlight: ch3Highlight
       };
 
-      // BAB 4
-      const runners = hotPlayers.length > 0 ? hotPlayers.slice(0, 3) : sorted.slice(7, 10);
+      // BAB 4: KISAH BINTANG MEMBARA (HOT STREAK)
+      const runners = hotPlayers.length > 0 ? hotPlayers.slice(0, 3) : sorted.slice(0, 3);
       const ch4Scene = `
-        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-orange-950 via-amber-900 to-slate-900 border border-amber-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
-          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-300 z-10">
-            <span>🔥 GELORA PENANTANG 6B</span>
-            <span>KEJAR TOP 7!</span>
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-orange-950 via-amber-900 to-red-950 border border-orange-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-orange-300 z-10">
+            <span>🔥 GELOMBANG SEMANGAT</span>
+            <span>${hotPlayers.length > 0 ? `${hotPlayers.length} ON FIRE` : 'SIAP BERPACU'}</span>
           </div>
-          <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-5 my-2">
-            ${runners.length > 0
-              ? runners.map(p => renderStoryActorChip(p, 'story-sprint', hotStreakIds[p.id] ? '🔥' : '⚡', 'border-amber-400', 'w-16 h-16 sm:w-20 sm:h-20')).join('')
-              : '<div class="story-sprint text-6xl">🚀</div>'
-            }
+          <div class="relative z-10 flex items-end justify-center gap-3 sm:gap-5 my-2">
+            ${runners.map(p => renderStoryActorChip(p, 'story-sprint', '🔥', 'border-orange-400', 'w-16 h-16 sm:w-20 sm:h-20')).join('')}
           </div>
-          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-amber-300/25 text-center text-[11px] font-bold text-amber-200 z-10">
-            🚀 ${sorted.length} Petualang Kelas 6B aktif berlomba menuju puncak!
+          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-orange-400/30 text-center text-[11px] font-bold text-amber-200 z-10">
+            ${hotNames.length > 0 ? `⚡ Melaju Kencang: ${hotNames.join(', ')}` : '🚀 Menanti percikan poin baru!'}
           </div>
         </div>
       `;
 
-      let ch4Paragraphs = [];
-      if (hotNames.length > 0) {
-        ch4Paragraphs = [
-          `Sorak-sorai bergemuruh dari tribun penonton! Api semangat membara menyala terang di sekitar ${hotNames.join(', ')} yang baru saja mencetak tambahan poin gemilang dan memasuki status On Fire!`,
-          `Langkah kaki mereka melesat cepat menyusuri anak tangga klasemen, membuat para penghuni podium atas mulai menoleh waspada. Di arena ini, ketekunan yang konsisten selalu mampu membalikkan keadaan.`,
-          `Dengan ${sorted.length} petualang yang terus berjuang dari peringkat pertama hingga terakhir, kisah kejayaan Kelas 6B masih terus ditulis di setiap detik pembelajaran!`
-        ];
-      } else {
-        const gatekeeper = sorted[7] || sorted[sorted.length - 1];
-        const gkName = gatekeeper ? gatekeeper.name : 'Para penantang tangguh';
-        ch4Paragraphs = [
-          `Jangan pernah meremehkan kekuatan para penantang di papan tengah! Dipimpin oleh ${gkName} di gerbang peringkat kedelapan, barisan penantang terus mengintai celah untuk menembus panggung utama Top 7.`,
-          `Setiap lembar tugas yang tuntas, setiap pertanyaan yang terjawab, dan setiap sikap disiplin di kelas menjadi bahan bakar utama yang mendorong mereka melompat lebih tinggi.`,
-          `Perjalanan masih panjang dan penuh kejutan. Siapakah yang akan mencatatkan namanya dalam bab sejarah berikutnya? Teruslah melangkah, para petualang Kelas 6B!`
-        ];
-      }
+      const ch4Paragraphs = hotNames.length > 0
+        ? [
+            `Cahaya api semangat berkobar terang di lintasan pacu arena! Hari ini, ${hotNames.join(', ')} tampil luar biasa memukau dengan memborong tambahan poin secara beruntun.`,
+            `Langkah kaki mereka melesat bagai kilat menyalip para pesaing di depannya. Setiap jawaban tepat dan sikap terpuji langsung diubah menjadi ledakan energi yang menggetarkan papan klasemen.`,
+            `Melihat kobaran semangat ini, seluruh penonton bersorak kagum—siapakah petualang lain yang akan ikut menyalakan api perjuangannya di sesi berikutnya?`
+          ]
+        : [
+            `Di sepanjang lintasan pacu Arena Kelas 6B, seluruh petualang sedang menyiapkan kuda-kuda terbaik mereka sebelum peluit tantangan berikutnya dibunyikan.`,
+            `Lentera api di tepi arena menanti percikan poin pertama. Begitu seorang siswa berhasil meraih tambahan skor, jejak cahaya keemasan akan langsung menyala mengikuti langkahnya.`,
+            `Setiap momen di dalam kelas adalah kesempatan emas untuk mencetak rekor baru dan mengukir nama di papan kehormatan.`
+          ];
 
       const ch4 = {
-        tag: `BAB 4 • KEBANGKITAN PARA PENANTANG`,
+        tag: `BAB 4 • KISAH BINTANG MEMBARA`,
         icon: '🔥',
-        title: 'Gelora Semangat dari Barisan Penantang',
+        title: hotNames.length > 0 ? `Laju Kilat ${hotNames[0]} Mengguncang Klasemen!` : 'Menanti Kobaran Bintang Baru',
         paragraphs: ch4Paragraphs,
         sceneHtml: ch4Scene,
-        highlight: hotNames.length > 0 ? `🔥 On Fire: ${hotNames.join(', ')}` : `🚀 ${sorted.length} Petualang Aktif`
+        highlight: hotNames.length > 0 ? `🔥 ${hotNames.length} Petualang Membara` : '⚡ Siap Berpacu'
       };
 
-      // BAB 5
-      const equippedList = sorted.filter(p => equippedCostumes[p.id] && equippedCostumes[p.id] !== 'none');
-      const showcaseHeroes = equippedList.length > 0 ? equippedList.slice(0, 3) : sorted.slice(0, 3);
+      // BAB 5: KISAH BUTIK ZIRAH & AURA KOSTUM
+      const costumedPlayers = sorted.filter(p => getPlayerCostume(p).id !== 'none');
+      const featuredWearers = costumedPlayers.length > 0 ? costumedPlayers.slice(0, 3) : sorted.slice(0, 3);
+      const topWearer = costumedPlayers[0];
+      const topWearerCostume = topWearer ? getPlayerCostume(topWearer) : null;
+
       const ch5Scene = `
         <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-900 to-indigo-950 border border-emerald-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
           <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-emerald-300 z-10">
-            <span>🛍️ BALAI PUSAKA & KOSTUM</span>
-            <span>20 KOLEKSI LANGKA</span>
+            <span>🛍️ BUTIK KOSTUM & AURA</span>
+            <span>20 KOLEKSI</span>
           </div>
-          <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-5 my-2">
-            ${showcaseHeroes.length > 0
-              ? showcaseHeroes.map(p => renderStoryActorChip(p, 'story-hero-float', '✨', 'border-emerald-400', 'w-16 h-16 sm:w-20 sm:h-20')).join('')
-              : '<div class="story-hero-float text-6xl">⚔️</div>'
-            }
+          <div class="relative z-10 flex items-end justify-center gap-3 sm:gap-5 my-2">
+            ${featuredWearers.map(p => renderStoryActorChip(p, 'story-hero-float', '', 'border-emerald-300', 'w-16 h-16 sm:w-20 sm:h-20')).join('')}
           </div>
-          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-emerald-300/25 text-center text-[11px] font-bold text-emerald-200 z-10">
-            🛡️ ${equippedList.length} Petualang telah mengenakan pusaka & kostum khusus!
+          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-emerald-400/30 text-center text-[11px] font-bold text-emerald-200 z-10">
+            ${topWearer ? `✨ ${topWearer.name.split(' ')[0]} memakai ${topWearerCostume.icon} ${topWearerCostume.name}` : '✨ Kumpulkan poin untuk membuka 20 kostum!'}
           </div>
         </div>
       `;
 
-      const championName = top1 ? top1.name.split(' ')[0] : 'Para petualang';
-      const highestUnlockedCount = top1
-        ? COSTUME_ITEMS.filter(c => (Number(top1.score) || 0) >= c.minScore).length
-        : 2;
+      const ch5Paragraphs = topWearer
+        ? [
+            `Di sudut timur alun-alun berdiri megah Butik Kostum & Aura Petualang yang menyimpan 20 pusaka legendaris—mulai dari Topi Petualang hingga Mahkota Kaisar Galaksi.`,
+            `Saat ini tercatat ${costumedPlayers.length} siswa telah menghiasi karakter mereka dengan pusaka pilihan. Sosok ${topWearer.name} tampil mempesona mengenakan ${topWearerCostume.icon} ${topWearerCostume.name} yang memancarkan aura wibawa di seluruh arena.`,
+            `Setiap pusaka di butik ini terbuka secara otomatis seiring bertambahnya skor siswa, menjadi bukti nyata dari kerja keras tanpa mengurangi poin klasemen sedikit pun.`
+          ]
+        : [
+            `Di sudut timur alun-alun berdiri megah Butik Kostum & Aura Petualang yang menyimpan 20 pusaka legendaris—mulai dari Topi Petualang hingga Mahkota Kaisar Galaksi.`,
+            `Setiap pusaka berkilau di balik etalase kaca kristal, menanti para siswa Kelas 6B mengumpulkan poin dan menyematkannya pada karakter kebanggaan mereka.`,
+            `Klik tombol Kostum di bagian atas kapan saja untuk mencoba dan memasang aksesoris yang telah terbuka!`
+          ];
 
       const ch5 = {
-        tag: `BAB 5 • LEGENDA PUSAKA & KOSTUM`,
-        icon: '⚔️',
-        title: 'Cahaya Pusaka dari Butik Petualang',
-        paragraphs: [
-          `Di sudut timur alun-alun arena berdiri Butik Kostum & Pusaka yang dijaga oleh para pandai besi cahaya. Dua puluh artefak legendaris—mulai dari Tunas Juara hingga Mahkota Semesta—hanya mau tunduk kepada pemilik skor yang memenuhi syarat kehormatan.`,
-          `Hingga saat ini, ${championName} telah membuka segel ${highestUnlockedCount} dari 20 koleksi pusaka arena! Sementara itu, tercatat ${equippedList.length} petualang telah mengenakan kostum, senjata, maupun aura kebanggaan mereka di panggung utama.`,
-          `Setiap murid dapat memilih dan memasang pusaka yang telah terbuka kapan saja tanpa mengurangi poin klasemen. Semakin tinggi skormu, semakin terang pula aura legendaris yang menyelimuti karaktermu!`
-        ],
+        tag: `BAB 5 • KISAH PUSAKA & KOSTUM`,
+        icon: '🛍️',
+        title: 'Pesona Zirah & Aura Legendaris Para Petualang',
+        paragraphs: ch5Paragraphs,
         sceneHtml: ch5Scene,
-        highlight: `🛍️ ${highestUnlockedCount}/20 Pusaka Terbuka`
+        highlight: `🛍️ ${costumedPlayers.length} Karakter Berzirah`
       };
 
-      // BAB 6
-      const finalTarget = EXPEDITION_STAGES[EXPEDITION_STAGES.length - 1].minPts;
-      const distToFinal = Math.max(0, finalTarget - totalScore);
-      const topTierName = top1 ? getTierInfo(top1.score).label : '🌱 Petualang Pemula';
+      // BAB 6: KISAH BARISAN PENANTANG (PERINGKAT 8–12)
+      const rank8 = sorted[7];
+      const rank9 = sorted[8];
+      const rank10 = sorted[9];
+      const challengers = [rank8, rank9, rank10].filter(Boolean);
+      const top7Cutoff = sorted[6] ? sorted[6].score : 0;
+
       const ch6Scene = `
-        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-fuchsia-950 via-purple-950 to-slate-950 border border-fuchsia-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
-          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-fuchsia-300 z-10">
-            <span>🌌 TAKDIR BINTANG 6B</span>
-            <span>14 TINGKAT GELAR</span>
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-slate-900 via-blue-950 to-indigo-950 border border-sky-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-sky-300 z-10">
+            <span>🏹 BARISAN PENANTANG</span>
+            <span>GERBANG TOP 7</span>
           </div>
-          <div class="relative z-10 flex items-center justify-center gap-4 my-2">
-            <div class="story-hero-float text-5xl sm:text-6xl select-none">🌌</div>
-            ${top1 ? renderStoryActorChip(top1, 'story-hero-float', '🔱', 'border-fuchsia-400', 'w-18 h-18 sm:w-20 sm:h-20') : ''}
-            <div class="story-hero-float text-5xl sm:text-6xl select-none">🏆</div>
+          <div class="relative z-10 flex items-end justify-center gap-3 sm:gap-5 my-2">
+            ${challengers.length > 0
+              ? challengers.map((p, idx) => renderStoryActorChip(p, 'story-march', `#${8 + idx}`, 'border-sky-300', 'w-16 h-16 sm:w-20 sm:h-20')).join('')
+              : `<div class="story-hero-float text-5xl">🏹</div>`
+            }
           </div>
-          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-fuchsia-300/25 text-center text-[11px] font-bold text-fuchsia-200 z-10">
-            ${distToFinal > 0 ? `🌠 Kurang ${formatNumber(distToFinal)} pts menuju Taman Cahaya Abadi!` : '✨ Taman Cahaya Abadi Telah Tercapai!'}
+          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-sky-400/30 text-center text-[11px] font-bold text-sky-200 z-10">
+            ${rank8 ? `🎯 Batas Podium Top 7: ${formatNumber(top7Cutoff)} pts` : '🏹 Semua penantang bersiap naik!'}
           </div>
         </div>
       `;
+
+      const ch6Paragraphs = rank8
+        ? [
+            `Di kaki tangga Podium Top 7, barisan penantang utama berdiri penuh tekad menatap cahaya silinder kehormatan di atas sana.`,
+            `Dipimpin oleh ${rank8.name} di peringkat #8 (${formatNumber(rank8.score)} pts)${rank9 ? ` bersama ${rank9.name} (#9)` : ''}, mereka hanya terpaut ${formatNumber(Math.max(0, top7Cutoff - rank8.score))} poin dari gerbang masuk Podium 7 Besar!`,
+            `Sejarah arena sering kali mencatat kejutan terbesar justru lahir dari barisan penantang yang pantang menyerah hingga detik terakhir.`
+          ]
+        : [
+            `Seluruh anggota pasukan Kelas 6B terus bergerak maju menyusuri anak tangga arena dari peringkat pertama hingga barisan penantang.`,
+            `Tidak ada satu pun langkah kecil yang sia-sia—setiap tambahan poin membawa setiap petualang semakin dekat menuju puncak kehormatan.`
+          ];
 
       const ch6 = {
-        tag: `BAB 6 • RAMALAN LANGIT & TAKDIR CAKRAWALA`,
-        icon: '🌌',
-        title: 'Menuju Taman Cahaya & Gelar Mahaguru Semesta',
-        paragraphs: [
-          `Kitab kuno Kelas 6B mencatat empat belas tingkatan gelar kehormatan—dari Petualang Pemula hingga puncak tertinggi Mahaguru Semesta 6B di angka 15.000 poin. Saat ini, gelar tertinggi yang berhasil diraih di kelas adalah ${topTierName}.`,
-          distToFinal > 0
-            ? `Di ujung peta ekspedisi kesepuluh, Taman Cahaya Abadi memancarkan sinar zamrud keemasan dari kejauhan. Rombongan Kelas 6B hanya terpaut ${formatNumber(distToFinal)} poin lagi untuk menuntaskan seluruh perjalanan epik ini bersama-sama!`
-            : `Ramalan langit telah tergenapi! Seluruh anggota Kelas 6B berhasil menembus Taman Cahaya Abadi dan mencatatkan sejarah yang tidak akan pernah terlupakan!`,
-          `Teruslah belajar dengan penuh semangat, bantu temanmu, dan jadilah bagian dari sejarah emas petualangan Kelas 6B!`
-        ],
+        tag: `BAB 6 • KISAH BARISAN PENANTANG`,
+        icon: '🏹',
+        title: rank8 ? `Kebangkitan ${rank8.name.split(' ')[0]} Menuju Gerbang Top 7` : 'Semangat Juang Seluruh Penantang',
+        paragraphs: ch6Paragraphs,
         sceneHtml: ch6Scene,
-        highlight: `🔱 Puncak Gelar • 14 Tingkatan`
+        highlight: rank8 ? `🏹 Penantang #8 • ${rank8.name.split(' ')[0]}` : '🏹 Barisan 6B'
       };
 
-      // BAB 7
-      const climbers = sorted.filter(p => (rankChanges[p.id] || 0) > 0);
-      const climberHeroes = climbers.length > 0 ? climbers.slice(0, 3) : sorted.slice(4, 7);
+      // BAB 7: KISAH KEKOMPAKAN & PERSAUDARAAN KELAS 6B
+      const avgScore = sorted.length > 0 ? Math.round(totalScore / sorted.length) : 0;
+      const teamTrio = [sorted[0], sorted[Math.floor(sorted.length / 2)], sorted[sorted.length - 1]].filter(Boolean);
+
       const ch7Scene = `
-        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-sky-950 via-indigo-950 to-teal-950 border border-sky-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
-          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-sky-300 z-10">
-            <span>📈 JEJAK KEBANGKITAN</span>
-            <span>LANGKAH PASTI</span>
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-teal-950 via-emerald-900 to-cyan-950 border border-teal-300/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-teal-200 z-10">
+            <span>🤝 KELUARGA BESAR 6B</span>
+            <span>${sorted.length} PETUALANG</span>
           </div>
-          <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-5 my-2">
-            ${climberHeroes.length > 0
-              ? climberHeroes.map(p => renderStoryActorChip(p, 'story-march', '🚀', 'border-sky-400', 'w-16 h-16 sm:w-20 sm:h-20')).join('')
-              : '<div class="story-march text-6xl">🧭</div>'
-            }
+          <div class="relative z-10 flex items-end justify-center gap-3 sm:gap-5 my-2">
+            ${teamTrio.map(p => renderStoryActorChip(p, 'story-hero-float', '🌟', 'border-teal-300', 'w-16 h-16 sm:w-20 sm:h-20')).join('')}
           </div>
-          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-sky-300/25 text-center text-[11px] font-bold text-sky-200 z-10">
-            🌟 Setiap langkah kecil hari ini adalah lompatan besar esok hari!
+          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-teal-300/30 text-center text-[11px] font-bold text-teal-100 z-10">
+            📊 Rata-rata Kekuatan Kelas: ${formatNumber(avgScore)} pts / siswa
           </div>
         </div>
       `;
+
+      const ch7Paragraphs = [
+        `Lebih dari sekadar angka di papan skor, kekuatan sejati Arena Kelas 6B terletak pada persaudaraan dan saling menyemangati di antara ${sorted.length} petualangnya.`,
+        `Dengan rata-rata kekuatan mencapai ${formatNumber(avgScore)} poin per siswa, setiap keberhasilan satu teman turut mendorong laju balon udara ekspedisi bagi seluruh kelas.`,
+        `Ketika satu petualang melesat, yang lain ikut bersorak; ketika teman menghadapi soal sulit, seluruh kelas mendoakan agar rintangan dapat terlewati bersama.`
+      ];
 
       const ch7 = {
-        tag: `BAB 7 • JEJAK PARA PEJUANG KEBANGKITAN`,
-        icon: '🧭',
-        title: 'Tidak Ada Langkah yang Sia-Sia di Arena 6B',
-        paragraphs: [
-          `Di balik gemerlap panggung utama, tersimpan kisah ketekunan para penjelajah yang terus melangkah perlahan namun pasti. Di Arena Kelas 6B, kemenangan sejati bukan hanya milik mereka yang berada di puncak, melainkan setiap siswa yang berani memperbaiki diri setiap hari.`,
-          climbers.length > 0
-            ? `Sorotan khusus hari ini tertuju pada ${climbers.map(c => c.name.split(' ')[0]).join(', ')} yang baru saja berhasil merangkak naik menembus peringkat di atasnya berkat kerja keras dan ketelitian!`
-            : `Para penjaga gerbang tengah seperti ${sorted[4] ? sorted[4].name.split(' ')[0] : 'para ksatria muda'} terus menjaga ritme belajar mereka, membuktikan bahwa konsistensi adalah kunci utama untuk menaklukkan tantangan tersulit.`,
-          `Ingatlah pesan para tetua arena: siapa pun yang hari ini berada di barisan belakang, besok bisa melesat ke barisan terdepan selama tidak pernah berhenti mencoba!`
-        ],
+        tag: `BAB 7 • KISAH PERSAUDARAAN 6B`,
+        icon: '🤝',
+        title: 'Ikatan Kekompakan Keluarga Besar Kelas 6B',
+        paragraphs: ch7Paragraphs,
         sceneHtml: ch7Scene,
-        highlight: `🧭 Semangat Pantang Menyerah`
+        highlight: `🤝 ${sorted.length} Petualang Bersatu`
       };
 
-      // BAB 8
-      const fellowship = [sorted[0], sorted[Math.floor(sorted.length / 2)], sorted[sorted.length - 1]].filter(Boolean);
-      const uniqueFellowship = Array.from(new Map(fellowship.map(item => [item.id, item])).values());
+      // BAB 8: RAMALAN PERJALANAN BERIKUTNYA
       const ch8Scene = `
-        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-amber-950 via-rose-950 to-indigo-950 border border-amber-300/40 p-4 flex flex-col items-center justify-between overflow-hidden">
-          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-300 z-10">
-            <span>🤝 SATU KELUARGA BESAR</span>
-            <span>KELAS 6B BERSATU</span>
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-purple-950 via-fuchsia-950 to-slate-950 border border-fuchsia-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-fuchsia-300 z-10">
+            <span>🔮 RAMALAN CAKRAWALA</span>
+            <span>BAB SELANJUTNYA</span>
           </div>
-          <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-5 my-2">
-            ${uniqueFellowship.length > 0
-              ? uniqueFellowship.map(p => renderStoryActorChip(p, 'story-hero-float', '🤝', 'border-amber-300', 'w-16 h-16 sm:w-20 sm:h-20')).join('')
-              : '<div class="story-hero-float text-6xl">🤝</div>'
-            }
+          <div class="relative z-10 flex flex-col items-center justify-center my-2">
+            <div class="story-hero-float w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-fuchsia-500/20 border-4 border-amber-300 flex items-center justify-center text-5xl shadow-2xl">
+              ${nextRegion.icon}
+            </div>
+            <span class="mt-2 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs shadow">
+              Tujuan: ${escapeHtml(nextRegion.name)}
+            </span>
           </div>
-          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-amber-300/25 text-center text-[11px] font-bold text-amber-200 z-10">
-            💛 Bersama kita kuat, bersama kita meraih bintang!
+          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-fuchsia-400/30 text-center text-[11px] font-bold text-fuchsia-200 z-10">
+            ✨ Kisah terus ditulis otomatis setiap skor bertambah!
           </div>
         </div>
       `;
 
+      const ch8Paragraphs = [
+        `Tinta emas di kitab Kronik Dunia Petualang 6B tidak pernah mengering. Setiap detik di ruang kelas adalah halaman baru yang siap ditulis oleh keberanian, kejujuran, dan ketekunan kalian.`,
+        regionIdx < totalRegions - 1
+          ? `Di balik cakrawala sana, ${nextRegion.icon} ${nextRegion.name} telah membentangkan gerbangnya, menanti rombongan Kelas 6B menembus batas ${formatNumber(nextTarget)} poin.`
+          : `Meski seluruh puncak wilayah telah tercapai, legenda Kelas 6B akan terus dikenang sebagai angkatan penjelajah paling gemilang di sepanjang sejarah arena!`,
+        `Teruslah melangkah, raih ilmu setinggi bintang, dan jadilah pahlawan terbaik bagi dirimu sendiri maupun teman-temanmu!`
+      ];
+
       const ch8 = {
-        tag: `BAB 8 • SUMPAH PERSAUDARAAN KELAS 6B`,
-        icon: '🤝',
-        title: 'Satu Tim, Satu Semangat, Satu Keluarga 6B',
-        paragraphs: [
-          `Ketika senja turun menyelimuti alun-alun arena, seluruh petualang dari peringkat pertama hingga terakhir berkumpul mengelilingi api unggun persahabatan. Tidak ada sekat di antara mereka, sebab setiap poin yang diraih satu siswa ikut menyalakan lentera ekspedisi bagi seluruh kelas.`,
-          `Di sinilah arti sesungguhnya dari petualangan Kelas 6B: saling menyemangati saat teman kesulitan, bertepuk tangan tulus saat teman meraih prestasi, serta menjaga kejujuran dan akhlak mulia di setiap langkah.`,
-          `Mari terus ukir kenangan terindah di tahun terakhir sekolah dasar ini. Jadilah generasi pemberani, santun, dan gemar berbagi ilmu di mana pun kalian berada!`
-        ],
+        tag: `BAB 8 • RAMALAN CAKRAWALA`,
+        icon: '🔮',
+        title: `Menatap Gerbang ${nextRegion.name}`,
+        paragraphs: ch8Paragraphs,
         sceneHtml: ch8Scene,
-        highlight: `🤝 Persaudaraan & Akhlak Mulia`
+        highlight: `🔮 Menuju ${nextRegion.shortName}`
       };
 
       return [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8];
     }
-
+    // === AKHIR BAGIAN 1 (LANJUTKAN TEMPEL BAGIAN 2 TEPAT DI BAWAH BARIS INI) ===
+    // =========================================================================
+    // 2. RENDER KRONIK CERITA & NAVIGASI CAROUSEL
+    // =========================================================================
     function renderWorldStory(sorted) {
       currentStoryChapters = buildWorldStoryChapters(sorted);
       const track = document.getElementById('storyCarouselTrack');
@@ -2160,206 +2155,267 @@
       }
 
       track.innerHTML = currentStoryChapters.map((ch, idx) => `
-        <article class="story-slide px-1">
-          <div class="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-7 shadow-xl">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-              <div class="lg:col-span-5">
-                ${ch.sceneHtml}
-              </div>
-
-              <div class="lg:col-span-7 flex flex-col justify-between">
-                <div>
-                  <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                    <span class="px-3 py-1 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-300 font-extrabold text-[11px] tracking-wider uppercase">
-                      ${escapeHtml(ch.tag)}
-                    </span>
-                    <span class="text-xs font-extrabold text-sky-200">
-                      ${escapeHtml(ch.highlight)}
-                    </span>
-                  </div>
-
-                  <h3 class="font-display text-xl sm:text-2xl font-bold text-white flex items-center gap-2.5 mb-3">
-                    <span class="text-3xl">${ch.icon}</span>
-                    <span>${escapeHtml(ch.title)}</span>
-                  </h3>
-
-                  <div class="space-y-3 text-sm sm:text-base text-slate-100/95 leading-relaxed">
-                    ${ch.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
-                  </div>
+        <article class="story-slide p-1">
+          <div class="rounded-3xl bg-white/10 backdrop-blur-md border border-white/15 p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+            <div class="lg:col-span-7 flex flex-col justify-between">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-2">
+                  <span class="px-3 py-0.5 rounded-full bg-amber-400/20 border border-amber-300/40 text-amber-200 font-extrabold text-[11px] uppercase tracking-wider">
+                    ${escapeHtml(ch.tag)}
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200 font-bold text-[11px]">
+                    ${escapeHtml(ch.highlight)}
+                  </span>
                 </div>
-
-                <div class="mt-5 pt-3 border-t border-white/15 flex items-center justify-between text-xs text-amber-200 font-bold">
-                  <span>📖 Bab ${idx + 1} dari ${currentStoryChapters.length}</span>
-                  <span>${idx < currentStoryChapters.length - 1 ? 'Geser layar ke kanan untuk melanjutkan bab berikutnya 👉' : '✨ Akhir kronik terkini • Geser ke kiri untuk mengulang'}</span>
+                <h3 class="font-display text-xl sm:text-2xl font-bold text-white mb-3 flex items-center gap-2">
+                  <span>${ch.icon}</span>
+                  <span>${escapeHtml(ch.title)}</span>
+                </h3>
+                <div class="space-y-2.5 text-sm sm:text-base text-slate-100/90 leading-relaxed">
+                  ${ch.paragraphs.map(p => `<p>${escapeHtml(p)}</p>`).join('')}
                 </div>
               </div>
+              <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-slate-300">
+                <span>📖 Bab ${idx + 1} dari ${currentStoryChapters.length}</span>
+                <span>Geser atau klik Lanjut Bab ▶</span>
+              </div>
+            </div>
+            <div class="lg:col-span-5">
+              ${ch.sceneHtml}
             </div>
           </div>
         </article>
       `).join('');
 
-      dotsEl.innerHTML = currentStoryChapters.map((_, idx) => `
-        <button type="button" onclick="goToStorySlide(${idx})" aria-label="Bab ${idx + 1}"
-          class="h-2.5 rounded-full transition-all ${idx === currentStoryIndex ? 'w-9 bg-amber-400' : 'w-2.5 bg-white/35 hover:bg-white/60'}">
+      dotsEl.innerHTML = currentStoryChapters.map((ch, idx) => `
+        <button type="button" onclick="goToStoryChapter(${idx})"
+          title="${escapeHtml(ch.title)}"
+          class="h-2.5 rounded-full transition-all ${
+            idx === currentStoryIndex
+              ? 'w-8 bg-amber-400 shadow'
+              : 'w-2.5 bg-white/30 hover:bg-white/60'
+          }">
         </button>
       `).join('');
 
-      updateStoryIndicators();
+      updateStoryIndicator();
+      if (track.children[currentStoryIndex]) {
+        track.scrollTo({
+          left: currentStoryIndex * track.clientWidth,
+          behavior: 'auto'
+        });
+      }
     }
 
-    function updateStoryIndicators() {
-      const total = currentStoryChapters.length || 8;
+    function updateStoryIndicator() {
       const ind = document.getElementById('storyChapterIndicator');
-      if (ind) ind.textContent = `Bab ${currentStoryIndex + 1} / ${total}`;
-
-      const dots = document.querySelectorAll('#storyDots button');
-      dots.forEach((btn, idx) => {
-        btn.className = `h-2.5 rounded-full transition-all ${idx === currentStoryIndex ? 'w-9 bg-amber-400' : 'w-2.5 bg-white/35 hover:bg-white/60'}`;
-      });
+      if (ind && currentStoryChapters.length > 0) {
+        ind.textContent = `Bab ${currentStoryIndex + 1} / ${currentStoryChapters.length}`;
+      }
+      const dotsEl = document.getElementById('storyDots');
+      if (dotsEl) {
+        Array.from(dotsEl.children).forEach((btn, idx) => {
+          btn.className = `h-2.5 rounded-full transition-all ${
+            idx === currentStoryIndex
+              ? 'w-8 bg-amber-400 shadow'
+              : 'w-2.5 bg-white/30 hover:bg-white/60'
+          }`;
+        });
+      }
     }
 
-    window.goToStorySlide = function(idx) {
+    window.goToStoryChapter = function(idx) {
+      if (currentStoryChapters.length === 0) return;
+      currentStoryIndex = (idx + currentStoryChapters.length) % currentStoryChapters.length;
       const track = document.getElementById('storyCarouselTrack');
-      if (!track || currentStoryChapters.length === 0) return;
-      const total = currentStoryChapters.length;
-      currentStoryIndex = ((idx % total) + total) % total;
-      track.scrollTo({
-        left: currentStoryIndex * track.clientWidth,
-        behavior: 'smooth'
-      });
-      updateStoryIndicators();
+      if (track) {
+        track.scrollTo({
+          left: currentStoryIndex * track.clientWidth,
+          behavior: 'smooth'
+        });
+      }
+      updateStoryIndicator();
     };
 
     // =========================================================================
-    // A. STOK KOSTUM, SENJATA & AKSESORIS KARAKTER (20 KOLEKSI)
+    // 3. SISTEM GELAR (TIER), KOSTUM BUTIK (20 ITEM) & HELPER FORMAT
     // =========================================================================
-    const COSTUME_ITEMS = [
-      { id: 'none', name: 'Polos Asli', icon: '✨', minScore: 0, badgeIcon: '', auraCls: '' },
-      { id: 'leaf', name: 'Tunas Juara', icon: '🌱', minScore: 0, badgeIcon: '🌱', auraCls: '' },
-      { id: 'scarf', name: 'Syal Petualang', icon: '🧣', minScore: 50, badgeIcon: '🧣', auraCls: '' },
-      { id: 'grad', name: 'Topi Sarjana', icon: '🎓', minScore: 150, badgeIcon: '🎓', auraCls: '' },
-      { id: 'cool', name: 'Kacamata Kece', icon: '🕶️', minScore: 250, badgeIcon: '🕶️', auraCls: '' },
-      { id: 'helmet', name: 'Helm Ksatria', icon: '⛑️', minScore: 350, badgeIcon: '⛑️', auraCls: '' },
-      { id: 'coat', name: 'Jubah Penjelajah', icon: '🧥', minScore: 450, badgeIcon: '🧥', auraCls: '' },
-      { id: 'wizard', name: 'Topi Cendekia', icon: '🧙‍♂️', minScore: 600, badgeIcon: '🧙‍♂️', auraCls: '' },
-      { id: 'sword', name: 'Pedang Cahaya', icon: '⚔️', minScore: 750, badgeIcon: '⚔️', auraCls: '' },
-      { id: 'shield', name: 'Perisai Emas', icon: '🛡️', minScore: 900, badgeIcon: '🛡️', auraCls: '' },
-      { id: 'lightning', name: 'Aura Petir', icon: '⚡', minScore: 1050, badgeIcon: '⚡', auraCls: 'costume-aura-lightning' },
-      { id: 'fire', name: 'Aura Api', icon: '🔥', minScore: 1300, badgeIcon: '🔥', auraCls: 'costume-aura-fire' },
-      { id: 'wings', name: 'Sayap Langit', icon: '🪽', minScore: 1550, badgeIcon: '🪽', auraCls: '' },
-      { id: 'galaxy', name: 'Aura Galaksi', icon: '🌌', minScore: 1800, badgeIcon: '🌌', auraCls: 'costume-aura-galaxy' },
-      { id: 'emperor', name: 'Mahkota Kaisar', icon: '👑', minScore: 2200, badgeIcon: '👑', auraCls: 'costume-aura-fire' },
-      { id: 'dragon', name: 'Naga Legenda', icon: '🐉', minScore: 2800, badgeIcon: '🐉', auraCls: 'costume-aura-dragon' },
-      { id: 'starwand', name: 'Tongkat Bintang', icon: '🪄', minScore: 3500, badgeIcon: '🪄', auraCls: 'costume-aura-lightning' },
-      { id: 'crystalarmor', name: 'Zirah Kristal', icon: '💎', minScore: 4200, badgeIcon: '💎', auraCls: 'costume-aura-galaxy' },
-      { id: 'horizoncloak', name: 'Jubah Cakrawala', icon: '🌠', minScore: 5000, badgeIcon: '🌠', auraCls: 'costume-aura-dragon' },
-      { id: 'universecrest', name: 'Mahkota Semesta', icon: '🏆', minScore: 6000, badgeIcon: '🏆', auraCls: 'costume-aura-fire' }
+    const TIERS = [
+      { min: 3200, label: '🌌 Penguasa Galaksi', badgeCls: 'bg-fuchsia-600', frameCls: 'frame-cosmic' },
+      { min: 2400, label: '🐉 Kaisar Cakrawala', badgeCls: 'bg-rose-600', frameCls: 'frame-emperor' },
+      { min: 1800, label: '👑 Legenda Kelas', badgeCls: 'bg-amber-500 text-slate-950', frameCls: 'frame-legend' },
+      { min: 1300, label: '🔥 Grandmaster 6B', badgeCls: 'bg-orange-600', frameCls: 'frame-grandmaster' },
+      { min: 900,  label: '🔮 Master Tantangan', badgeCls: 'bg-purple-600', frameCls: 'frame-master' },
+      { min: 600,  label: '⚔️ Komandan Laskar', badgeCls: 'bg-indigo-600', frameCls: 'frame-commander' },
+      { min: 350,  label: '🛡️ Ksatria Arena', badgeCls: 'bg-sky-600', frameCls: 'frame-knight' },
+      { min: 150,  label: '🧭 Penjelajah Tangguh', badgeCls: 'bg-teal-600', frameCls: 'frame-explorer' },
+      { min: 0,    label: '🌱 Petualang Pemula', badgeCls: 'bg-emerald-600', frameCls: 'frame-novice' }
     ];
 
+    function getTierInfo(score) {
+      const s = Number(score) || 0;
+      for (let i = 0; i < TIERS.length; i++) {
+        if (s >= TIERS[i].min) {
+          const prevTier = i > 0 ? TIERS[i - 1] : null;
+          const nextMin = prevTier ? prevTier.min : TIERS[i].min;
+          const nextLabel = prevTier ? `Menuju ${prevTier.label}` : 'Puncak Gelar Tertinggi!';
+          const pct = prevTier
+            ? Math.min(100, Math.max(4, Math.round(((s - TIERS[i].min) / (nextMin - TIERS[i].min)) * 100)))
+            : 100;
+          return { ...TIERS[i], nextLabel, pct };
+        }
+      }
+      return { ...TIERS[TIERS.length - 1], nextLabel: 'Menuju Penjelajah Tangguh', pct: 0 };
+    }
+
+    const COSTUME_CATALOG = [
+      { id: 'none', name: 'Seragam Standar', icon: '🎒', badgeIcon: '', minScore: 0, auraCls: '', desc: 'Perlengkapan dasar petualang.' },
+      { id: 'cap', name: 'Topi Rimba', icon: '🧢', badgeIcon: '🧢', minScore: 50, auraCls: '', desc: 'Topi ringan penjelajah hutan.' },
+      { id: 'compass', name: 'Kompas Emas', icon: '🧭', badgeIcon: '🧭', minScore: 100, auraCls: '', desc: 'Penunjuk arah harta karun.' },
+      { id: 'glasses', name: 'Kacamata Cendekia', icon: '👓', badgeIcon: '👓', minScore: 160, auraCls: '', desc: 'Meningkatkan fokus berpikir.' },
+      { id: 'scarf', name: 'Syal Angin', icon: '🧣', badgeIcon: '🧣', minScore: 230, auraCls: '', desc: 'Syal merah penahan badai.' },
+      { id: 'shield', name: 'Perisai Kayu Besi', icon: '🛡️', badgeIcon: '🛡️', minScore: 310, auraCls: '', desc: 'Pertahanan kokoh di arena.' },
+      { id: 'bow', name: 'Busur Elang', icon: '🏹', badgeIcon: '🏹', minScore: 400, auraCls: '', desc: 'Tembakan jawaban tepat sasaran.' },
+      { id: 'sword', name: 'Pedang Perak', icon: '🗡️', badgeIcon: '🗡️', minScore: 500, auraCls: '', desc: 'Pedang ksatria pemberani.' },
+      { id: 'cape', name: 'Jubah Pahlawan', icon: '🦸', badgeIcon: '🦸', minScore: 620, auraCls: 'costume-aura-lightning', desc: 'Jubah berkibar dengan aura biru.' },
+      { id: 'wand', name: 'Tongkat Bintang', icon: '🪄', badgeIcon: '🪄', minScore: 750, auraCls: 'costume-aura-lightning', desc: 'Memancarkan percikan cahaya.' },
+      { id: 'lightning', name: 'Aura Halilintar', icon: '⚡', badgeIcon: '⚡', minScore: 900, auraCls: 'costume-aura-lightning', desc: 'Kecepatan berpikir secepat kilat.' },
+      { id: 'flame', name: 'Zirah Bara Api', icon: '🔥', badgeIcon: '🔥', minScore: 1080, auraCls: 'costume-aura-fire', desc: 'Semangat membara tak padam.' },
+      { id: 'wings', name: 'Sayap Malaikat Langit', icon: '🪽', badgeIcon: '🪽', minScore: 1280, auraCls: 'costume-aura-lightning', desc: 'Melayang tinggi di atas awan.' },
+      { id: 'trident', name: 'Trisula Samudra', icon: '🔱', badgeIcon: '🔱', minScore: 1500, auraCls: 'costume-aura-lightning', desc: 'Pusaka penguasa lautan mutiara.' },
+      { id: 'crown_gold', name: 'Mahkota Raja Arena', icon: '👑', badgeIcon: '👑', minScore: 1750, auraCls: 'costume-aura-fire', desc: 'Mahkota emas kebanggaan juara.' },
+      { id: 'dragon_spirit', name: 'Roh Naga Zamrud', icon: '🐉', badgeIcon: '🐉', minScore: 2050, auraCls: 'costume-aura-dragon', desc: 'Didampingi penjaga naga legendaris.' },
+      { id: 'phoenix', name: 'Sayap Phoenix Abadi', icon: '🦅', badgeIcon: '🦅', minScore: 2350, auraCls: 'costume-aura-fire', desc: 'Bangkit lebih kuat setiap tantangan.' },
+      { id: 'star_halo', name: 'Lingkar Cahaya Suci', icon: '🌟', badgeIcon: '🌟', minScore: 2700, auraCls: 'costume-aura-dragon', desc: 'Sinar bintang menerangi langkah.' },
+      { id: 'galaxy_orb', name: 'Orb Galaksi Kosmik', icon: '🌌', badgeIcon: '🌌', minScore: 3050, auraCls: 'costume-aura-galaxy', desc: 'Energi nebula berputar di sekitar tubuh.' },
+      { id: 'infinity_emperor', name: 'Zirah Kaisar Semesta', icon: '💎', badgeIcon: '💎', minScore: 3500, auraCls: 'costume-aura-galaxy', desc: 'Pusaka tertinggi Kelas 6B!' }
+    ];
+
+    const COSTUME_STORAGE_KEY = 'arena6b_equipped_costumes';
     let equippedCostumes = {};
     try {
-      equippedCostumes = JSON.parse(localStorage.getItem('lb6b_equipped_costumes') || '{}');
-    } catch (e) {
+      equippedCostumes = JSON.parse(localStorage.getItem(COSTUME_STORAGE_KEY) || '{}');
+    } catch (_) {
       equippedCostumes = {};
     }
 
     function saveEquippedCostumes() {
       try {
-        localStorage.setItem('lb6b_equipped_costumes', JSON.stringify(equippedCostumes));
-      } catch (e) {}
+        localStorage.setItem(COSTUME_STORAGE_KEY, JSON.stringify(equippedCostumes));
+      } catch (_) {}
     }
 
     function getPlayerCostume(player) {
-      const chosenId = equippedCostumes[player.id];
-      if (!chosenId) return COSTUME_ITEMS[0];
-      const item = COSTUME_ITEMS.find(c => c.id === chosenId) || COSTUME_ITEMS[0];
-      return (Number(player.score) || 0) >= item.minScore ? item : COSTUME_ITEMS[0];
-    }
-
-    function openShopModal(preselectPlayerId = null) {
-      if (players.length === 0) return;
-      const sorted = sortPlayers(players);
-      const selectEl = document.getElementById('shopPlayerSelect');
-      selectEl.innerHTML = sorted.map((p, idx) =>
-        `<option value="${escapeHtml(p.id)}">#${idx + 1} ${escapeHtml(p.name)} (${formatNumber(p.score)} pts)</option>`
-      ).join('');
-
-      if (preselectPlayerId && sorted.some(p => p.id === preselectPlayerId)) {
-        selectEl.value = preselectPlayerId;
+      if (!player) return COSTUME_CATALOG[0];
+      const score = Number(player.score) || 0;
+      const savedId = equippedCostumes[player.id];
+      if (savedId) {
+        const found = COSTUME_CATALOG.find(c => c.id === savedId && score >= c.minScore);
+        if (found) return found;
       }
-
-      renderShopForSelectedPlayer();
-      const modal = document.getElementById('shopModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      // Otomatis pakai kostum tertinggi yang terbuka jika belum memilih manual
+      let best = COSTUME_CATALOG[0];
+      for (const item of COSTUME_CATALOG) {
+        if (score >= item.minScore) best = item;
+      }
+      return best;
     }
 
-    function renderShopForSelectedPlayer() {
-      const selectedId = document.getElementById('shopPlayerSelect').value;
-      const player = players.find(p => p.id === selectedId) || players[0];
-      if (!player) return;
-
-      const activeCostume = getPlayerCostume(player);
-      const tier = getTierInfo(player.score);
-      const previewEl = document.getElementById('shopPreviewAvatar');
-      previewEl.className = `relative w-14 h-14 rounded-full bg-white border-2 border-emerald-400 shadow flex items-center justify-center text-3xl shrink-0 ${activeCostume.auraCls}`;
-      previewEl.innerHTML = `
-        <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-          ${renderAvatar(player.avatar, 'text-3xl')}
-        </div>
-        ${activeCostume.badgeIcon ? `<span class="absolute -top-2.5 -right-1.5 text-xl drop-shadow">${activeCostume.badgeIcon}</span>` : ''}
-      `;
-      document.getElementById('shopPlayerScore').textContent = `${formatNumber(player.score)} pts`;
-      document.getElementById('shopPlayerTierLabel').textContent = tier.label;
-
-      const grid = document.getElementById('shopItemsGrid');
-      grid.innerHTML = COSTUME_ITEMS.map(item => {
-        const unlocked = (Number(player.score) || 0) >= item.minScore;
-        const isEquipped = activeCostume.id === item.id;
-
-        return `
-          <div onclick="${unlocked ? `equipCostumeForPlayer('${escapeHtml(player.id)}', '${item.id}')` : ''}"
-            class="rounded-2xl p-3 border-2 text-center transition ${
-              isEquipped
-                ? 'bg-emerald-50 border-emerald-500 shadow-md cursor-pointer'
-                : unlocked
-                  ? 'bg-white border-slate-200 hover:border-emerald-400 cursor-pointer hover:shadow'
-                  : 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
-            }">
-            <div class="text-3xl mb-1">${item.icon}</div>
-            <p class="font-display font-bold text-xs text-slate-900 truncate">${item.name}</p>
-            <p class="text-[10px] font-extrabold mt-1 ${
-              isEquipped ? 'text-emerald-700' : unlocked ? 'text-indigo-600' : 'text-slate-500'
-            }">
-              ${isEquipped ? '✅ Dipakai' : unlocked ? '✨ Klik Pasang' : `🔒 Min. ${formatNumber(item.minScore)} pts`}
-            </p>
-          </div>
-        `;
-      }).join('');
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
     }
 
-    window.equipCostumeForPlayer = function(playerId, costumeId) {
-      equippedCostumes[playerId] = costumeId;
-      saveEquippedCostumes();
-      playSoundEffect('coin');
-      renderShopForSelectedPlayer();
-      renderAll();
-    };
+    function formatNumber(num) {
+      return (Number(num) || 0).toLocaleString('id-ID');
+    }
+
+    function renderAvatar(avatar, emojiSizeClass = 'text-2xl') {
+      const val = String(avatar || '🐱').trim();
+      if (/^(https?:\/\/|data:image\/)/i.test(val)) {
+        return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover" loading="lazy" />`;
+      }
+      return `<span class="${emojiSizeClass} leading-none select-none">${escapeHtml(val)}</span>`;
+    }
 
     // =========================================================================
-    // B. TANTANGAN KILAT / BOSS BATTLE KELAS (10 MONSTER RAKSASA)
+    // 4. EFEK SUARA (WEB AUDIO API) & PEMBACA BERITA (TTS INDONESIA)
+    // =========================================================================
+    let audioCtx = null;
+    function playTone(freq, type = 'sine', duration = 0.16, delay = 0, gainVal = 0.14) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(gainVal, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (_) {}
+    }
+
+    function playFanfare() {
+      playTone(523.25, 'triangle', 0.14, 0, 0.16);
+      playTone(659.25, 'triangle', 0.14, 0.1, 0.16);
+      playTone(783.99, 'triangle', 0.16, 0.2, 0.18);
+      playTone(1046.5, 'triangle', 0.32, 0.3, 0.2);
+    }
+
+    function playAttackSfx() {
+      playTone(320, 'sawtooth', 0.1, 0, 0.16);
+      playTone(180, 'square', 0.18, 0.08, 0.18);
+      playTone(110, 'sawtooth', 0.25, 0.16, 0.15);
+    }
+
+    function speakIndonesian(text) {
+      if (!soundEnabled || !('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const cleanText = text.replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '').trim();
+        if (!cleanText) return;
+        const utter = new SpeechSynthesisUtterance(cleanText);
+        utter.lang = 'id-ID';
+        utter.rate = 1.04;
+        utter.pitch = 1.06;
+        const mega = document.getElementById('megaphoneIcon');
+        utter.onstart = () => mega && mega.classList.add('speaking-pulse');
+        utter.onend = () => mega && mega.classList.remove('speaking-pulse');
+        utter.onerror = () => mega && mega.classList.remove('speaking-pulse');
+        window.speechSynthesis.speak(utter);
+      } catch (_) {}
+    }
+
+    function updateCommentary(msg, shouldSpeak = false) {
+      const el = document.getElementById('commentaryText');
+      if (el) el.textContent = msg;
+      if (shouldSpeak && msg !== lastSpokenCommentary) {
+        lastSpokenCommentary = msg;
+        speakIndonesian(msg);
+      }
+    }
+
+    // =========================================================================
+    // 5. BOSS BATTLE / TANTANGAN KILAT KELAS
     // =========================================================================
     const BOSS_ROSTER = [
       { name: 'Naga Matematika Purba', icon: '🐉', maxHp: 300 },
-      { name: 'Raksasa Sains Galaksi', icon: '👾', maxHp: 500 },
-      { name: 'Golem Batu Pengetahuan', icon: '🗿', maxHp: 750 },
-      { name: 'Sphinx Penjaga Ujian', icon: '🦁', maxHp: 1000 },
-      { name: 'Kraken Samudra Dalam', icon: '🐙', maxHp: 1300 },
-      { name: 'Phoenix Api Abadi', icon: '🦅', maxHp: 1600 },
-      { name: 'Titan Es Kuno', icon: '❄️', maxHp: 2000 },
-      { name: 'Kaisar Naga Kosmik', icon: '🌌', maxHp: 2500 },
-      { name: 'Leviathan Awan Petir', icon: '⛈️', maxHp: 3000 },
-      { name: 'Naga Kristal Cakrawala', icon: '💎', maxHp: 3600 }
+      { name: 'Golem Batu Aksara', icon: '🗿', maxHp: 400 },
+      { name: 'Kraken Samudra Logika', icon: '🐙', maxHp: 500 },
+      { name: 'Phoenix Bara Sains', icon: '🦅', maxHp: 600 },
+      { name: 'Titan Es Gletser', icon: '❄️', maxHp: 750 },
+      { name: 'Kaisar Nebula Kosmik', icon: '👾', maxHp: 1000 }
     ];
 
     let bossState = {
@@ -2369,1189 +2425,411 @@
       maxHp: 300
     };
 
-    function updateBossUI() {
+    function renderBossPanel() {
       const panel = document.getElementById('bossBattlePanel');
+      if (!panel) return;
       if (!bossState.active) {
         panel.classList.add('hidden');
         return;
       }
       panel.classList.remove('hidden');
-      const currentBoss = BOSS_ROSTER[bossState.index % BOSS_ROSTER.length];
-      document.getElementById('bossAvatarBox').textContent = currentBoss.icon;
-      document.getElementById('bossName').textContent = currentBoss.name;
+      const boss = BOSS_ROSTER[bossState.index % BOSS_ROSTER.length];
+      document.getElementById('bossAvatarBox').textContent = boss.icon;
+      document.getElementById('bossName').textContent = boss.name;
       document.getElementById('bossHpText').textContent = `${formatNumber(bossState.hp)} / ${formatNumber(bossState.maxHp)} HP`;
-      const pct = Math.max(0, Math.min(100, Math.round((bossState.hp / bossState.maxHp) * 100)));
+      const pct = Math.max(0, Math.min(100, (bossState.hp / bossState.maxHp) * 100));
       document.getElementById('bossHpBar').style.width = `${pct}%`;
     }
 
-    function damageBoss(damageAmount, attackerName = 'Kelas 6B') {
-      if (!bossState.active || damageAmount <= 0) return;
+    function damageBoss(dmg, attackerName = 'Pasukan 6B') {
+      if (!bossState.active || dmg <= 0) return;
+      const boss = BOSS_ROSTER[bossState.index % BOSS_ROSTER.length];
+      bossState.hp = Math.max(0, bossState.hp - dmg);
 
-      const bossBox = document.getElementById('bossAvatarBox');
+      const avatarBox = document.getElementById('bossAvatarBox');
       const laserLayer = document.getElementById('bossLaserLayer');
       const statusBadge = document.getElementById('bossStatusBadge');
 
-      bossState.hp = Math.max(0, bossState.hp - damageAmount);
-      updateBossUI();
+      playAttackSfx();
+      if (avatarBox) {
+        avatarBox.classList.remove('boss-hit');
+        void avatarBox.offsetWidth;
+        avatarBox.classList.add('boss-hit');
+      }
+      if (laserLayer) {
+        laserLayer.innerHTML = `<div class="boss-laser font-display font-bold text-2xl sm:text-3xl text-amber-300 drop-shadow-lg">⚡💥 -${dmg} HP!</div>`;
+      }
+      if (statusBadge) {
+        statusBadge.textContent = `⚔️ ${attackerName} menyerang sebesar -${dmg} HP!`;
+      }
 
-      bossBox.classList.remove('boss-hit');
-      void bossBox.offsetWidth;
-      bossBox.classList.add('boss-hit');
-
-      const blast = document.createElement('div');
-      blast.className = 'boss-laser px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs sm:text-sm shadow-xl border-2 border-white';
-      blast.textContent = `⚡ ${attackerName} menyerang -${formatNumber(damageAmount)} HP!`;
-      laserLayer.appendChild(blast);
-      setTimeout(() => {
-        if (blast.parentNode) blast.parentNode.removeChild(blast);
-      }, 950);
-
-      if (bossState.hp <= 0) {
-        const defeatedBoss = BOSS_ROSTER[bossState.index % BOSS_ROSTER.length];
-        statusBadge.textContent = `🎉 ${defeatedBoss.name} KALAH!`;
-        playSoundEffect('fanfare');
-        playApplauseSound(2.8);
+      if (bossState.hp === 0) {
+        playFanfare();
         if (typeof confetti === 'function') {
-          confetti({ particleCount: 130, spread: 95, origin: { y: 0.35 } });
+          confetti({ particleCount: 90, spread: 80, origin: { y: 0.4 } });
         }
-        speakCommentary(`Luar biasa! ${defeatedBoss.name} berhasil dikalahkan oleh Kelas 6B!`, 600);
-
+        updateCommentary(`🎉 LUAR BIASA! ${boss.name} berhasil dikalahkan bersama oleh Kelas 6B!`, true);
         setTimeout(() => {
           bossState.index = (bossState.index + 1) % BOSS_ROSTER.length;
-          const nextBoss = BOSS_ROSTER[bossState.index];
-          bossState.maxHp = nextBoss.maxHp;
-          bossState.hp = nextBoss.maxHp;
-          statusBadge.textContent = 'Monster baru muncul! Kumpulkan poin untuk menyerang!';
-          updateBossUI();
-          renderWorldStory(sortPlayers(players));
-        }, 3500);
-      } else {
-        statusBadge.textContent = `Serangan masuk -${formatNumber(damageAmount)} HP dari ${attackerName}!`;
+          const nextB = BOSS_ROSTER[bossState.index];
+          bossState.maxHp = nextB.maxHp;
+          bossState.hp = nextB.maxHp;
+          if (statusBadge) statusBadge.textContent = `Boss baru muncul: ${nextB.name}!`;
+          renderBossPanel();
+        }, 2200);
       }
+      renderBossPanel();
     }
 
     // =========================================================================
-    // C. 14 TINGKATAN TITEL / GELAR PETUALANG OTOMATIS (TANPA DEWA / MAHARAJA)
+    // 6. DUEL SKOR KEMBAR & PARADE KARAKTER MELINTAS LAYAR
     // =========================================================================
-    function getTierInfo(score) {
-      const s = Number(score) || 0;
-      if (s >= 15000) {
-        return {
-          level: 14,
-          label: '💎 Mahaguru Semesta 6B',
-          cls: 'bg-gradient-to-r from-amber-400 via-rose-500 to-fuchsia-600 text-white',
-          frame: 'frame-cosmic',
-          nextLabel: 'Gelar Tertinggi Mahaguru Semesta 6B Tercapai!',
-          pct: 100
-        };
-      }
-      if (s >= 13000) {
-        return {
-          level: 13,
-          label: '🌠 Penjaga Cakrawala',
-          cls: 'bg-gradient-to-r from-teal-500 via-emerald-600 to-cyan-600 text-white',
-          frame: 'frame-cosmic',
-          nextLabel: `Kurang ${(15000 - s).toLocaleString('id-ID')} pts ke Mahaguru Semesta`,
-          pct: Math.round(((s - 13000) / 2000) * 100)
-        };
-      }
-      if (s >= 11000) {
-        return {
-          level: 12,
-          label: '🏆 Sultan Legenda Abadi',
-          cls: 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white',
-          frame: 'frame-cosmic',
-          nextLabel: `Kurang ${(13000 - s).toLocaleString('id-ID')} pts ke Penjaga Cakrawala`,
-          pct: Math.round(((s - 11000) / 2000) * 100)
-        };
-      }
-      if (s >= 9000) {
-        return {
-          level: 11,
-          label: '🌌 Penguasa Galaksi',
-          cls: 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-500 text-white',
-          frame: 'frame-cosmic',
-          nextLabel: `Kurang ${(11000 - s).toLocaleString('id-ID')} pts ke Sultan Legenda Abadi`,
-          pct: Math.round(((s - 9000) / 2000) * 100)
-        };
-      }
-      if (s >= 7200) {
-        return {
-          level: 10,
-          label: '🔱 Laksamana Arena 6B',
-          cls: 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-700 text-white',
-          frame: 'frame-emperor',
-          nextLabel: `Kurang ${(9000 - s).toLocaleString('id-ID')} pts ke Penguasa Galaksi`,
-          pct: Math.round(((s - 7200) / 1800) * 100)
-        };
-      }
-      if (s >= 5500) {
-        return {
-          level: 9,
-          label: '☄️ Penakluk Bintang',
-          cls: 'bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white',
-          frame: 'frame-emperor',
-          nextLabel: `Kurang ${(7200 - s).toLocaleString('id-ID')} pts ke Laksamana Arena 6B`,
-          pct: Math.round(((s - 5500) / 1700) * 100)
-        };
-      }
-      if (s >= 4000) {
-        return {
-          level: 8,
-          label: '🌟 Kaisar Abadi 6B',
-          cls: 'bg-gradient-to-r from-rose-500 via-amber-500 to-yellow-400 text-white',
-          frame: 'frame-emperor',
-          nextLabel: `Kurang ${(5500 - s).toLocaleString('id-ID')} pts ke Penakluk Bintang`,
-          pct: Math.round(((s - 4000) / 1500) * 100)
-        };
-      }
-      if (s >= 2800) {
-        return {
-          level: 7,
-          label: '👑 Legenda Kelas 6B',
-          cls: 'bg-gradient-to-r from-amber-400 to-orange-500 text-white',
-          frame: 'frame-legend',
-          nextLabel: `Kurang ${(4000 - s).toLocaleString('id-ID')} pts ke Kaisar Abadi`,
-          pct: Math.round(((s - 2800) / 1200) * 100)
-        };
-      }
-      if (s >= 2000) {
-        return {
-          level: 6,
-          label: '🔥 Grandmaster 6B',
-          cls: 'bg-orange-600 text-white',
-          frame: 'frame-grandmaster',
-          nextLabel: `Kurang ${(2800 - s).toLocaleString('id-ID')} pts ke Legenda 6B`,
-          pct: Math.round(((s - 2000) / 800) * 100)
-        };
-      }
-      if (s >= 1500) {
-        return {
-          level: 5,
-          label: '🔮 Master Tantangan',
-          cls: 'bg-purple-600 text-white',
-          frame: 'frame-master',
-          nextLabel: `Kurang ${(2000 - s).toLocaleString('id-ID')} pts ke Grandmaster`,
-          pct: Math.round(((s - 1500) / 500) * 100)
-        };
-      }
-      if (s >= 1000) {
-        return {
-          level: 4,
-          label: '🛡️ Panglima Arena',
-          cls: 'bg-indigo-600 text-white',
-          frame: 'frame-commander',
-          nextLabel: `Kurang ${(1500 - s).toLocaleString('id-ID')} pts ke Master`,
-          pct: Math.round(((s - 1000) / 500) * 100)
-        };
-      }
-      if (s >= 600) {
-        return {
-          level: 3,
-          label: '⚡ Ksatria Aktif',
-          cls: 'bg-sky-500 text-white',
-          frame: 'frame-knight',
-          nextLabel: `Kurang ${(1000 - s).toLocaleString('id-ID')} pts ke Panglima Arena`,
-          pct: Math.round(((s - 600) / 400) * 100)
-        };
-      }
-      if (s >= 300) {
-        return {
-          level: 2,
-          label: '🧭 Penjelajah Tangguh',
-          cls: 'bg-teal-500 text-white',
-          frame: 'frame-explorer',
-          nextLabel: `Kurang ${(600 - s).toLocaleString('id-ID')} pts ke Ksatria Aktif`,
-          pct: Math.round(((s - 300) / 300) * 100)
-        };
-      }
-      return {
-        level: 1,
-        label: '🌱 Petualang Pemula',
-        cls: 'bg-emerald-500 text-white',
-        frame: 'frame-novice',
-        nextLabel: `Kurang ${(300 - s).toLocaleString('id-ID')} pts ke Penjelajah Tangguh`,
-        pct: Math.round((s / 300) * 100)
-      };
-    }
+    let bruisedPlayerIds = {};
 
-    function renderAvatar(avatar, sizeClass = 'text-3xl') {
-      const val = String(avatar || '🐱').trim();
-      if (/^(https?:\/\/|data:image\/)/i.test(val)) {
-        return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\\'${sizeClass}\\'>🐱</span>'" />`;
-      }
-      return `<span class="${sizeClass} leading-none select-none">${escapeHtml(val)}</span>`;
-    }
-
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
-    }
-
-    function formatNumber(n) {
-      return Number(n || 0).toLocaleString('id-ID');
-    }
-
-    function sortPlayers(list) {
-      return [...list].sort((a, b) => b.score !== a.score ? b.score - a.score : a.name.localeCompare(b.name, 'id'));
-    }
-
-    // =========================================================================
-    // D. DETEKSI SKOR KEMBAR & DUEL DI DEPAN LAYAR PER 3 MENIT
-    // =========================================================================
     function findTieGroups() {
       const byScore = {};
       players.forEach(p => {
         const s = Number(p.score) || 0;
+        if (s <= 0) return;
         if (!byScore[s]) byScore[s] = [];
         byScore[s].push(p);
       });
       return Object.entries(byScore)
         .filter(([, group]) => group.length >= 2)
-        .sort((a, b) => Number(b[0]) - Number(a[0]))
-        .map(([score, group]) => ({ score: Number(score), group }));
+        .map(([score, group]) => ({ score: Number(score), group }))
+        .sort((a, b) => b.score - a.score);
     }
 
-    function triggerTiedScoreForegroundDuel(manualTest = false) {
-      if (isTieDuelActive) return;
+    function triggerTieDuel(manualTrigger = false) {
+      if (isTieDuelActive || players.length < 2) return;
+      const groups = findTieGroups();
+      let fighters = [];
+      let duelScore = 0;
 
-      const tieGroups = findTieGroups();
-      if (tieGroups.length === 0) {
-        if (manualTest) {
-          const oldText = document.getElementById('commentaryText').textContent;
-          document.getElementById('commentaryText').textContent = 'ℹ️ Saat ini belum ada siswa yang memiliki skor kembar untuk berduel.';
-          setTimeout(() => {
-            document.getElementById('commentaryText').textContent = oldText;
-          }, 3500);
-        }
+      if (groups.length > 0) {
+        const chosen = groups[tieGroupRotationIdx % groups.length];
+        tieGroupRotationIdx++;
+        fighters = chosen.group.slice(0, 2);
+        duelScore = chosen.score;
+      } else if (manualTrigger) {
+        const sorted = [...players].sort((a, b) => b.score - a.score);
+        fighters = [sorted[0], sorted[1]];
+        duelScore = sorted[0].score;
+      } else {
         return;
       }
 
       isTieDuelActive = true;
       const layer = document.getElementById('tieDuelLayer');
-      layer.innerHTML = '';
-
-      const chosenGroupObj = tieGroups[tieGroupRotationIdx % tieGroups.length];
-      tieGroupRotationIdx++;
-
-      const contestants = [...chosenGroupObj.group];
-      for (let i = contestants.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [contestants[i], contestants[j]] = [contestants[j], contestants[i]];
-      }
-
-      const tiedScore = chosenGroupObj.score;
-      const centerY = 50;
-      const centerX = 50;
-
-      const headerTag = document.createElement('div');
-      headerTag.style.cssText = 'position:fixed; top:36%; left:50%; transform:translate(-50%,-50%); z-index:45; transition:opacity 0.4s ease;';
-      headerTag.innerHTML = `
-        <div class="px-4 py-1.5 rounded-full bg-rose-600 text-white font-display font-bold text-xs sm:text-sm border-2 border-amber-300 shadow-2xl animate-bounce whitespace-nowrap">
-          ⚔️ DUEL SKOR KEMBAR (${formatNumber(tiedScore)} PTS) — ${contestants.length} PETUALANG!
-        </div>
-      `;
-      layer.appendChild(headerTag);
-
-      const fighterNodes = contestants.map((player, idx) => {
-        const fromLeft = idx % 2 === 0;
-        const sideIndex = Math.floor(idx / 2);
-        const offsetPx = (sideIndex + 1) * 44;
-        const firstName = String(player.name || 'Siswa').split(' ')[0];
-
-        const el = document.createElement('div');
-        el.style.cssText = `
-          position: fixed;
-          top: ${centerY}%;
-          left: ${fromLeft ? '-110px' : 'calc(100vw + 110px)'};
-          transform: translate(-50%, -50%);
-          transition: left 2.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
-          z-index: 42;
-        `;
-
-        el.innerHTML = `
-          <div class="roaming-bob flex flex-col items-center">
-            <div class="avatar-shell relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-4 ${fromLeft ? 'border-sky-400' : 'border-rose-400'} shadow-2xl flex items-center justify-center overflow-visible">
-              <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-                ${renderAvatar(player.avatar, 'text-3xl sm:text-4xl')}
-              </div>
-            </div>
-            <span class="name-tag mt-1.5 px-2.5 py-0.5 rounded-full bg-slate-900/90 text-white font-display font-bold text-xs shadow-lg border border-white/40 whitespace-nowrap">
-              ${escapeHtml(firstName)}
-            </span>
-          </div>
-        `;
-        layer.appendChild(el);
-
-        const targetLeft = fromLeft
-          ? `calc(${centerX}vw - ${offsetPx}px)`
-          : `calc(${centerX}vw + ${offsetPx}px)`;
-
-        return { player, firstName, el, fromLeft, targetLeft };
-      });
-
-      requestAnimationFrame(() => {
-        fighterNodes.forEach(item => {
-          item.el.style.left = item.targetLeft;
-        });
-      });
-
-      setTimeout(() => {
-        fighterNodes.forEach(item => {
-          item.el.style.opacity = '0';
-        });
-        playSoundEffect('whoosh');
-
-        const fogWidth = Math.min(440, 210 + contestants.length * 42);
-        const fogEl = document.createElement('div');
-        fogEl.className = 'duel-fog-cloud';
-        fogEl.style.top = `${centerY}%`;
-        fogEl.style.left = `${centerX}%`;
-        fogEl.style.zIndex = '44';
-        fogEl.innerHTML = `
-          <div class="relative flex items-center justify-center" style="width:${fogWidth}px; height:150px;">
-            <div class="duel-fog-spin absolute inset-0 rounded-full bg-white/95 blur-md border-4 border-amber-300 shadow-2xl"></div>
-            <div class="absolute -left-6 top-2 w-24 h-24 rounded-full bg-amber-100/95 blur-sm"></div>
-            <div class="absolute -right-6 bottom-2 w-24 h-24 rounded-full bg-sky-100/95 blur-sm"></div>
-            <div class="relative z-10 flex flex-col items-center text-center px-3">
-              <div class="text-4xl sm:text-5xl tracking-widest">💥☁️⚡💫</div>
-              <span class="mt-1.5 px-3 py-1 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs sm:text-sm shadow-md border border-white">
-                DUEL PENENTU SKOR KEMBAR!
-              </span>
-            </div>
-          </div>
-        `;
-        layer.appendChild(fogEl);
-
-        setTimeout(() => {
-          if (fogEl.parentNode) fogEl.parentNode.removeChild(fogEl);
-          headerTag.style.opacity = '0';
-
-          const winnerIdx = Math.floor(Math.random() * fighterNodes.length);
-          const winnerNode = fighterNodes[winnerIdx];
-
-          playSoundEffect('fanfare');
-          playApplauseSound(2.3);
-          if (typeof confetti === 'function') {
-            confetti({ particleCount: 75, spread: 70, origin: { y: 0.5 } });
-          }
-
-          const banner = document.createElement('div');
-          banner.className = 'duel-winner-banner';
-          banner.style.top = `${centerY - 13}%`;
-          banner.style.left = `${centerX}%`;
-          banner.style.zIndex = '48';
-          banner.innerHTML = `
-            <div class="flex items-center gap-2.5 px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-400 border-4 border-white shadow-2xl">
-              <div class="w-10 h-10 rounded-full bg-white border-2 border-amber-600 flex items-center justify-center overflow-hidden shrink-0">
-                ${renderAvatar(winnerNode.player.avatar, 'text-2xl')}
-              </div>
-              <div class="text-left">
-                <p class="text-[10px] font-extrabold uppercase tracking-wider text-amber-950 leading-none">Pemenang Duel Skor Kembar</p>
-                <p class="font-display font-bold text-sm sm:text-base text-slate-950 whitespace-nowrap">
-                  🏆 ${escapeHtml(winnerNode.firstName)} Menang!
-                </p>
-              </div>
-            </div>
-          `;
-          layer.appendChild(banner);
-
-          fighterNodes.forEach((item, idx) => {
-            item.el.style.opacity = '1';
-            const bobContainer = item.el.querySelector('.roaming-bob');
-            const avatarShell = item.el.querySelector('.avatar-shell');
-            const nameTag = item.el.querySelector('.name-tag');
-
-            if (idx === winnerIdx) {
-              avatarShell.className = 'avatar-shell relative w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-amber-50 border-4 border-amber-400 shadow-2xl flex items-center justify-center overflow-visible scale-110';
-              avatarShell.insertAdjacentHTML('beforeend', `<span class="absolute -top-6 text-3xl animate-crown">👑</span>`);
-              nameTag.className = 'name-tag mt-1.5 px-3 py-0.5 rounded-full bg-amber-400 text-slate-950 font-display font-bold text-xs shadow-lg border-2 border-white whitespace-nowrap';
-              nameTag.textContent = `👑 ${item.firstName}`;
-            } else {
-              if (bobContainer) {
-                bobContainer.classList.remove('roaming-bob');
-                bobContainer.classList.add('bruised-bob');
-              }
-              avatarShell.className = 'avatar-shell relative w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-slate-100 border-4 border-slate-400 shadow-xl flex items-center justify-center overflow-visible opacity-95';
-              avatarShell.insertAdjacentHTML(
-                'beforeend',
-                `
-                  <span class="cartoon-bandage-strip" title="Plester"></span>
-                  <span class="absolute -top-3.5 -left-2 text-2xl drop-shadow" title="Perban">🤕</span>
-                  <span class="absolute -bottom-1 -right-2 text-xl drop-shadow" title="Plester Luka">🩹</span>
-                `
-              );
-              nameTag.className = 'name-tag mt-1.5 px-2.5 py-0.5 rounded-full bg-slate-700 text-amber-200 font-display font-bold text-xs shadow whitespace-nowrap';
-              nameTag.textContent = `🩹 ${item.firstName}`;
-            }
-          });
-
-          setTimeout(() => {
-            fighterNodes.forEach(item => {
-              item.el.style.transition = 'left 3.2s linear, opacity 0.5s ease';
-              item.el.style.left = item.fromLeft ? 'calc(100vw + 140px)' : '-140px';
-            });
-
-            setTimeout(() => {
-              layer.innerHTML = '';
-              isTieDuelActive = false;
-            }, 3400);
-          }, 2700);
-        }, 3000);
-      }, 2500);
-    }
-
-    // =========================================================================
-    // E. PARADE KARAKTER SANTAI DI BELAKANG LAYAR PER 30 DETIK
-    // =========================================================================
-    function spawnRoamingCharacters() {
-      const layer = document.getElementById('roamingLayer');
       if (!layer) return;
 
-      const count = Math.floor(Math.random() * 3) + 2;
-      const fallbackChars = [
-        { name: 'Petualang 6B', avatar: '🦁' },
-        { name: 'Ksatria Langit', avatar: '🦅' },
-        { name: 'Penjelajah', avatar: '🦊' },
-        { name: 'Juara Kelas', avatar: '🐲' }
-      ];
+      const p1 = fighters[0];
+      const p2 = fighters[1];
+      const winnerIdx = Math.random() < 0.5 ? 0 : 1;
+      const winner = fighters[winnerIdx];
+      const loser = fighters[1 - winnerIdx];
 
-      const pool = players.length > 0 ? [...players] : fallbackChars;
-      for (let i = pool.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [pool[i], pool[j]] = [pool[j], pool[i]];
-      }
-
-      const chosen = pool.slice(0, Math.min(count, pool.length));
-      const lanes = [12, 24, 38, 52, 66, 78];
-
-      chosen.forEach((char, idx) => {
-        const goRight = Math.random() > 0.45;
-        const duration = (15 + Math.random() * 7).toFixed(1);
-        const delay = (idx * 1.4 + Math.random() * 1.5).toFixed(1);
-        const topPct = lanes[(idx * 2 + Math.floor(Math.random() * 2)) % lanes.length];
-
-        const runner = document.createElement('div');
-        runner.className = 'roaming-runner';
-        runner.style.top = `${topPct}%`;
-        runner.style.animation = `${goRight ? 'roamLeftToRight' : 'roamRightToLeft'} ${duration}s linear ${delay}s forwards`;
-
-        const firstName = String(char.name || 'Siswa').split(' ')[0];
-        runner.innerHTML = `
-          <div class="roaming-bob flex flex-col items-center">
-            <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-white/90 border-2 border-amber-300 shadow-lg flex items-center justify-center overflow-hidden">
-              ${renderAvatar(char.avatar, 'text-2xl sm:text-3xl')}
+      playAttackSfx();
+      layer.innerHTML = `
+        <div class="duel-fog-cloud left-1/2 top-1/2 z-40 flex flex-col items-center">
+          <div class="relative w-64 h-44 rounded-full bg-white/95 border-4 border-amber-400 shadow-2xl flex items-center justify-center gap-4 px-4">
+            <div class="duel-fog-spin absolute -top-5 -left-4 text-4xl">💨</div>
+            <div class="duel-fog-spin absolute -bottom-4 -right-4 text-4xl">💥</div>
+            <div class="flex flex-col items-center">
+              <div class="w-16 h-16 rounded-full bg-amber-100 border-2 border-amber-500 overflow-hidden flex items-center justify-center">
+                ${renderAvatar(p1.avatar, 'text-3xl')}
+              </div>
+              <span class="mt-1 font-display font-bold text-xs text-slate-800">${escapeHtml(p1.name.split(' ')[0])}</span>
             </div>
-            <span class="mt-1 px-2 py-0.5 rounded-full bg-slate-900/75 text-white font-display font-bold text-[10px] shadow">
-              ${escapeHtml(firstName)}
-            </span>
+            <span class="font-display font-bold text-2xl text-rose-600 animate-bounce">⚔️</span>
+            <div class="flex flex-col items-center">
+              <div class="w-16 h-16 rounded-full bg-rose-100 border-2 border-rose-500 overflow-hidden flex items-center justify-center">
+                ${renderAvatar(p2.avatar, 'text-3xl')}
+              </div>
+              <span class="mt-1 font-display font-bold text-xs text-slate-800">${escapeHtml(p2.name.split(' ')[0])}</span>
+            </div>
           </div>
-        `;
-
-        layer.appendChild(runner);
-
-        const totalMs = (parseFloat(duration) + parseFloat(delay) + 0.5) * 1000;
-        setTimeout(() => {
-          if (runner.parentNode) runner.parentNode.removeChild(runner);
-        }, totalMs);
-      });
-    }
-
-    // =========================================================================
-    // F. RODA UNDIAN / PEMILIH SISWA ACAK ("SPINNER ARENA")
-    // =========================================================================
-    function openSpinnerModal() {
-      const modal = document.getElementById('spinnerModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.getElementById('spinnerAvatar').innerHTML = '🎲';
-      document.getElementById('spinnerName').textContent = 'Siap Mengundi!';
-      document.getElementById('spinnerSub').textContent = `${players.length} Petualang Kelas 6B terdaftar`;
-    }
-
-    function spinRandomStudent() {
-      if (isSpinning || players.length === 0) return;
-      isSpinning = true;
-
-      const btn = document.getElementById('btnSpinStart');
-      const stage = document.getElementById('spinnerStage');
-      const avatarEl = document.getElementById('spinnerAvatar');
-      const nameEl = document.getElementById('spinnerName');
-      const subEl = document.getElementById('spinnerSub');
-
-      btn.disabled = true;
-      btn.classList.add('opacity-60');
-      stage.classList.add('scale-105', 'border-fuchsia-500');
-      subEl.textContent = 'Mengacak petualang terpilih...';
-
-      let step = 0;
-      const totalSteps = 28;
-      let chosenPlayer = players[Math.floor(Math.random() * players.length)];
-
-      function tick() {
-        const candidate = players[Math.floor(Math.random() * players.length)];
-        chosenPlayer = candidate;
-        avatarEl.innerHTML = renderAvatar(candidate.avatar, 'text-5xl');
-        nameEl.textContent = candidate.name;
-        playSoundEffect('tick');
-
-        step++;
-        if (step < totalSteps) {
-          const delay = step < 18 ? 65 : 65 + (step - 18) * 38;
-          setTimeout(tick, delay);
-        } else {
-          isSpinning = false;
-          btn.disabled = false;
-          btn.classList.remove('opacity-60');
-          stage.classList.remove('scale-105', 'border-fuchsia-500');
-          stage.classList.add('border-emerald-500');
-
-          subEl.textContent = `🎉 Terpilih! (${formatNumber(chosenPlayer.score)} pts)`;
-          playSoundEffect('fanfare');
-          playApplauseSound(2.2);
-          if (typeof confetti === 'function') {
-            confetti({ particleCount: 95, spread: 75, origin: { y: 0.55 } });
-          }
-          speakCommentary(`Perhatian! ${chosenPlayer.name} terpilih untuk maju ke depan!`, 650);
-        }
-      }
-
-      tick();
-    }
-
-    // =========================================================================
-    // SISTEM AUDIO JERNIH + DYNAMICS COMPRESSOR + PEMBACA BERITA TEGAS
-    // =========================================================================
-    let audioCtx = null;
-    let masterCompressor = null;
-
-    function getAudioCtx() {
-      if (!soundEnabled) return null;
-      try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-          masterCompressor = audioCtx.createDynamicsCompressor();
-          masterCompressor.threshold.value = -16;
-          masterCompressor.knee.value = 18;
-          masterCompressor.ratio.value = 6;
-          masterCompressor.attack.value = 0.005;
-          masterCompressor.release.value = 0.18;
-          masterCompressor.connect(audioCtx.destination);
-        }
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        return audioCtx;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function playApplauseSound(durationSec = 2.2) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-
-      const now = ctx.currentTime;
-      const sampleRate = ctx.sampleRate;
-      const clapCount = Math.floor(durationSec * 14);
-
-      for (let i = 0; i < clapCount; i++) {
-        const startOffset = (i / 14) + (Math.random() * 0.035);
-        const startTime = now + startOffset;
-        const clapLen = 0.065;
-        const bufSamples = Math.floor(sampleRate * clapLen);
-
-        const buffer = ctx.createBuffer(1, bufSamples, sampleRate);
-        const data = buffer.getChannelData(0);
-        for (let s = 0; s < bufSamples; s++) {
-          const env = Math.exp(-s / (sampleRate * 0.015));
-          data[s] = (Math.random() * 2 - 1) * env;
-        }
-
-        const src = ctx.createBufferSource();
-        src.buffer = buffer;
-
-        const hp = ctx.createBiquadFilter();
-        hp.type = 'highpass';
-        hp.frequency.value = 650;
-
-        const bp = ctx.createBiquadFilter();
-        bp.type = 'bandpass';
-        bp.frequency.value = 1350 + (Math.random() * 500 - 250);
-        bp.Q.value = 1.2;
-
-        const gain = ctx.createGain();
-        const fadeEdge = Math.min(1, i / 4) * Math.min(1, (clapCount - i) / 5);
-        gain.gain.setValueAtTime(0.14 * fadeEdge, startTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, startTime + clapLen);
-
-        src.connect(hp);
-        hp.connect(bp);
-        bp.connect(gain);
-        gain.connect(masterCompressor || ctx.destination);
-
-        src.start(startTime);
-      }
-    }
-
-    function playSoundEffect(type) {
-      const ctx = getAudioCtx();
-      if (!ctx) return;
-      const now = ctx.currentTime;
-      const dest = masterCompressor || ctx.destination;
-
-      if (type === 'whoosh') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(240, now);
-        osc.frequency.exponentialRampToValueAtTime(680, now + 0.18);
-        gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.11, now + 0.03);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
-        osc.connect(gain);
-        gain.connect(dest);
-        osc.start(now);
-        osc.stop(now + 0.23);
-        return;
-      }
-
-      const melodies = {
-        tick: { notes: [880], step: 0.05, dur: 0.055, vol: 0.06, wave: 'sine' },
-        coin: { notes: [1046.50, 1396.91], step: 0.075, dur: 0.24, vol: 0.10, wave: 'sine' },
-        levelup: { notes: [523.25, 659.25, 783.99, 1046.50], step: 0.08, dur: 0.26, vol: 0.11, wave: 'triangle' },
-        fanfare: { notes: [523.25, 659.25, 783.99, 1046.50, 880.00, 1174.66], step: 0.085, dur: 0.30, vol: 0.12, wave: 'triangle' }
-      };
-
-      const cfg = melodies[type] || melodies.coin;
-      cfg.notes.forEach((freq, idx) => {
-        const startTime = now + idx * cfg.step;
-        const osc = ctx.createOscillator();
-        const harmonic = ctx.createOscillator();
-        const gain = ctx.createGain();
-
-        osc.type = cfg.wave;
-        osc.frequency.setValueAtTime(freq, startTime);
-
-        harmonic.type = 'sine';
-        harmonic.frequency.setValueAtTime(freq * 2, startTime);
-
-        const harmGain = ctx.createGain();
-        harmGain.gain.value = 0.22;
-
-        gain.gain.setValueAtTime(0.001, startTime);
-        gain.gain.linearRampToValueAtTime(cfg.vol, startTime + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.0008, startTime + cfg.dur);
-
-        osc.connect(gain);
-        harmonic.connect(harmGain);
-        harmGain.connect(gain);
-        gain.connect(dest);
-
-        osc.start(startTime);
-        harmonic.start(startTime);
-        osc.stop(startTime + cfg.dur + 0.02);
-        harmonic.stop(startTime + cfg.dur + 0.02);
-      });
-    }
-
-    function speakCommentary(rawText, delayMs = 750) {
-      if (!soundEnabled || !('speechSynthesis' in window)) return;
-      const text = String(rawText || '').trim();
-      if (!text) return;
-
-      const cleanText = text
-        .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, ' ')
-        .replace(/\bpts\b/gi, 'poin')
-        .replace(/\s+/g, ' ')
-        .trim();
-
-      if (!cleanText) return;
+          <span class="mt-2 px-4 py-1 rounded-full bg-rose-600 text-white font-display font-bold text-xs shadow-lg">
+            DUEL SKOR KEMBAR (${formatNumber(duelScore)} PTS)!
+          </span>
+        </div>
+      `;
 
       setTimeout(() => {
-        if (!soundEnabled) return;
-        try {
-          window.speechSynthesis.cancel();
-          const utterance = new SpeechSynthesisUtterance(cleanText);
-          utterance.lang = 'id-ID';
-          utterance.rate = 1.03;
-          utterance.pitch = 0.96;
-          utterance.volume = 1.0;
-
-          const voices = window.speechSynthesis.getVoices();
-          const preferredVoice =
-            voices.find(v => v.lang && v.lang.toLowerCase().includes('id') && /google|andika|ardi|damayanti|gadis/i.test(v.name)) ||
-            voices.find(v => v.lang && v.lang.toLowerCase().includes('id'));
-          if (preferredVoice) utterance.voice = preferredVoice;
-
-          const mega = document.getElementById('megaphoneIcon');
-          utterance.onstart = () => { if (mega) mega.classList.add('speaking-pulse'); };
-          utterance.onend = () => { if (mega) mega.classList.remove('speaking-pulse'); };
-          utterance.onerror = () => { if (mega) mega.classList.remove('speaking-pulse'); };
-
-          window.speechSynthesis.speak(utterance);
-        } catch (e) {
-          console.warn('SpeechSynthesis tidak tersedia:', e);
-        }
-      }, delayMs);
-    }
-
-    function animateRollingNumbers() {
-      document.querySelectorAll('.roll-score').forEach(el => {
-        const from = Number(el.dataset.from);
-        const to = Number(el.dataset.to);
-        if (isNaN(from) || isNaN(to) || from === to) {
-          el.textContent = formatNumber(to);
-          return;
-        }
-        const duration = 650;
-        const start = performance.now();
-        function step(now) {
-          const progress = Math.min(1, (now - start) / duration);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          const current = Math.round(from + (to - from) * eased);
-          el.textContent = formatNumber(current);
-          if (progress < 1) requestAnimationFrame(step);
-        }
-        requestAnimationFrame(step);
-      });
-    }
-
-    function setSyncStatus(state, label) {
-      const badge = document.getElementById('syncBadge');
-      const dot = document.getElementById('syncDot');
-      const text = document.getElementById('syncText');
-      text.textContent = label;
-      if (state === 'ok') {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-white/95 text-emerald-700 shadow-sm';
-        dot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-      } else if (state === 'loading') {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-white/95 text-amber-700 shadow-sm';
-        dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-ping';
-      } else {
-        badge.className = 'inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 shadow-sm';
-        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-      }
-    }
-
-    function fetchViaJsonp(url) {
-      return new Promise((resolve, reject) => {
-        const cbName = '__lb6bPublic_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
-        const script = document.createElement('script');
-        const timer = setTimeout(() => {
-          cleanup();
-          reject(new Error('Timeout JSONP'));
-        }, 8000);
-
-        function cleanup() {
-          clearTimeout(timer);
-          delete window[cbName];
-          if (script.parentNode) script.parentNode.removeChild(script);
-        }
-
-        window[cbName] = function(payload) {
-          cleanup();
-          resolve(payload);
-        };
-
-        script.onerror = function() {
-          cleanup();
-          reject(new Error('Script JSONP gagal'));
-        };
-
-        const sep = url.includes('?') ? '&' : '?';
-        script.src = `${url}${sep}callback=${cbName}&t=${Date.now()}`;
-        document.body.appendChild(script);
-      });
-    }
-
-    async function tryFetchJson(url) {
-      const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
-      const raw = await res.text();
-      if (raw.trim().startsWith('<')) throw new Error('HTML_RESPONSE');
-      const parsed = JSON.parse(raw);
-      if (parsed && parsed.status === 'error') {
-        throw new Error(parsed.code || parsed.message || 'API_ERROR');
-      }
-      return parsed;
-    }
-
-    async function fetchLeaderboard(silent = false) {
-      if (isFetching) return;
-      isFetching = true;
-
-      if (!silent) {
-        setSyncStatus('loading', 'Memuat...');
-        document.getElementById('refreshIcon').classList.add('animate-spin');
-      }
-
-      try {
-        let data = null;
-
-        try {
-          data = await tryFetchJson(VERCEL_PROXY_URL);
-        } catch (e1) {
-          data = await fetchViaJsonp(GAS_DIRECT_URL);
-        }
-
-        if (data && data.status === 'success') {
-          let newCommentary = '';
-          if (data.settings) {
-            if (data.settings.board_title) {
-              document.getElementById('boardTitle').textContent = data.settings.board_title;
-              document.title = `${data.settings.board_title} 🏆`;
-            }
-            if (data.settings.last_commentary) {
-              newCommentary = String(data.settings.last_commentary).trim();
-              document.getElementById('commentaryText').textContent = newCommentary;
-            }
-          }
-
-          players = Array.isArray(data.players)
-            ? data.players.map((p, i) => ({
-                id: String(p.id || ('P' + (i + 1))),
-                name: String(p.name || ('Siswa ' + (i + 1))),
-                avatar: String(p.avatar || '🐱').trim() || '🐱',
-                score: Number(p.score) || 0,
-                title: String(p.title || 'Petualang 6B').trim() || 'Petualang 6B'
-              }))
-            : [];
-
-          const hadDataChange = renderAll();
-
-          if (newCommentary && newCommentary !== lastSpokenCommentary) {
-            if (!isFirstLoad) {
-              speakCommentary(newCommentary, hadDataChange ? 1350 : 300);
-            }
-            lastSpokenCommentary = newCommentary;
-          }
-          isFirstLoad = false;
-
-          if (!initialParadeTriggered && players.length > 0) {
-            initialParadeTriggered = true;
-            setTimeout(spawnRoamingCharacters, 1200);
-          }
-
-          const t = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-          setSyncStatus('ok', 'Live Terhubung');
-          document.getElementById('lastSyncTime').textContent = `Update ${t}`;
-        } else {
-          setSyncStatus('error', 'Data Kosong');
-          renderAll();
-        }
-      } catch (err) {
-        console.error('Gagal mengambil data publik:', err);
-        setSyncStatus('error', 'Perlu Izin Publik');
-        document.getElementById('emptyTitle').textContent = 'Data Belum Dapat Diakses Publik';
-        document.getElementById('emptySubtitle').textContent = 'Pastikan ID Spreadsheet di api/leaderboard.js benar dan disetel ke Anyone with the link.';
+        bruisedPlayerIds[loser.id] = Date.now() + 25000;
+        playFanfare();
+        layer.innerHTML = `
+          <div class="duel-winner-banner left-1/2 top-1/2 z-40">
+            <div class="px-6 py-4 rounded-3xl bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 border-4 border-white shadow-2xl text-center">
+              <div class="text-3xl mb-1">🏆✨</div>
+              <p class="font-display text-lg sm:text-xl font-bold text-slate-950">
+                ${escapeHtml(winner.name.split(' ')[0])} Unggul dalam Duel!
+              </p>
+              <p class="text-xs font-extrabold text-amber-950 mt-0.5">
+                ${escapeHtml(loser.name.split(' ')[0])} mendapat plester semangat 🩹
+              </p>
+            </div>
+          </div>
+        `;
+        updateCommentary(`⚔️ Duel Skor Kembar (${formatNumber(duelScore)} pts): ${winner.name.split(' ')[0]} unggul tipis atas ${loser.name.split(' ')[0]}!`, false);
         renderAll();
-      } finally {
-        isFetching = false;
-        document.getElementById('refreshIcon').classList.remove('animate-spin');
-      }
+
+        setTimeout(() => {
+          layer.innerHTML = '';
+          isTieDuelActive = false;
+        }, 3900);
+      }, 2800);
     }
 
-    function renderAll() {
-      const sorted = sortPlayers(players);
+    function triggerBackgroundParade() {
+      const layer = document.getElementById('roamingLayer');
+      if (!layer || players.length === 0) return;
 
-      const oldRects = {};
-      document.querySelectorAll('.rank-card').forEach(el => {
-        oldRects[el.dataset.id] = el.getBoundingClientRect();
-      });
-
-      const currentRanks = {};
-      const currentScores = {};
-      const currentTiers = {};
-      let anyScoreChanged = false;
-      let anyScoreUp = false;
-      let anyLevelUp = false;
-      let anyRankChanged = false;
-      let totalPositiveGain = 0;
-      let topGainer = null;
-
-      scoreGains = {};
-
-      sorted.forEach((p, i) => {
-        const r = i + 1;
-        const tier = getTierInfo(p.score);
-        currentRanks[p.id] = r;
-        currentScores[p.id] = p.score;
-        currentTiers[p.id] = tier.level;
-
-        if (previousRanks[p.id] !== undefined && previousRanks[p.id] !== r) {
-          rankChanges[p.id] = previousRanks[p.id] - r;
-          anyRankChanged = true;
-        }
-
-        if (previousScores[p.id] !== undefined && p.score !== previousScores[p.id]) {
-          anyScoreChanged = true;
-          if (p.score > previousScores[p.id]) {
-            const diff = p.score - previousScores[p.id];
-            scoreGains[p.id] = diff;
-            hotStreakIds[p.id] = true;
-            anyScoreUp = true;
-            totalPositiveGain += diff;
-            if (!topGainer || diff > topGainer.diff) {
-              topGainer = { name: p.name, diff, score: p.score };
-            }
-          }
-        }
-
-        if (previousTiers[p.id] !== undefined && tier.level > previousTiers[p.id]) {
-          anyLevelUp = true;
-        }
-      });
-
-      if (totalPositiveGain > 0 && !isFirstLoad && bossState.active) {
-        const attackerLabel = topGainer ? topGainer.name.split(' ')[0] : 'Kelas 6B';
-        damageBoss(totalPositiveGain, attackerLabel);
-      }
-
-      const isNewTop1 = sorted.length > 0 && lastTop1Id && lastTop1Id !== sorted[0].id;
-      if (isNewTop1) {
-        playSoundEffect('fanfare');
-        playApplauseSound(2.6);
-        if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 85, origin: { y: 0.55 } });
-      } else if (anyLevelUp) {
-        playSoundEffect('levelup');
-        playApplauseSound(2.3);
-        if (typeof confetti === 'function') confetti({ particleCount: 65, spread: 70, origin: { y: 0.62 } });
-      } else if (anyScoreUp || anyRankChanged) {
-        playSoundEffect('coin');
-        playApplauseSound(2.0);
-      } else if (anyScoreChanged) {
-        playSoundEffect('coin');
-      }
-
-      if (topGainer && !isFirstLoad) {
-        const autoNews = `Berita Arena! ${topGainer.name.split(' ')[0]} meraih tambahan ${topGainer.diff} poin! Total kini ${formatNumber(topGainer.score)} poin!`;
-        const currentBanner = document.getElementById('commentaryText').textContent.trim();
-        if (currentBanner === lastSpokenCommentary) {
-          document.getElementById('commentaryText').textContent = `📣 ${autoNews}`;
-          lastSpokenCommentary = `📣 ${autoNews}`;
-          speakCommentary(autoNews, 1250);
-        }
-      }
-
-      if (sorted.length > 0) lastTop1Id = sorted[0].id;
-
-      updateCommunityQuest(sorted);
-      renderPodiumTop7(sorted.slice(0, 7));
-      renderList(sorted, currentRanks);
-      renderWorldStory(sorted);
-      animateRollingNumbers();
-
-      requestAnimationFrame(() => {
-        document.querySelectorAll('.rank-card').forEach(el => {
-          const prev = oldRects[el.dataset.id];
-          if (!prev) return;
-          const dy = prev.top - el.getBoundingClientRect().top;
-          if (Math.abs(dy) > 1) {
-            el.style.transform = `translateY(${dy}px)`;
-            el.style.transition = 'none';
-            requestAnimationFrame(() => {
-              el.style.transition = 'transform 0.45s cubic-bezier(0.22, 1, 0.36, 1)';
-              el.style.transform = '';
-            });
-          }
-        });
-      });
-
-      previousRanks = currentRanks;
-      previousScores = currentScores;
-      previousTiers = currentTiers;
-
-      return anyScoreChanged || anyRankChanged;
-    }
-
-    function updateCommunityQuest(sorted) {
-      const totalScore = sorted.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
-      const questLevel = Math.floor(totalScore / QUEST_STEP_PTS);
-      const currentTarget = (questLevel + 1) * QUEST_STEP_PTS;
-      const prevMilestone = questLevel * QUEST_STEP_PTS;
-      const pct = Math.min(100, Math.max(4, Math.round(((totalScore - prevMilestone) / QUEST_STEP_PTS) * 100)));
-
-      const regionIdx = Math.min(EXPEDITION_STAGES.length - 1, questLevel);
-      const region = EXPEDITION_STAGES[regionIdx];
-
-      if (!isFirstLoad && questLevel > lastQuestLevel) {
-        previewMapStage = null;
-        themeMode = 'map';
-        playSoundEffect('fanfare');
-        playApplauseSound(2.8);
-        if (typeof confetti === 'function') {
-          confetti({ particleCount: 130, spread: 95, origin: { y: 0.4 } });
-        }
-        const milestoneNews = `Pengumuman Penting! Peti Harta Karun terbuka! Rombongan Kelas 6B kini memasuki wilayah baru: ${region.name}!`;
-        document.getElementById('commentaryText').textContent = `🎉 ${milestoneNews}`;
-        lastSpokenCommentary = `🎉 ${milestoneNews}`;
-        speakCommentary(milestoneNews, 650);
-      }
-      if (totalScore > 0 || isFirstLoad) lastQuestLevel = questLevel;
-
-      document.getElementById('questZoneTitle').textContent = `⚔️ Misi Peti • ${region.shortName}`;
-      document.getElementById('questProgressText').textContent = `${formatNumber(totalScore)} / ${formatNumber(currentTarget)} pts`;
-      document.getElementById('questProgressBar').style.width = `${pct}%`;
-
-      renderAdventureMap(totalScore);
-    }
-
-    function renderPodiumTop7(top7) {
-      const container = document.getElementById('podiumTop7');
-      const slots = [
-        { p: top7[5], rank: 6, h: 'h-20 sm:h-24', cyl: 'cylinder-emerald', badge: 'bg-emerald-800 text-white', order: 'order-6 sm:order-1' },
-        { p: top7[3], rank: 4, h: 'h-24 sm:h-28', cyl: 'cylinder-sky', badge: 'bg-sky-800 text-white', order: 'order-4 sm:order-2' },
-        { p: top7[1], rank: 2, h: 'h-28 sm:h-36', cyl: 'cylinder-silver', badge: 'bg-slate-700 text-white', order: 'order-2 sm:order-3' },
-        { p: top7[0], rank: 1, h: 'h-36 sm:h-44', cyl: 'cylinder-gold', badge: 'bg-amber-600 text-white', order: 'order-1 sm:order-4 col-span-3 sm:col-span-1' },
-        { p: top7[2], rank: 3, h: 'h-26 sm:h-32', cyl: 'cylinder-bronze', badge: 'bg-orange-800 text-white', order: 'order-3 sm:order-5' },
-        { p: top7[4], rank: 5, h: 'h-22 sm:h-26', cyl: 'cylinder-sky', badge: 'bg-sky-800 text-white', order: 'order-5 sm:order-6' },
-        { p: top7[6], rank: 7, h: 'h-20 sm:h-24', cyl: 'cylinder-emerald', badge: 'bg-emerald-800 text-white', order: 'order-7 sm:order-7' }
-      ];
-
-      container.innerHTML = slots.map(s => {
-        if (!s.p) {
-          return `
-            <div class="${s.order} flex flex-col items-center opacity-55">
-              <div class="w-12 h-12 sm:w-16 sm:h-16 rounded-full bg-white/80 border-2 border-dashed border-white flex items-center justify-center text-lg font-bold text-slate-400 mb-1.5">?</div>
-              <div class="w-full ${s.h} ${s.cyl} rounded-t-2xl sm:rounded-t-3xl flex items-center justify-center font-display text-lg sm:text-xl font-bold text-slate-700/60">#${s.rank}</div>
-            </div>
-          `;
-        }
-        const shortName = s.p.name.split(' ')[0];
-        const tier = getTierInfo(s.p.score);
-        const costume = getPlayerCostume(s.p);
-        const gain = scoreGains[s.p.id];
-        const prevVal = previousScores[s.p.id] !== undefined ? previousScores[s.p.id] : s.p.score;
-
-        const isTop1 = s.rank === 1;
-        const avatarSize = isTop1 ? 'w-16 h-16 sm:w-20 sm:h-20' : s.rank <= 3 ? 'w-14 h-14 sm:w-16 sm:h-16' : 'w-12 h-12 sm:w-14 sm:h-14';
-        const emojiSize = isTop1 ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl';
-
-        const sparkles = isTop1 ? `
-          <span class="sparkle-dot" style="left: 12%; bottom: 20%; animation-delay: 0s;"></span>
-          <span class="sparkle-dot" style="right: 14%; bottom: 32%; animation-delay: 0.9s;"></span>
-          <span class="sparkle-dot" style="left: 24%; bottom: 55%; animation-delay: 1.7s;"></span>
-        ` : '';
-
+      const sample = [...players].sort(() => Math.random() - 0.5).slice(0, 4);
+      layer.innerHTML = sample.map((p, i) => {
+        const goRight = i % 2 === 0;
+        const bottomPx = 14 + (i % 3) * 46;
+        const dur = 18 + i * 4;
+        const delay = i * 1.8;
+        const isBruised = bruisedPlayerIds[p.id] && bruisedPlayerIds[p.id] > Date.now();
         return `
-          <div onclick="openPlayerCard('${s.p.id}')" class="${s.order} relative cursor-pointer group flex flex-col items-center text-center min-w-0">
-            ${sparkles}
-            ${gain ? `<div class="xp-popup absolute -top-4 z-30 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-[11px] shadow-lg border border-white">+${formatNumber(gain)} XP!</div>` : ''}
-            ${isTop1 ? '<span class="text-2xl sm:text-3xl mb-0.5 animate-crown">👑</span>' : '<span class="h-5 sm:h-7"></span>'}
-
-            <div class="relative ${avatarSize} rounded-full bg-white shadow-lg ${tier.frame} ${costume.auraCls} flex items-center justify-center overflow-visible z-10 -mb-2.5 group-hover:scale-105 transition">
-              <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-                ${renderAvatar(s.p.avatar, emojiSize)}
+          <div class="roaming-runner" style="bottom:${bottomPx}px; animation:${goRight ? 'roamLeftToRight' : 'roamRightToLeft'} ${dur}s linear ${delay}s 1 forwards;">
+            <div class="${isBruised ? 'bruised-bob' : 'roaming-bob'} flex flex-col items-center">
+              <div class="relative w-11 h-11 rounded-full bg-white/95 border-2 border-amber-300 shadow-md flex items-center justify-center overflow-visible">
+                <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                  ${renderAvatar(p.avatar, 'text-xl')}
+                </div>
+                ${isBruised ? '<span class="cartoon-bandage-strip"></span>' : ''}
               </div>
-              ${costume.badgeIcon ? `<span class="absolute -top-2 -right-1.5 text-lg sm:text-xl drop-shadow-md select-none">${costume.badgeIcon}</span>` : ''}
-            </div>
-
-            <div class="w-full ${s.h} ${s.cyl} rounded-t-2xl sm:rounded-t-3xl pt-4 pb-2 px-1.5 flex flex-col items-center justify-between">
-              <span class="w-6 h-6 rounded-full ${s.badge} font-display font-bold text-xs flex items-center justify-center shadow">
-                ${s.rank}
+              <span class="mt-0.5 px-2 py-0.2 rounded-full bg-slate-900/75 text-white text-[10px] font-bold">
+                ${escapeHtml(p.name.split(' ')[0])}
               </span>
-              <div class="w-full">
-                <p class="font-display font-bold text-xs sm:text-sm md:text-base text-slate-900 uppercase truncate" title="${escapeHtml(s.p.name)}">
-                  ${escapeHtml(shortName)} ${hotStreakIds[s.p.id] ? '🔥' : ''}
-                </p>
-                <p class="font-extrabold text-[11px] sm:text-sm text-slate-900/90">
-                  <span class="roll-score" data-from="${prevVal}" data-to="${s.p.score}">${formatNumber(s.p.score)}</span> <span class="text-[10px] font-bold">pts</span>
-                </p>
-              </div>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function renderList(sorted, ranks) {
-      document.getElementById('totalBadge').textContent = `${sorted.length} Siswa`;
+    // =========================================================================
+    // 7. RENDER PODIUM TOP 7 & PAPAN PERINGKAT 8+
+    // =========================================================================
+    function renderPodiumTop7(sorted) {
+      const container = document.getElementById('podiumTop7');
+      if (!container) return;
+
+      const top7 = sorted.slice(0, 7);
+      if (top7.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+
+      // Tata letak visual podium klasik di desktop (sm:order-*) agar #1 di tengah tertinggi
+      const podiumSpecs = [
+        { rank: 1, orderCls: 'col-span-3 sm:col-span-1 sm:order-4', heightCls: 'h-32 sm:h-40', cylCls: 'cylinder-gold', medal: '👑', avatarSize: 'w-16 h-16 sm:w-20 sm:h-20', textColor: 'text-amber-950' },
+        { rank: 2, orderCls: 'sm:order-3', heightCls: 'h-24 sm:h-32', cylCls: 'cylinder-silver', medal: '🥈', avatarSize: 'w-14 h-14 sm:w-16 sm:h-16', textColor: 'text-slate-900' },
+        { rank: 3, orderCls: 'sm:order-5', heightCls: 'h-20 sm:h-28', cylCls: 'cylinder-bronze', medal: '🥉', avatarSize: 'w-14 h-14 sm:w-16 sm:h-16', textColor: 'text-orange-950' },
+        { rank: 4, orderCls: 'sm:order-2', heightCls: 'h-16 sm:h-24', cylCls: 'cylinder-sky', medal: '4', avatarSize: 'w-12 h-12 sm:w-14 sm:h-14', textColor: 'text-sky-950' },
+        { rank: 5, orderCls: 'sm:order-6', heightCls: 'h-16 sm:h-22', cylCls: 'cylinder-sky', medal: '5', avatarSize: 'w-12 h-12 sm:w-14 sm:h-14', textColor: 'text-sky-950' },
+        { rank: 6, orderCls: 'sm:order-1', heightCls: 'h-14 sm:h-20', cylCls: 'cylinder-emerald', medal: '6', avatarSize: 'w-11 h-11 sm:w-13 sm:h-13', textColor: 'text-emerald-950' },
+        { rank: 7, orderCls: 'sm:order-7', heightCls: 'h-14 sm:h-20', cylCls: 'cylinder-emerald', medal: '7', avatarSize: 'w-11 h-11 sm:w-13 sm:h-13', textColor: 'text-emerald-950' }
+      ];
+
+      container.innerHTML = top7.map((p, idx) => {
+        const spec = podiumSpecs[idx];
+        const tier = getTierInfo(p.score);
+        const costume = getPlayerCostume(p);
+        const gain = scoreGains[p.id] || 0;
+        const rDelta = rankChanges[p.id] || 0;
+        const isHot = !!hotStreakIds[p.id];
+        const isBruised = bruisedPlayerIds[p.id] && bruisedPlayerIds[p.id] > Date.now();
+        const firstName = String(p.name || 'Siswa').split(' ')[0];
+
+        return `
+          <div onclick="openPlayerCard('${escapeHtml(p.id)}')"
+            class="${spec.orderCls} cursor-pointer group flex flex-col items-center select-none relative">
+            ${gain > 0 ? `<div class="xp-popup absolute -top-6 z-30 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-xs shadow-lg border border-white">+${gain}</div>` : ''}
+
+            <div class="relative mb-1.5 flex flex-col items-center">
+              ${idx === 0 ? `<span class="text-2xl sm:text-3xl animate-crown -mb-2 z-20 drop-shadow">👑</span>` : ''}
+              <div class="relative ${spec.avatarSize} rounded-full bg-white ${tier.frameCls} ${costume.auraCls} shadow-lg flex items-center justify-center overflow-visible transition-transform group-hover:scale-105">
+                <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                  ${renderAvatar(p.avatar, idx === 0 ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl')}
+                </div>
+                ${costume.badgeIcon ? `<span class="absolute -bottom-1 -right-1 text-base sm:text-lg drop-shadow">${costume.badgeIcon}</span>` : ''}
+                ${isHot ? `<span class="absolute -top-1 -left-1.5 text-sm sm:text-base drop-shadow" title="Sedang Membara!">🔥</span>` : ''}
+                ${isBruised ? `<span class="cartoon-bandage-strip"></span>` : ''}
+              </div>
+            </div>
+
+            <div class="w-full text-center px-1 mb-1">
+              <p class="font-display font-bold text-xs sm:text-sm text-slate-900 bg-white/90 backdrop-blur-sm rounded-full px-2 py-0.5 shadow-sm truncate">
+                ${escapeHtml(firstName)}
+              </p>
+            </div>
+
+            <div class="w-full ${spec.heightCls} ${spec.cylCls} rounded-t-2xl flex flex-col items-center justify-center px-1.5 text-center relative overflow-hidden">
+              ${idx === 0 ? `<span class="sparkle-dot" style="left:22%;bottom:10%;animation-delay:0.2s"></span><span class="sparkle-dot" style="right:24%;bottom:15%;animation-delay:1.1s"></span>` : ''}
+              <span class="font-display font-bold text-base sm:text-xl ${spec.textColor} leading-none">
+                #${spec.rank}
+              </span>
+              <span class="font-display font-bold text-xs sm:text-sm ${spec.textColor} mt-1">
+                ${formatNumber(p.score)}
+              </span>
+              ${rDelta !== 0 ? `
+                <span class="mt-0.5 px-1.5 py-0.2 rounded-full text-[9px] font-extrabold ${rDelta > 0 ? 'bg-emerald-600 text-white' : 'bg-rose-600 text-white'}">
+                  ${rDelta > 0 ? `▲${rDelta}` : `▼${Math.abs(rDelta)}`}
+                </span>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderLeaderboardList(sorted) {
       const listEl = document.getElementById('leaderboardList');
       const emptyEl = document.getElementById('emptyState');
-      const q = document.getElementById('searchPlayer').value.trim().toLowerCase();
+      const totalBadge = document.getElementById('totalBadge');
+      const query = (document.getElementById('searchPlayer')?.value || '').trim().toLowerCase();
 
-      let items = filterMode === 'from8' ? sorted.slice(7) : sorted;
-      if (q) items = items.filter(p => p.name.toLowerCase().includes(q) || p.title.toLowerCase().includes(q));
+      if (totalBadge) totalBadge.textContent = `${sorted.length} Siswa`;
+
+      let items = sorted.map((p, idx) => ({ ...p, rank: idx + 1 }));
+      if (filterMode === 'from8' && !query) {
+        items = items.filter(p => p.rank >= 8);
+      }
+      if (query) {
+        items = items.filter(p =>
+          String(p.name || '').toLowerCase().includes(query) ||
+          String(p.title || '').toLowerCase().includes(query)
+        );
+      }
 
       if (items.length === 0) {
         listEl.innerHTML = '';
         emptyEl.classList.remove('hidden');
+        document.getElementById('emptyTitle').textContent = sorted.length === 0
+          ? 'Belum ada data petualang'
+          : 'Tidak ada siswa yang sesuai pencarian';
+        document.getElementById('emptySubtitle').textContent = sorted.length === 0
+          ? 'Tambahkan siswa melalui Portal Kontrol Guru (🔐).'
+          : 'Coba kata kunci lain atau klik tab Semua (1–Akhir).';
         return;
       }
 
       emptyEl.classList.add('hidden');
       listEl.innerHTML = items.map(p => {
-        const rank = ranks[p.id];
         const tier = getTierInfo(p.score);
         const costume = getPlayerCostume(p);
-        const delta = rankChanges[p.id] || 0;
-        const gain = scoreGains[p.id];
-        const prevVal = previousScores[p.id] !== undefined ? previousScores[p.id] : p.score;
-        const isTop8to12 = rank >= 8 && rank <= 12;
-
-        const arrow = delta > 0
-          ? `<span class="text-emerald-600 font-extrabold text-xs">▲${delta}</span>`
-          : delta < 0
-            ? `<span class="text-rose-500 font-extrabold text-xs">▼${Math.abs(delta)}</span>`
-            : `<span class="text-emerald-500 font-extrabold text-xs">▲</span>`;
+        const gain = scoreGains[p.id] || 0;
+        const rDelta = rankChanges[p.id] || 0;
+        const isHot = !!hotStreakIds[p.id];
+        const isBruised = bruisedPlayerIds[p.id] && bruisedPlayerIds[p.id] > Date.now();
 
         return `
-          <div data-id="${p.id}" onclick="openPlayerCard('${p.id}')"
-            class="rank-card ${gain ? 'card-flash' : ''} relative cursor-pointer flex items-center justify-between gap-2.5 px-3.5 py-2 rounded-2xl bg-white border-2 ${isTop8to12 ? 'border-amber-200/90' : 'border-slate-100'} shadow-sm hover:border-indigo-400 hover:shadow-md transition">
-            ${gain ? `<div class="xp-popup absolute -top-3 right-10 z-20 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-[11px] shadow-md border border-white">+${formatNumber(gain)} XP!</div>` : ''}
+          <div onclick="openPlayerCard('${escapeHtml(p.id)}')"
+            class="rank-card ${gain > 0 ? 'card-flash' : 'bg-white'} cursor-pointer rounded-2xl border border-slate-200/90 hover:border-indigo-400 px-3 py-2.5 shadow-sm hover:shadow-md transition flex items-center justify-between gap-2.5 relative">
+            ${gain > 0 ? `<span class="xp-popup absolute right-3 -top-4 z-20 px-2 py-0.5 rounded-full bg-emerald-500 text-white font-display font-bold text-xs shadow">+${gain}</span>` : ''}
 
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-full ${isTop8to12 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'} flex items-center justify-center font-display font-bold text-sm shrink-0">${rank}</span>
-              <div class="relative w-9 h-9 rounded-full bg-amber-50 ${tier.frame} ${costume.auraCls} flex items-center justify-center overflow-visible shrink-0">
-                <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
-                  ${renderAvatar(p.avatar, 'text-xl')}
-                </div>
-                ${costume.badgeIcon ? `<span class="absolute -top-2 -right-1.5 text-sm drop-shadow">${costume.badgeIcon}</span>` : ''}
+              <div class="w-8 h-8 rounded-xl ${p.rank <= 7 ? 'bg-amber-100 text-amber-900' : 'bg-slate-100 text-slate-700'} font-display font-bold text-xs flex flex-col items-center justify-center shrink-0">
+                <span>#${p.rank}</span>
+                ${rDelta !== 0 ? `<span class="text-[8px] leading-none ${rDelta > 0 ? 'text-emerald-600' : 'text-rose-600'}">${rDelta > 0 ? `▲${rDelta}` : `▼${Math.abs(rDelta)}`}</span>` : ''}
               </div>
+
+              <div class="relative w-11 h-11 rounded-full bg-slate-50 ${tier.frameCls} ${costume.auraCls} flex items-center justify-center shrink-0 overflow-visible">
+                <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+                  ${renderAvatar(p.avatar, 'text-2xl')}
+                </div>
+                ${costume.badgeIcon ? `<span class="absolute -bottom-1 -right-1 text-sm">${costume.badgeIcon}</span>` : ''}
+                ${isBruised ? `<span class="cartoon-bandage-strip"></span>` : ''}
+              </div>
+
               <div class="min-w-0">
-                <p class="font-bold text-xs sm:text-sm text-slate-900 truncate">
-                  ${escapeHtml(p.name)} ${hotStreakIds[p.id] ? '<span title="Sedang On Fire!">🔥</span>' : ''}
-                </p>
-                <p class="text-[10px] sm:text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(p.title)}</p>
+                <div class="flex items-center gap-1.5">
+                  <p class="font-display font-bold text-sm text-slate-900 truncate">${escapeHtml(p.name)}</p>
+                  ${isHot ? '<span class="text-xs" title="Membara!">🔥</span>' : ''}
+                </div>
+                <div class="flex items-center gap-1.5 mt-0.5">
+                  <span class="px-2 py-0.2 rounded-full text-[10px] font-extrabold text-white ${tier.badgeCls}">
+                    ${tier.label}
+                  </span>
+                  ${p.title ? `<span class="text-[11px] font-semibold text-slate-500 truncate hidden sm:inline">${escapeHtml(p.title)}</span>` : ''}
+                </div>
               </div>
             </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="hidden xl:inline-block px-2.5 py-0.5 rounded-full text-[10px] font-extrabold shadow-sm ${tier.cls}">
-                ${tier.label}
-              </span>
-              ${arrow}
-              <span class="font-display font-bold text-sm sm:text-lg text-slate-900 min-w-[74px] text-right">
-                <span class="roll-score" data-from="${prevVal}" data-to="${p.score}">${formatNumber(p.score)}</span> <span class="text-[11px] font-sans font-bold text-slate-500">pts</span>
-              </span>
+            <div class="text-right shrink-0">
+              <span class="font-display font-bold text-base sm:text-lg text-indigo-700">${formatNumber(p.score)}</span>
+              <span class="block text-[10px] font-bold text-slate-400">pts</span>
             </div>
           </div>
         `;
       }).join('');
     }
 
-    window.openPlayerCard = function(id) {
-      const sorted = sortPlayers(players);
-      const idx = sorted.findIndex(item => item.id === id);
+    function updateQuestBar(totalScore) {
+      const questLevel = Math.floor(totalScore / QUEST_STEP_PTS);
+      const regionIdx = Math.min(EXPEDITION_STAGES.length - 1, questLevel);
+      const region = EXPEDITION_STAGES[regionIdx];
+      const currentIntoLevel = totalScore % QUEST_STEP_PTS;
+      const nextTarget = (questLevel + 1) * QUEST_STEP_PTS;
+      const pct = Math.min(100, Math.max(4, Math.round((currentIntoLevel / QUEST_STEP_PTS) * 100)));
+
+      document.getElementById('questZoneTitle').textContent = `⚔️ Misi Peti • ${region.shortName}`;
+      document.getElementById('questProgressText').textContent = `${formatNumber(totalScore)} / ${formatNumber(nextTarget)} pts`;
+      document.getElementById('questProgressBar').style.width = `${pct}%`;
+
+      if (!isFirstLoad && questLevel > lastQuestLevel) {
+        playFanfare();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 110, spread: 85, origin: { y: 0.55 } });
+        }
+        updateCommentary(`🎉 PETI HARTA KARUN TERBUKA! Rombongan Kelas 6B memasuki ${region.name}!`, true);
+      }
+      lastQuestLevel = questLevel;
+    }
+
+    function renderAll() {
+      const sorted = [...players].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      const totalScore = sorted.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
+
+      updateQuestBar(totalScore);
+      renderAdventureMap(totalScore);
+      renderPodiumTop7(sorted);
+      renderLeaderboardList(sorted);
+      renderWorldStory(sorted);
+      renderBossPanel();
+    }
+
+    // =========================================================================
+    // 8. MODAL KARTU KARAKTER, TOKO KOSTUM & SPINNER UNDIAN
+    // =========================================================================
+    window.openPlayerCard = function(playerId) {
+      const sorted = [...players].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      const idx = sorted.findIndex(p => String(p.id) === String(playerId));
       if (idx === -1) return;
+
       const p = sorted[idx];
       currentCardPlayerId = p.id;
-      const rank = idx + 1;
       const tier = getTierInfo(p.score);
       const costume = getPlayerCostume(p);
 
-      document.getElementById('cardRankPill').textContent = `Peringkat #${rank} Kelas 6B`;
+      document.getElementById('cardRankPill').textContent = `Peringkat #${idx + 1}`;
       const avatarWrap = document.getElementById('cardAvatarWrap');
-      avatarWrap.className = `relative w-24 h-24 rounded-full bg-amber-50 mx-auto flex items-center justify-center overflow-visible mb-3 ${tier.frame} ${costume.auraCls}`;
+      avatarWrap.className = `relative w-24 h-24 rounded-full bg-amber-50 mx-auto flex items-center justify-center overflow-visible mb-3 ${tier.frameCls} ${costume.auraCls}`;
       avatarWrap.innerHTML = `
         <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
           ${renderAvatar(p.avatar, 'text-5xl')}
         </div>
-        ${costume.badgeIcon ? `<span class="absolute -top-3 -right-2 text-3xl drop-shadow-md">${costume.badgeIcon}</span>` : ''}
+        ${costume.badgeIcon ? `<span class="absolute -bottom-1 -right-1 text-2xl drop-shadow">${costume.badgeIcon}</span>` : ''}
       `;
 
       document.getElementById('cardName').textContent = p.name;
-      document.getElementById('cardTitle').textContent = p.title;
-      const badge = document.getElementById('cardTierBadge');
-      badge.className = `inline-block px-3.5 py-1 rounded-full text-xs font-extrabold shadow-sm ${tier.cls}`;
-      badge.textContent = tier.label;
+      document.getElementById('cardTitle').textContent = p.title || 'Petualang Kelas 6B';
+      const tierBadge = document.getElementById('cardTierBadge');
+      tierBadge.className = `inline-block px-3.5 py-1 rounded-full text-xs font-extrabold text-white shadow-sm ${tier.badgeCls}`;
+      tierBadge.textContent = tier.label;
 
       document.getElementById('cardScore').textContent = `${formatNumber(p.score)} pts`;
       document.getElementById('cardNextLevelLabel').textContent = tier.nextLabel;
@@ -3563,168 +2841,386 @@
       modal.classList.add('flex');
     };
 
-    document.addEventListener('DOMContentLoaded', () => {
-      renderAdventureMap(0);
-      renderWorldStory([]);
+    function closePlayerCard() {
+      const modal = document.getElementById('playerCardModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
 
-      // Tombol Narasi Audio Panorama Pemandangan Wilayah
-      document.getElementById('btnSpeakPanorama').addEventListener('click', () => {
-        const totalScore = players.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
-        const realStageIdx = Math.min(EXPEDITION_STAGES.length - 1, Math.floor(totalScore / QUEST_STEP_PTS));
-        const activeIdx = previewMapStage !== null ? previewMapStage : realStageIdx;
-        const reg = EXPEDITION_STAGES[activeIdx];
-        if (!reg) return;
-        soundEnabled = true;
-        document.getElementById('soundIcon').textContent = '🔊';
-        speakCommentary(`Suasana Alam ${reg.name}. ${reg.atmosphereDesc}`, 150);
-      });
+    function openCostumeShop(preselectId = null) {
+      const sorted = [...players].sort((a, b) => (Number(b.score) || 0) - (Number(a.score) || 0));
+      if (sorted.length === 0) return;
 
-      const storyTrack = document.getElementById('storyCarouselTrack');
-      if (storyTrack) {
-        let scrollDebounce = null;
-        storyTrack.addEventListener('scroll', () => {
-          clearTimeout(scrollDebounce);
-          scrollDebounce = setTimeout(() => {
-            const width = storyTrack.clientWidth || 1;
-            const newIdx = Math.round(storyTrack.scrollLeft / width);
-            if (newIdx !== currentStoryIndex && newIdx >= 0 && newIdx < currentStoryChapters.length) {
-              currentStoryIndex = newIdx;
-              updateStoryIndicators();
+      const selectEl = document.getElementById('shopPlayerSelect');
+      selectEl.innerHTML = sorted.map((p, i) =>
+        `<option value="${escapeHtml(p.id)}">#${i + 1} ${escapeHtml(p.name)} (${formatNumber(p.score)} pts)</option>`
+      ).join('');
+
+      if (preselectId && sorted.some(p => String(p.id) === String(preselectId))) {
+        selectEl.value = String(preselectId);
+      }
+
+      renderShopForSelectedPlayer();
+      const modal = document.getElementById('shopModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function renderShopForSelectedPlayer() {
+      const selectEl = document.getElementById('shopPlayerSelect');
+      const pid = selectEl.value;
+      const player = players.find(p => String(p.id) === String(pid));
+      if (!player) return;
+
+      const score = Number(player.score) || 0;
+      const tier = getTierInfo(score);
+      const activeCostume = getPlayerCostume(player);
+
+      const previewEl = document.getElementById('shopPreviewAvatar');
+      previewEl.className = `relative w-14 h-14 rounded-full bg-white border-2 border-emerald-400 ${activeCostume.auraCls} shadow flex items-center justify-center overflow-visible shrink-0`;
+      previewEl.innerHTML = `
+        <div class="w-full h-full rounded-full overflow-hidden flex items-center justify-center">
+          ${renderAvatar(player.avatar, 'text-3xl')}
+        </div>
+        ${activeCostume.badgeIcon ? `<span class="absolute -bottom-1 -right-1 text-lg">${activeCostume.badgeIcon}</span>` : ''}
+      `;
+
+      document.getElementById('shopPlayerScore').textContent = `${formatNumber(score)} pts`;
+      document.getElementById('shopPlayerTierLabel').textContent = tier.label;
+
+      const grid = document.getElementById('shopItemsGrid');
+      grid.innerHTML = COSTUME_CATALOG.map(item => {
+        const unlocked = score >= item.minScore;
+        const equipped = activeCostume.id === item.id;
+        return `
+          <button type="button" ${unlocked ? `onclick="equipCostumeForPlayer('${escapeHtml(player.id)}', '${item.id}')"` : 'disabled'}
+            class="p-2.5 rounded-2xl border-2 text-left transition flex flex-col justify-between ${
+              equipped
+                ? 'bg-emerald-50 border-emerald-500 shadow-md'
+                : unlocked
+                  ? 'bg-white border-slate-200 hover:border-indigo-400'
+                  : 'bg-slate-100 border-slate-200 opacity-60 cursor-not-allowed'
+            }">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-2xl">${item.icon}</span>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                  equipped
+                    ? 'bg-emerald-600 text-white'
+                    : unlocked
+                      ? 'bg-indigo-100 text-indigo-700'
+                      : 'bg-slate-200 text-slate-600'
+                }">
+                  ${equipped ? 'Dipakai' : unlocked ? 'Terbuka' : `🔒 ${formatNumber(item.minScore)}`}
+                </span>
+              </div>
+              <p class="font-display font-bold text-xs text-slate-900 leading-tight">${escapeHtml(item.name)}</p>
+              <p class="text-[10px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(item.desc)}</p>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    window.equipCostumeForPlayer = function(playerId, costumeId) {
+      equippedCostumes[playerId] = costumeId;
+      saveEquippedCostumes();
+      playTone(660, 'triangle', 0.12, 0, 0.15);
+      renderShopForSelectedPlayer();
+      renderAll();
+    };
+
+    function startSpinnerDraw() {
+      if (isSpinning || players.length === 0) return;
+      isSpinning = true;
+      const btn = document.getElementById('btnSpinStart');
+      btn.disabled = true;
+      btn.textContent = '🎲 Mengacak Petualang...';
+
+      let ticks = 0;
+      const totalTicks = 26;
+      const interval = setInterval(() => {
+        const rand = players[Math.floor(Math.random() * players.length)];
+        document.getElementById('spinnerAvatar').innerHTML = renderAvatar(rand.avatar, 'text-5xl');
+        document.getElementById('spinnerName').textContent = rand.name;
+        document.getElementById('spinnerSub').textContent = `${formatNumber(rand.score)} pts`;
+        playTone(380 + ticks * 14, 'sine', 0.06, 0, 0.1);
+        ticks++;
+
+        if (ticks >= totalTicks) {
+          clearInterval(interval);
+          const chosen = players[Math.floor(Math.random() * players.length)];
+          document.getElementById('spinnerAvatar').innerHTML = renderAvatar(chosen.avatar, 'text-5xl');
+          document.getElementById('spinnerName').textContent = chosen.name;
+          document.getElementById('spinnerSub').textContent = `🎉 Terpilih! (${formatNumber(chosen.score)} pts)`;
+          playFanfare();
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 70, spread: 70, origin: { y: 0.5 } });
+          }
+          speakIndonesian(`Petualang terpilih adalah ${chosen.name}!`);
+          btn.disabled = false;
+          btn.textContent = '🚀 PUTAR LAGI!';
+          isSpinning = false;
+        }
+      }, 85);
+    }
+
+    // =========================================================================
+    // 9. ROTASI ORIENTASI LAYAR (PORTRAIT <-> LANDSCAPE)
+    // =========================================================================
+    async function toggleScreenRotation() {
+      const btn = document.getElementById('btnRotateScreen');
+      const icon = document.getElementById('rotateIcon');
+      isScreenRotated = !isScreenRotated;
+
+      let nativeLocked = false;
+      try {
+        if (screen.orientation && typeof screen.orientation.lock === 'function') {
+          if (isScreenRotated) {
+            if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+              await document.documentElement.requestFullscreen().catch(() => {});
             }
-          }, 80);
+            await screen.orientation.lock('landscape');
+            nativeLocked = true;
+          } else {
+            await screen.orientation.unlock();
+            nativeLocked = true;
+          }
+        }
+      } catch (_) {
+        nativeLocked = false;
+      }
+
+      if (!nativeLocked) {
+        document.documentElement.classList.toggle('force-landscape-rotate', isScreenRotated);
+      } else {
+        document.documentElement.classList.remove('force-landscape-rotate');
+      }
+
+      if (btn && icon) {
+        if (isScreenRotated) {
+          btn.classList.remove('bg-sky-600', 'hover:bg-sky-700');
+          btn.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+          icon.textContent = '🔄';
+        } else {
+          btn.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+          btn.classList.add('bg-sky-600', 'hover:bg-sky-700');
+          icon.textContent = '📱';
+        }
+      }
+      playTone(540, 'triangle', 0.1, 0, 0.12);
+    }
+
+    // =========================================================================
+    // 10. SINKRONISASI DATA LIVE (GAS / VERCEL API)
+    // =========================================================================
+    function setSyncStatus(state, text) {
+      const dot = document.getElementById('syncDot');
+      const label = document.getElementById('syncText');
+      if (label) label.textContent = text;
+      if (!dot) return;
+      dot.className = 'w-2 h-2 rounded-full ' + (
+        state === 'ok' ? 'bg-emerald-500' :
+        state === 'syncing' ? 'bg-amber-500 animate-ping' :
+        'bg-rose-500'
+      );
+    }
+
+    function normalizePlayers(raw) {
+      const arr = Array.isArray(raw) ? raw : (Array.isArray(raw?.players) ? raw.players : (Array.isArray(raw?.data) ? raw.data : []));
+      return arr
+        .filter(item => item && item.name)
+        .map((item, idx) => ({
+          id: String(item.id ?? item.ID ?? `p_${idx}`),
+          name: String(item.name ?? item.Name ?? '').trim(),
+          score: Number(item.score ?? item.Score ?? 0) || 0,
+          avatar: String(item.avatar ?? item.Avatar ?? '🐱').trim() || '🐱',
+          title: String(item.title ?? item.Title ?? '').trim()
+        }));
+    }
+
+    async function fetchLeaderboard(manual = false) {
+      if (isFetching) return;
+      isFetching = true;
+      const refreshIcon = document.getElementById('refreshIcon');
+      if (refreshIcon) refreshIcon.classList.add('animate-spin');
+      setSyncStatus('syncing', 'Menyinkronkan...');
+
+      let list = null;
+      try {
+        const res = await fetch(`${VERCEL_PROXY_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          list = normalizePlayers(data);
+        }
+      } catch (_) {}
+
+      if (!list) {
+        try {
+          const res2 = await fetch(`${GAS_DIRECT_URL}?action=list&t=${Date.now()}`, { cache: 'no-store' });
+          if (res2.ok) {
+            const data2 = await res2.json();
+            list = normalizePlayers(data2);
+          }
+        } catch (_) {}
+      }
+
+      if (list) {
+        processScoreUpdates(list);
+        players = list;
+        renderAll();
+
+        const nowStr = new Date().toLocaleTimeString('id-ID', { hour12: false });
+        const timeEl = document.getElementById('lastSyncTime');
+        if (timeEl) timeEl.textContent = nowStr;
+        setSyncStatus('ok', `Terhubung (${players.length})`);
+
+        if (!initialParadeTriggered && players.length > 0) {
+          initialParadeTriggered = true;
+          triggerBackgroundParade();
+        }
+      } else {
+        setSyncStatus('err', 'Mode Offline');
+        if (players.length === 0) renderAll();
+      }
+
+      if (refreshIcon) refreshIcon.classList.remove('animate-spin');
+      isFetching = false;
+    }
+
+    function processScoreUpdates(newList) {
+      const sortedNew = [...newList].sort((a, b) => b.score - a.score);
+      const newRanks = {};
+      sortedNew.forEach((p, idx) => { newRanks[p.id] = idx + 1; });
+
+      scoreGains = {};
+      rankChanges = {};
+
+      if (!isFirstLoad) {
+        let biggestGain = 0;
+        let gainerPlayer = null;
+
+        sortedNew.forEach(p => {
+          const prevScore = previousScores[p.id] ?? p.score;
+          const diff = p.score - prevScore;
+          if (diff > 0) {
+            scoreGains[p.id] = diff;
+            hotStreakIds[p.id] = true;
+            if (diff > biggestGain) {
+              biggestGain = diff;
+              gainerPlayer = p;
+            }
+          }
+          const prevRank = previousRanks[p.id];
+          if (prevRank && newRanks[p.id] !== prevRank) {
+            rankChanges[p.id] = prevRank - newRanks[p.id];
+          }
         });
+
+        if (gainerPlayer && biggestGain > 0) {
+          playFanfare();
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 45, spread: 60, origin: { y: 0.35 } });
+          }
+          if (bossState.active) {
+            damageBoss(biggestGain * 5, gainerPlayer.name.split(' ')[0]);
+          }
+          const newTop1 = sortedNew[0];
+          if (newTop1 && lastTop1Id && newTop1.id !== lastTop1Id) {
+            updateCommentary(`👑 PERGANTIAN TAKHTA! ${newTop1.name} merebut Peringkat #1 dengan ${formatNumber(newTop1.score)} poin!`, true);
+          } else {
+            updateCommentary(`⚡ ${gainerPlayer.name} meraih +${biggestGain} poin dan kini mengoleksi ${formatNumber(gainerPlayer.score)} poin!`, true);
+          }
+        }
       }
 
-      document.getElementById('btnStoryPrev').addEventListener('click', () => {
-        goToStorySlide(currentStoryIndex - 1);
+      sortedNew.forEach(p => {
+        previousScores[p.id] = p.score;
+        previousRanks[p.id] = newRanks[p.id];
+        previousTiers[p.id] = getTierInfo(p.score).label;
       });
-      document.getElementById('btnStoryNext').addEventListener('click', () => {
-        goToStorySlide(currentStoryIndex + 1);
-      });
-      document.getElementById('btnSpeakStory').addEventListener('click', () => {
-        const ch = currentStoryChapters[currentStoryIndex];
-        if (!ch) return;
-        soundEnabled = true;
-        document.getElementById('soundIcon').textContent = '🔊';
-        speakCommentary(`${ch.title}. ${ch.paragraphs.join(' ')}`, 150);
-      });
+      if (sortedNew[0]) lastTop1Id = sortedNew[0].id;
+      isFirstLoad = false;
+    }
 
-      document.getElementById('btnWeatherTheme').addEventListener('click', () => {
-        const order = ['map', 'morning', 'afternoon', 'sunset', 'night'];
-        const nextIdx = (order.indexOf(themeMode) + 1) % order.length;
-        themeMode = order[nextIdx];
+    // =========================================================================
+    // 11. EVENT LISTENERS & INISIALISASI HALAMAN
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Tema latar siklus: Peta Ekspedisi -> Pagi -> Siang -> Senja -> Malam
+      const themeOrder = ['map', 'morning', 'afternoon', 'sunset', 'night'];
+      document.getElementById('btnWeatherTheme')?.addEventListener('click', () => {
         previewMapStage = null;
-        const totalScore = players.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
-        renderAdventureMap(totalScore);
+        const nextIdx = (themeOrder.indexOf(themeMode) + 1) % themeOrder.length;
+        themeMode = themeOrder[nextIdx];
+        renderAll();
       });
 
-      document.getElementById('btnToggleMap').addEventListener('click', () => {
-        const mapSec = document.getElementById('adventureMapSection');
-        mapSec.classList.toggle('hidden');
+      // Peta Ekspedisi Toggle & Reset Pratinjau
+      document.getElementById('btnToggleMap')?.addEventListener('click', () => {
+        document.getElementById('adventureMapSection')?.classList.toggle('hidden');
       });
-
-      document.getElementById('btnResetMapPreview').addEventListener('click', () => {
+      document.getElementById('btnResetMapPreview')?.addEventListener('click', () => {
         previewMapStage = null;
-        themeMode = 'map';
-        const totalScore = players.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
-        renderAdventureMap(totalScore);
+        renderAll();
       });
 
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.getVoices();
-        window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
-      }
-
-      document.body.addEventListener('click', () => {
-        if (soundEnabled) getAudioCtx();
-      }, { once: true });
-
-      fetchLeaderboard(false);
-      setInterval(() => fetchLeaderboard(true), 4000);
-
-      setInterval(spawnRoamingCharacters, 30000);
-      setInterval(() => triggerTiedScoreForegroundDuel(false), 180000);
-
-      document.getElementById('btnToggleBoss').addEventListener('click', () => {
+      // Boss Battle Controls
+      document.getElementById('btnToggleBoss')?.addEventListener('click', () => {
         bossState.active = !bossState.active;
-        updateBossUI();
-        renderWorldStory(sortPlayers(players));
+        renderAll();
         if (bossState.active) {
-          playSoundEffect('levelup');
-          speakCommentary(`Perhatian seluruh petualang! Tantangan Kilat dimulai! ${BOSS_ROSTER[bossState.index].name} telah muncul di Arena!`, 300);
+          const b = BOSS_ROSTER[bossState.index % BOSS_ROSTER.length];
+          updateCommentary(`🐉 PERINGATAN! ${b.name} muncul! Tambah poin siswa untuk menyerang!`, true);
         }
       });
-      document.getElementById('btnBossClose').addEventListener('click', () => {
+      document.getElementById('btnBossClose')?.addEventListener('click', () => {
         bossState.active = false;
-        updateBossUI();
-        renderWorldStory(sortPlayers(players));
+        renderBossPanel();
       });
-      document.getElementById('btnBossAttackTest').addEventListener('click', () => {
-        damageBoss(25, 'Serangan Kilat');
+      document.getElementById('btnBossAttackTest')?.addEventListener('click', () => {
+        damageBoss(25, 'Serangan Kilat 6B');
       });
-      document.getElementById('btnBossNext').addEventListener('click', () => {
+      document.getElementById('btnBossNext')?.addEventListener('click', () => {
         bossState.index = (bossState.index + 1) % BOSS_ROSTER.length;
-        const nextBoss = BOSS_ROSTER[bossState.index];
-        bossState.maxHp = nextBoss.maxHp;
-        bossState.hp = nextBoss.maxHp;
+        const nextB = BOSS_ROSTER[bossState.index];
+        bossState.maxHp = nextB.maxHp;
+        bossState.hp = nextB.maxHp;
         document.getElementById('bossStatusBadge').textContent = 'Monster baru siap ditantang!';
-        updateBossUI();
-        renderWorldStory(sortPlayers(players));
+        renderBossPanel();
       });
 
-      document.getElementById('btnOpenShop').addEventListener('click', () => openShopModal());
-      document.getElementById('shopPlayerSelect').addEventListener('change', renderShopForSelectedPlayer);
-      document.getElementById('btnCloseShop').addEventListener('click', () => {
-        const modal = document.getElementById('shopModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+      // Toko Kostum
+      document.getElementById('btnOpenShop')?.addEventListener('click', () => openCostumeShop());
+      document.getElementById('btnCloseShop')?.addEventListener('click', () => {
+        const m = document.getElementById('shopModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
       });
-      document.getElementById('shopModal').addEventListener('click', e => {
-        if (e.target.id === 'shopModal') {
-          e.currentTarget.classList.add('hidden');
-          e.currentTarget.classList.remove('flex');
-        }
-      });
-      document.getElementById('btnCardOpenShop').addEventListener('click', () => {
-        const cardModal = document.getElementById('playerCardModal');
-        cardModal.classList.add('hidden');
-        cardModal.classList.remove('flex');
-        openShopModal(currentCardPlayerId);
+      document.getElementById('shopPlayerSelect')?.addEventListener('change', renderShopForSelectedPlayer);
+      document.getElementById('btnCardOpenShop')?.addEventListener('click', () => {
+        closePlayerCard();
+        openCostumeShop(currentCardPlayerId);
       });
 
-      document.getElementById('btnTestTieDuel').addEventListener('click', () => {
-        triggerTiedScoreForegroundDuel(true);
+      // Duel Skor Kembar & Undian Spinner
+      document.getElementById('btnTestTieDuel')?.addEventListener('click', () => triggerTieDuel(true));
+      document.getElementById('btnOpenSpinner')?.addEventListener('click', () => {
+        const m = document.getElementById('spinnerModal');
+        m.classList.remove('hidden');
+        m.classList.add('flex');
       });
+      document.getElementById('btnCloseSpinner')?.addEventListener('click', () => {
+        const m = document.getElementById('spinnerModal');
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      });
+      document.getElementById('btnSpinStart')?.addEventListener('click', startSpinnerDraw);
 
-      document.getElementById('btnOpenSpinner').addEventListener('click', openSpinnerModal);
-      document.getElementById('btnSpinStart').addEventListener('click', spinRandomStudent);
-      document.getElementById('btnCloseSpinner').addEventListener('click', () => {
-        if (isSpinning) return;
-        const modal = document.getElementById('spinnerModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      });
-      document.getElementById('spinnerModal').addEventListener('click', e => {
-        if (e.target.id === 'spinnerModal' && !isSpinning) {
-          e.currentTarget.classList.add('hidden');
-          e.currentTarget.classList.remove('flex');
-        }
-      });
-
-      document.getElementById('btnRefresh').addEventListener('click', () => {
-        getAudioCtx();
-        fetchLeaderboard(false);
-      });
-
-      document.getElementById('btnSpeakNow').addEventListener('click', () => {
-        soundEnabled = true;
-        document.getElementById('soundIcon').textContent = '🔊';
-        getAudioCtx();
-        const text = document.getElementById('commentaryText').textContent;
-        speakCommentary(text, 100);
-      });
-
-      document.getElementById('btnProjector').addEventListener('click', () => {
+      // Utilitas Header: Refresh, Rotasi Layar, Mode TV, Suara
+      document.getElementById('btnRefresh')?.addEventListener('click', () => fetchLeaderboard(true));
+      document.getElementById('btnRotateScreen')?.addEventListener('click', toggleScreenRotation);
+      document.getElementById('btnProjector')?.addEventListener('click', () => {
         document.body.classList.toggle('projector-mode');
         if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
           document.documentElement.requestFullscreen().catch(() => {});
@@ -3732,46 +3228,67 @@
           document.exitFullscreen().catch(() => {});
         }
       });
-
-      document.getElementById('btnSound').addEventListener('click', () => {
+      document.getElementById('btnSound')?.addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
-        if (soundEnabled) {
-          getAudioCtx();
-          playSoundEffect('coin');
-        } else if ('speechSynthesis' in window) {
-          window.speechSynthesis.cancel();
+        if (!soundEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+      });
+
+      // Pembaca Berita, Panorama & Kronik Cerita
+      document.getElementById('btnSpeakNow')?.addEventListener('click', () => {
+        speakIndonesian(document.getElementById('commentaryText')?.textContent || '');
+      });
+      document.getElementById('btnSpeakPanorama')?.addEventListener('click', () => {
+        const title = document.getElementById('panoRegionTitle')?.textContent || '';
+        const desc = document.getElementById('panoDescriptionText')?.textContent || '';
+        speakIndonesian(`${title}. ${desc}`);
+      });
+      document.getElementById('btnSpeakStory')?.addEventListener('click', () => {
+        const ch = currentStoryChapters[currentStoryIndex];
+        if (ch) speakIndonesian(`${ch.title}. ${ch.paragraphs.join(' ')}`);
+      });
+      document.getElementById('btnStoryPrev')?.addEventListener('click', () => goToStoryChapter(currentStoryIndex - 1));
+      document.getElementById('btnStoryNext')?.addEventListener('click', () => goToStoryChapter(currentStoryIndex + 1));
+
+      const storyTrack = document.getElementById('storyCarouselTrack');
+      storyTrack?.addEventListener('scroll', () => {
+        if (!storyTrack.clientWidth) return;
+        const idx = Math.round(storyTrack.scrollLeft / storyTrack.clientWidth);
+        if (idx !== currentStoryIndex && idx >= 0 && idx < currentStoryChapters.length) {
+          currentStoryIndex = idx;
+          updateStoryIndicator();
         }
       });
 
-      document.getElementById('tabFrom8').addEventListener('click', () => {
+      // Pencarian & Tab Peringkat
+      document.getElementById('searchPlayer')?.addEventListener('input', () => {
+        const sorted = [...players].sort((a, b) => b.score - a.score);
+        renderLeaderboardList(sorted);
+      });
+      document.getElementById('tabFrom8')?.addEventListener('click', () => {
         filterMode = 'from8';
-        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm';
-        document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900';
-        renderAll();
+        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
+        document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+        renderLeaderboardList([...players].sort((a, b) => b.score - a.score));
       });
-
-      document.getElementById('tabAll').addEventListener('click', () => {
+      document.getElementById('tabAll')?.addEventListener('click', () => {
         filterMode = 'all';
-        document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm';
-        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900';
-        renderAll();
+        document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm transition';
+        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900 transition';
+        renderLeaderboardList([...players].sort((a, b) => b.score - a.score));
       });
 
-      document.getElementById('searchPlayer').addEventListener('input', () => renderAll());
-
-      document.getElementById('btnCloseCard').addEventListener('click', () => {
-        const modal = document.getElementById('playerCardModal');
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+      // Tutup Modal Kartu Karakter
+      document.getElementById('btnCloseCard')?.addEventListener('click', closePlayerCard);
+      document.getElementById('playerCardModal')?.addEventListener('click', (e) => {
+        if (e.target.id === 'playerCardModal') closePlayerCard();
       });
 
-      document.getElementById('playerCardModal').addEventListener('click', e => {
-        if (e.target.id === 'playerCardModal') {
-          e.currentTarget.classList.add('hidden');
-          e.currentTarget.classList.remove('flex');
-        }
-      });
+      // Muat data awal & jadwalkan pembaruan otomatis
+      fetchLeaderboard();
+      setInterval(() => fetchLeaderboard(), 8000);
+      setInterval(() => triggerBackgroundParade(), 36000);
+      setInterval(() => triggerTieDuel(false), 180000);
     });
   </script>
 </body>
