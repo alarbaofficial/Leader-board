@@ -1554,6 +1554,26 @@
     // =========================================================================
     // 8. RENDER PETA EKSPEDISI, PODIUM TOP 7, PAPAN KLASEMEN & KRONIK
     // =========================================================================
+    function renderAdventureMap(totalScore) {
+      const row = document.getElementById('expeditionStagesRow');
+      if (!row) return;
+      row.innerHTML = EXPEDITION_STAGES.map(st => {
+        const unlocked = totalScore >= st.minPts;
+        return `
+          <div class="rounded-2xl p-2.5 border text-center transition ${
+            unlocked
+              ? 'bg-amber-400/20 border-amber-300/60 text-white'
+              : 'bg-slate-950/50 border-white/10 text-slate-400 opacity-70'
+          }">
+            <div class="text-xl">${unlocked ? st.icon : '🔒'}</div>
+            <p class="font-display font-bold text-xs truncate mt-0.5">${escapeHtml(st.shortName)}</p>
+            <span class="text-[10px] font-bold ${unlocked ? 'text-amber-200' : 'text-slate-500'}">
+              ${formatNumber(st.minPts)} pts
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
 
     function renderPodiumTop7(sorted) {
       const container = document.getElementById('podiumTop7');
