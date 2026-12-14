@@ -33,7 +33,7 @@
       background: linear-gradient(180deg, #090d16 0%, #1e1b4b 38%, #312e81 74%, #1e293b 100%);
     }
 
-    /* TEMA WILAYAH PETA EKSPEDISI KELAS (SINKRON DENGAN MISI PETI) */
+    /* TEMA 10 WILAYAH PETA EKSPEDISI KELAS */
     body.theme-map-forest {
       background: linear-gradient(180deg, #0284c7 0%, #38bdf8 26%, #6ee7b7 58%, #34d399 82%, #10b981 100%);
     }
@@ -48,6 +48,21 @@
     }
     body.theme-map-skycastle {
       background: linear-gradient(180deg, #312e81 0%, #6d28d9 34%, #f59e0b 72%, #fef08a 100%);
+    }
+    body.theme-map-ocean {
+      background: linear-gradient(180deg, #0c4a6e 0%, #0369a1 32%, #0891b2 66%, #2dd4bf 100%);
+    }
+    body.theme-map-glacier {
+      background: linear-gradient(180deg, #1e3a8a 0%, #3b82f6 34%, #93c5fd 68%, #f0f9ff 100%);
+    }
+    body.theme-map-galaxy {
+      background: linear-gradient(180deg, #090d16 0%, #2e1065 34%, #581c87 68%, #be185d 100%);
+    }
+    body.theme-map-goldcity {
+      background: linear-gradient(180deg, #451a03 0%, #b45309 34%, #f59e0b 68%, #fef3c7 100%);
+    }
+    body.theme-map-sanctuary {
+      background: linear-gradient(180deg, #064e3b 0%, #0d9488 32%, #38bdf8 68%, #fef9c3 100%);
     }
 
     /* SILUET LANSKAP WILAYAH DI LATAR BELAKANG */
@@ -108,7 +123,8 @@
       transition: opacity 0.8s ease;
     }
     body.theme-night .cloud-bg,
-    body.theme-map-volcano .cloud-bg { opacity: 0.16; }
+    body.theme-map-volcano .cloud-bg,
+    body.theme-map-galaxy .cloud-bg { opacity: 0.16; }
     .cloud-1 { top: 5%; animation: cloudDriftSlow 46s linear infinite; }
     .cloud-2 { top: 16%; animation: cloudDriftFast 34s linear infinite; animation-delay: -14s; opacity: 0.4; }
     .cloud-3 { top: 28%; animation: cloudDriftSlow 58s linear infinite; animation-delay: -28s; opacity: 0.35; }
@@ -339,6 +355,11 @@
       0%, 100% { box-shadow: 0 0 0 3px #facc15, 0 0 16px rgba(250, 204, 21, 0.85); }
       50% { box-shadow: 0 0 0 4px #fef08a, 0 0 26px rgba(245, 158, 11, 1); }
     }
+    @keyframes cosmicGlow {
+      0%, 100% { box-shadow: 0 0 0 4px #ec4899, 0 0 24px rgba(168, 85, 247, 0.95); }
+      50% { box-shadow: 0 0 0 5px #38bdf8, 0 0 34px rgba(236, 72, 153, 1); }
+    }
+    .frame-cosmic { border: 4px solid #ec4899; animation: cosmicGlow 1.8s ease-in-out infinite; }
     .frame-emperor { border: 3.5px solid #f43f5e; animation: emperorGlow 2s ease-in-out infinite; }
     .frame-legend { border: 3.5px solid #facc15; animation: legendGlow 2.2s ease-in-out infinite; }
     .frame-grandmaster { border: 3px solid #f97316; box-shadow: 0 0 12px rgba(249, 115, 22, 0.55); }
@@ -582,7 +603,7 @@
       </div>
     </div>
 
-    <!-- PETA PERJALANAN / EKSPEDISI KELAS ("ADVENTURE MAP") SINKRON MISI PETI -->
+    <!-- PETA PERJALANAN / EKSPEDISI KELAS ("10 WILAYAH EXPEDITION MAP") -->
     <section id="adventureMapSection" class="mb-3 rounded-2xl bg-white/92 backdrop-blur-md border-2 border-white px-3.5 py-2.5 shadow-md">
       <div class="flex items-center justify-between gap-2 mb-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -591,7 +612,7 @@
             Peta Ekspedisi Kelas 6B:
           </span>
           <span id="mapCurrentRegionBadge" class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px] truncate">
-            🌲 Hutan Rimba Hijau (Wilayah 1/5)
+            🌲 Hutan Rimba Hijau (Wilayah 1/10)
           </span>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -604,19 +625,19 @@
         </div>
       </div>
 
-      <!-- Jalur Peta & Pos Pulau -->
-      <div class="relative pt-5 pb-1 px-3 sm:px-6">
+      <!-- Jalur Peta & 10 Pos Wilayah -->
+      <div class="relative pt-5 pb-1 px-1 sm:px-4">
         <div class="relative h-2.5 rounded-full bg-slate-200 border border-slate-300">
-          <div id="mapRouteFill" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-amber-500 transition-all duration-700" style="width: 4%"></div>
+          <div id="mapRouteFill" class="h-full rounded-full bg-gradient-to-r from-emerald-500 via-sky-500 to-fuchsia-500 transition-all duration-700" style="width: 3%"></div>
 
           <!-- Balon Udara Penanda Posisi Rombongan Kelas -->
-          <div id="mapAirshipMarker" class="airship-marker absolute -top-6 z-20 flex flex-col items-center pointer-events-none" style="left: 4%;">
+          <div id="mapAirshipMarker" class="airship-marker absolute -top-6 z-20 flex flex-col items-center pointer-events-none" style="left: 3%;">
             <span class="text-xl sm:text-2xl drop-shadow-md leading-none">🎈</span>
           </div>
         </div>
 
-        <!-- 5 Titik Pos Wilayah -->
-        <div id="mapNodesContainer" class="grid grid-cols-5 gap-1 mt-1.5 text-center"></div>
+        <!-- 10 Titik Pos Wilayah -->
+        <div id="mapNodesContainer" class="grid grid-cols-10 gap-0.5 mt-1.5 text-center"></div>
       </div>
     </section>
 
@@ -674,7 +695,7 @@
                 KRONIK DUNIA PETUALANG 6B
               </h2>
               <span id="storyChapterIndicator" class="px-3 py-0.5 rounded-full bg-indigo-500/40 border border-indigo-300/50 text-xs font-extrabold text-indigo-100">
-                Bab 1 / 4
+                Bab 1 / 8
               </span>
             </div>
             <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
@@ -716,7 +737,7 @@
 
         <div class="text-center mb-4">
           <span class="inline-block px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-display font-bold text-xs mb-1.5">
-            🛍️ BUTIK KOSTUM & AURA PETUALANG (16 KOLEKSI)
+            🛍️ BUTIK KOSTUM & AURA PETUALANG (20 KOLEKSI)
           </span>
           <h3 class="font-display text-2xl font-bold text-slate-900">Kostum, Senjata & Aura Karakter</h3>
           <p class="text-xs text-slate-500 mt-0.5">Aksesoris terbuka otomatis sesuai total skor siswa (tidak mengurangi poin klasemen).</p>
@@ -852,7 +873,7 @@
     let currentStoryChapters = [];
 
     // =========================================================================
-    // 0. SILUET SVG LANSKAP WILAYAH EKSPEDISI (BERUBAH OTOMATIS DI LATAR BELAKANG)
+    // 0. SILUET SVG LANSKAP WILAYAH EKSPEDISI (10 WILAYAH)
     // =========================================================================
     const LANDSCAPE_SVGS = {
       forest: `
@@ -930,6 +951,63 @@
           </g>
           <path d="M0,215 Q140,175 290,205 Q470,170 670,210 Q910,175 1130,205 Q1290,170 1440,205 L1440,260 L0,260 Z" fill="#fef3c7" opacity="0.75"/>
         </svg>
+      `,
+      ocean: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-55">
+          <path d="M0,175 Q180,135 360,175 T720,175 T1080,175 T1440,175 L1440,260 L0,260 Z" fill="#0e7490" opacity="0.5"/>
+          <path d="M0,205 Q220,165 440,205 T880,205 T1320,205 L1440,195 L1440,260 L0,260 Z" fill="#155e75" opacity="0.7"/>
+          <g fill="#5eead4" opacity="0.55" class="crystal-glow">
+            <circle cx="180" cy="145" r="7"/>
+            <circle cx="215" cy="120" r="4"/>
+            <circle cx="1180" cy="140" r="8"/>
+            <circle cx="1230" cy="115" r="5"/>
+          </g>
+        </svg>
+      `,
+      glacier: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-55">
+          <polygon points="0,260 0,180 180,85 370,195 580,105 820,195 1060,75 1280,185 1440,120 1440,260" fill="#bfdbfe" opacity="0.55"/>
+          <polygon points="180,85 245,195 115,195" fill="#eff6ff" opacity="0.75"/>
+          <polygon points="1060,75 1140,195 980,195" fill="#eff6ff" opacity="0.75"/>
+          <path d="M0,210 Q420,175 840,210 T1440,195 L1440,260 L0,260 Z" fill="#60a5fa" opacity="0.6"/>
+        </svg>
+      `,
+      galaxy: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-60">
+          <path d="M0,205 Q360,150 720,195 T1440,165 L1440,260 L0,260 Z" fill="#3b0764" opacity="0.75"/>
+          <g class="crystal-glow">
+            <circle cx="220" cy="115" r="24" fill="#c084fc" opacity="0.35"/>
+            <circle cx="220" cy="115" r="12" fill="#f472b6" opacity="0.6"/>
+            <circle cx="1210" cy="105" r="30" fill="#38bdf8" opacity="0.3"/>
+            <ellipse cx="1210" cy="105" rx="52" ry="11" fill="none" stroke="#facc15" stroke-width="2.5" opacity="0.65"/>
+          </g>
+        </svg>
+      `,
+      goldcity: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-55">
+          <g fill="#78350f" opacity="0.55">
+            <rect x="120" y="115" width="42" height="110"/>
+            <path d="M115,115 Q141,72 167,115 Z" fill="#f59e0b"/>
+            <rect x="172" y="135" width="75" height="90"/>
+            <path d="M172,135 Q209,95 247,135 Z" fill="#fbbf24"/>
+            <rect x="1180" y="110" width="44" height="115"/>
+            <path d="M1175,110 Q1202,68 1229,110 Z" fill="#f59e0b"/>
+            <rect x="1234" y="135" width="75" height="90"/>
+            <path d="M1234,135 Q1271,95 1309,135 Z" fill="#fbbf24"/>
+          </g>
+          <path d="M0,212 Q420,175 840,212 T1440,192 L1440,260 L0,260 Z" fill="#b45309" opacity="0.65"/>
+        </svg>
+      `,
+      sanctuary: `
+        <svg viewBox="0 0 1440 260" preserveAspectRatio="none" class="w-full h-44 sm:h-60 opacity-55">
+          <path d="M0,200 Q360,140 720,190 T1440,165 L1440,260 L0,260 Z" fill="#065f46" opacity="0.6"/>
+          <g class="crystal-glow" fill="#fef08a" opacity="0.7">
+            <circle cx="240" cy="115" r="10"/>
+            <circle cx="720" cy="95" r="14"/>
+            <circle cx="1200" cy="110" r="10"/>
+          </g>
+          <path d="M0,222 Q480,185 960,220 T1440,202 L1440,260 L0,260 Z" fill="#047857" opacity="0.75"/>
+        </svg>
       `
     };
 
@@ -946,7 +1024,7 @@
     }
 
     // =========================================================================
-    // 1. PETA PERJALANAN / EKSPEDISI KELAS (SINKRON DENGAN MISI PETI 2.100 PTS)
+    // 1. PETA PERJALANAN / EKSPEDISI KELAS (10 WILAYAH SINKRON MISI PETI)
     // =========================================================================
     const QUEST_STEP_PTS = 2100;
     const EXPEDITION_STAGES = [
@@ -954,7 +1032,7 @@
         stage: 0,
         minPts: 0,
         name: 'Hutan Rimba Hijau',
-        shortName: 'Hutan Rimba',
+        shortName: 'Rimba',
         icon: '🌲',
         themeCls: 'theme-map-forest',
         landscapeKey: 'forest',
@@ -967,7 +1045,7 @@
         stage: 1,
         minPts: 2100,
         name: 'Lembah Kristal Biru',
-        shortName: 'Lembah Kristal',
+        shortName: 'Kristal',
         icon: '💎',
         themeCls: 'theme-map-crystal',
         landscapeKey: 'crystal',
@@ -980,7 +1058,7 @@
         stage: 2,
         minPts: 4200,
         name: 'Ngarai Pasir Emas',
-        shortName: 'Ngarai Emas',
+        shortName: 'Ngarai',
         icon: '🏜️',
         themeCls: 'theme-map-canyon',
         landscapeKey: 'canyon',
@@ -1013,7 +1091,72 @@
         stars: true,
         badgeCls: 'bg-purple-100 text-purple-800',
         stageBg: 'from-purple-950 via-indigo-900 to-amber-950',
-        lore: 'Menara-menara marmer putih dan kubah emas Kastil Awan Langit berdiri megah di atas lautan awan. Inilah benteng tertinggi dalam sejarah Kelas 6B, tempat nama para legenda abadi diukir dengan tinta emas!'
+        lore: 'Menara-menara marmer putih dan kubah emas Kastil Awan Langit berdiri megah di atas lautan awan. Dari balkon tertingginya, tampak samudra luas dan gugusan bintang yang menanti untuk dijelajahi!'
+      },
+      {
+        stage: 5,
+        minPts: 10500,
+        name: 'Samudra Mutiara Dalam',
+        shortName: 'Samudra',
+        icon: '🌊',
+        themeCls: 'theme-map-ocean',
+        landscapeKey: 'ocean',
+        stars: false,
+        badgeCls: 'bg-cyan-100 text-cyan-900',
+        stageBg: 'from-cyan-950 via-sky-900 to-slate-900',
+        lore: 'Gelombang biru zamrud Samudra Mutiara Dalam menyimpan kuil bawah air kuno. Dengan kapal udara berlapis gelembung cahaya, rombongan Kelas 6B menyelami palung kebijaksanaan demi berburu mutiara skor langka.'
+      },
+      {
+        stage: 6,
+        minPts: 12600,
+        name: 'Puncak Gletser Abadi',
+        shortName: 'Gletser',
+        icon: '❄️',
+        themeCls: 'theme-map-glacier',
+        landscapeKey: 'glacier',
+        stars: true,
+        badgeCls: 'bg-blue-100 text-blue-900',
+        stageBg: 'from-blue-950 via-indigo-950 to-slate-900',
+        lore: 'Badai salju berkilauan menyelimuti Puncak Gletser Abadi di ujung dunia. Api semangat di dada setiap siswa Kelas 6B mencairkan dinding es tebal, membuka tangga kristal menuju cakrawala antariksa.'
+      },
+      {
+        stage: 7,
+        minPts: 14700,
+        name: 'Gerbang Galaksi Bintang',
+        shortName: 'Galaksi',
+        icon: '🌌',
+        themeCls: 'theme-map-galaxy',
+        landscapeKey: 'galaxy',
+        stars: true,
+        badgeCls: 'bg-fuchsia-100 text-fuchsia-900',
+        stageBg: 'from-fuchsia-950 via-purple-950 to-slate-950',
+        lore: 'Gerbang Galaksi Bintang memancarkan aurora kosmik penuh warna! Rombongan Kelas 6B melintas di antara gugusan nebula dan rasi bintang untuk menemukan jalan menuju kota emas di atas cakrawala.'
+      },
+      {
+        stage: 8,
+        minPts: 16800,
+        name: 'Kota Emas Cakrawala',
+        shortName: 'Kota Emas',
+        icon: '🏛️',
+        themeCls: 'theme-map-goldcity',
+        landscapeKey: 'goldcity',
+        stars: true,
+        badgeCls: 'bg-amber-100 text-amber-900',
+        stageBg: 'from-amber-950 via-yellow-900 to-slate-950',
+        lore: 'Kubah-kubah keemasan dan perpustakaan cahaya Kota Emas Cakrawala menyambut kedatangan para penjelajah 6B. Setiap sudut jalanannya dipenuhi lentera kebijaksanaan yang mencatat nama-nama murid berprestasi.'
+      },
+      {
+        stage: 9,
+        minPts: 18900,
+        name: 'Taman Cahaya Abadi',
+        shortName: 'Taman Cahaya',
+        icon: '✨',
+        themeCls: 'theme-map-sanctuary',
+        landscapeKey: 'sanctuary',
+        stars: true,
+        badgeCls: 'bg-teal-100 text-teal-900',
+        stageBg: 'from-emerald-950 via-teal-950 to-indigo-950',
+        lore: 'Inilah puncak terjauh perjalanan ekspedisi: Taman Cahaya Abadi! Mata air bintang mengalir jernih di bawah langit zamrud, menjadi saksi bisu kekompakan, ketekunan, dan kejayaan seluruh keluarga besar Kelas 6B!'
       }
     ];
 
@@ -1021,13 +1164,15 @@
       morning: { cls: 'theme-morning', icon: '🌤️', label: 'Pagi Cerah', stars: false, landscapeKey: 'forest' },
       afternoon: { cls: 'theme-afternoon', icon: '☀️', label: 'Siang Emas', stars: false, landscapeKey: 'canyon' },
       sunset: { cls: 'theme-sunset', icon: '🌅', label: 'Senja Arena', stars: true, landscapeKey: 'volcano' },
-      night: { cls: 'theme-night', icon: '🌙', label: 'Night Arena', stars: true, landscapeKey: 'skycastle' }
+      night: { cls: 'theme-night', icon: '🌙', label: 'Night Arena', stars: true, landscapeKey: 'galaxy' }
     };
 
     function applyBackgroundAndStars(clsName, showStars, iconText, labelText, landscapeKey) {
       document.body.classList.remove(
         'theme-morning', 'theme-afternoon', 'theme-sunset', 'theme-night',
-        'theme-map-forest', 'theme-map-crystal', 'theme-map-canyon', 'theme-map-volcano', 'theme-map-skycastle'
+        'theme-map-forest', 'theme-map-crystal', 'theme-map-canyon', 'theme-map-volcano',
+        'theme-map-skycastle', 'theme-map-ocean', 'theme-map-glacier', 'theme-map-galaxy',
+        'theme-map-goldcity', 'theme-map-sanctuary'
       );
       document.body.classList.add(clsName);
 
@@ -1040,7 +1185,7 @@
       if (showStars) {
         if (!starField.dataset.built) {
           let html = '';
-          for (let i = 0; i < 36; i++) {
+          for (let i = 0; i < 42; i++) {
             const left = (Math.random() * 98).toFixed(1);
             const top = (Math.random() * 55).toFixed(1);
             const size = (Math.random() * 3 + 2).toFixed(1);
@@ -1057,7 +1202,8 @@
     }
 
     function renderAdventureMap(totalScore) {
-      const realStageIdx = Math.min(EXPEDITION_STAGES.length - 1, Math.floor(totalScore / QUEST_STEP_PTS));
+      const totalRegions = EXPEDITION_STAGES.length;
+      const realStageIdx = Math.min(totalRegions - 1, Math.floor(totalScore / QUEST_STEP_PTS));
       const activeStageIdx = previewMapStage !== null ? previewMapStage : realStageIdx;
       const activeRegion = EXPEDITION_STAGES[activeStageIdx];
       const realRegion = EXPEDITION_STAGES[realStageIdx];
@@ -1079,7 +1225,7 @@
       regionBadge.className = `px-2.5 py-0.5 rounded-full font-extrabold text-[11px] truncate ${activeRegion.badgeCls}`;
       regionBadge.textContent = previewMapStage !== null
         ? `👁️ Pratinjau: ${activeRegion.icon} ${activeRegion.name}`
-        : `${realRegion.icon} ${realRegion.name} (Wilayah ${realStageIdx + 1}/5)`;
+        : `${realRegion.icon} ${realRegion.name} (Wilayah ${realStageIdx + 1}/${totalRegions})`;
 
       const resetBtn = document.getElementById('btnResetMapPreview');
       if (previewMapStage !== null) {
@@ -1089,18 +1235,18 @@
       }
 
       const nextHint = document.getElementById('mapNextMilestoneHint');
-      if (realStageIdx < EXPEDITION_STAGES.length - 1) {
+      if (realStageIdx < totalRegions - 1) {
         const nextReg = EXPEDITION_STAGES[realStageIdx + 1];
         const remaining = Math.max(0, nextReg.minPts - totalScore);
         nextHint.textContent = `Kurang ${formatNumber(remaining)} pts menuju ${nextReg.icon} ${nextReg.shortName}`;
       } else {
-        nextHint.textContent = `🏆 Semua Wilayah Ekspedisi Telah Dicapai!`;
+        nextHint.textContent = `✨ Seluruh 10 Wilayah Ekspedisi Telah Dicapai!`;
       }
 
-      const maxMapPts = EXPEDITION_STAGES[EXPEDITION_STAGES.length - 1].minPts;
+      const maxMapPts = EXPEDITION_STAGES[totalRegions - 1].minPts;
       const routePct = previewMapStage !== null
-        ? (previewMapStage / (EXPEDITION_STAGES.length - 1)) * 100
-        : Math.min(100, Math.max(3, (totalScore / maxMapPts) * 100));
+        ? (previewMapStage / (totalRegions - 1)) * 100
+        : Math.min(100, Math.max(2, (totalScore / maxMapPts) * 100));
 
       document.getElementById('mapRouteFill').style.width = `${routePct}%`;
       document.getElementById('mapAirshipMarker').style.left = `${routePct}%`;
@@ -1112,8 +1258,8 @@
         return `
           <button type="button" onclick="previewExpeditionStage(${idx})"
             title="Klik untuk melihat suasana ${st.name} (${formatNumber(st.minPts)} pts)"
-            class="flex flex-col items-center group focus:outline-none">
-            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-sm sm:text-base border-2 transition ${
+            class="flex flex-col items-center group focus:outline-none min-w-0">
+            <span class="w-5 h-5 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[11px] sm:text-sm border-2 transition ${
               isCurrent
                 ? 'bg-amber-300 border-amber-600 scale-110 shadow-md'
                 : unlocked
@@ -1122,13 +1268,13 @@
             }">
               ${st.icon}
             </span>
-            <span class="mt-0.5 font-display font-bold text-[10px] sm:text-[11px] truncate max-w-full ${
+            <span class="mt-0.5 font-display font-bold text-[8px] sm:text-[10px] truncate max-w-full ${
               isCurrent ? 'text-indigo-700' : unlocked ? 'text-slate-800' : 'text-slate-400'
             }">
               ${st.shortName}
             </span>
-            <span class="text-[9px] font-bold text-slate-400 hidden sm:inline">
-              ${formatNumber(st.minPts)} pts
+            <span class="text-[8px] font-bold text-slate-400 hidden lg:inline">
+              ${formatNumber(st.minPts)}
             </span>
           </button>
         `;
@@ -1142,7 +1288,7 @@
     };
 
     // =========================================================================
-    // KRONIK DUNIA PERMAINAN (CERITA PANJANG DRAMATIS + PANGGUNG ANIMASI KARAKTER)
+    // KRONIK DUNIA PERMAINAN (8 BAB CERITA DRAMATIS + PANGGUNG ANIMASI KARAKTER)
     // =========================================================================
     function renderStoryActorChip(player, animClass, badgeEmoji = '', borderCls = 'border-amber-300', sizeCls = 'w-16 h-16 sm:w-20 sm:h-20') {
       if (!player) return '';
@@ -1167,9 +1313,10 @@
     function buildWorldStoryChapters(sorted) {
       const totalScore = sorted.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
       const questLevel = Math.floor(totalScore / QUEST_STEP_PTS);
-      const regionIdx = Math.min(EXPEDITION_STAGES.length - 1, questLevel);
+      const totalRegions = EXPEDITION_STAGES.length;
+      const regionIdx = Math.min(totalRegions - 1, questLevel);
       const region = EXPEDITION_STAGES[regionIdx];
-      const nextRegion = EXPEDITION_STAGES[Math.min(EXPEDITION_STAGES.length - 1, regionIdx + 1)];
+      const nextRegion = EXPEDITION_STAGES[Math.min(totalRegions - 1, regionIdx + 1)];
       const nextTarget = (questLevel + 1) * QUEST_STEP_PTS;
       const remainingPts = Math.max(0, nextTarget - totalScore);
 
@@ -1186,9 +1333,9 @@
       // -----------------------------------------------------------------------
       const scouts = sorted.slice(0, 3);
       const ch1Scene = `
-        <div class="relative h-full min-h-[220px] rounded-2xl bg-gradient-to-br ${region.stageBg} border border-white/20 p-4 flex flex-col items-center justify-between overflow-hidden">
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br ${region.stageBg} border border-white/20 p-4 flex flex-col items-center justify-between overflow-hidden">
           <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-200 z-10">
-            <span>🎈 EKSPEDISI WILAYAH ${regionIdx + 1}/5</span>
+            <span>🎈 EKSPEDISI WILAYAH ${regionIdx + 1}/${totalRegions}</span>
             <span>${region.icon} ${region.shortName.toUpperCase()}</span>
           </div>
           <div class="relative z-10 flex items-end justify-center gap-4 sm:gap-6 my-2">
@@ -1206,9 +1353,9 @@
       const ch1Paragraphs = [
         `${region.lore}`,
         `Di bawah kibaran panji Kelas 6B, balon udara ekspedisi kini melayang mantap melintasi langit ${region.name}. Seluruh ${sorted.length} petualang bahu-membahu mengumpulkan cahaya skor dari setiap tantangan pelajaran untuk mengisi kristal energi peti harta karun.`,
-        remainingPts > 0
+        regionIdx < totalRegions - 1
           ? `Hingga detik ini, total kekuatan rombongan telah mencapai ${formatNumber(totalScore)} poin. Hanya dibutuhkan ${formatNumber(remainingPts)} poin lagi sebelum gembok peti raksasa terbuka dan membuka gerbang menuju ${nextRegion.name}!`
-          : `Seluruh gerbang wilayah telah ditembus dengan gemilang! Rombongan Kelas 6B kini berdiri di puncak kejayaan dunia petualangan.`
+          : `Seluruh 10 wilayah ekspedisi telah ditembus dengan gemilang! Rombongan Kelas 6B kini berdiri di Taman Cahaya Abadi sebagai legenda sejati.`
       ];
 
       const ch1 = {
@@ -1217,14 +1364,14 @@
         title: `Langkah Rombongan Menembus ${region.name}`,
         paragraphs: ch1Paragraphs,
         sceneHtml: ch1Scene,
-        highlight: `📍 Wilayah ${regionIdx + 1}/5 • ${region.name}`
+        highlight: `📍 Wilayah ${regionIdx + 1}/${totalRegions} • ${region.name}`
       };
 
       // -----------------------------------------------------------------------
       // BAB 2: SANG PENGUASA TAKHTA & PERSAINGAN PODIUM TOP 3
       // -----------------------------------------------------------------------
       const ch2Scene = `
-        <div class="relative h-full min-h-[220px] rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-amber-950 border border-amber-300/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-amber-950 border border-amber-300/40 p-4 flex flex-col items-center justify-between overflow-hidden">
           <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-300 z-10">
             <span>👑 SINGGASANA UTAMA</span>
             <span>PODIUM TOP 3</span>
@@ -1291,7 +1438,7 @@
           `Pertempuran kolosal ini hanya bisa dimenangkan melalui kekompakan seluruh kelas. Satu serangan lagi dapat meruntuhkan pertahanan ${currentBoss.name} dan menghadiahkan sorak kemenangan bagi semua!`
         ];
         ch3Scene = `
-          <div class="relative h-full min-h-[220px] rounded-2xl bg-gradient-to-br from-red-950 via-slate-900 to-orange-950 border border-rose-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-red-950 via-slate-900 to-orange-950 border border-rose-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
             <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-rose-300 z-10">
               <span>🐉 BOSS RAID AKTIF</span>
               <span>❤️ ${formatNumber(bossState.hp)} HP</span>
@@ -1327,7 +1474,7 @@
           `Siapa pun yang berhasil mencetak poin lebih dulu setelah ini akan langsung melesat meninggalkan lawannya di papan klasemen!`
         ];
         ch3Scene = `
-          <div class="relative h-full min-h-[220px] rounded-2xl bg-gradient-to-br from-rose-950 via-slate-900 to-indigo-950 border border-rose-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-rose-950 via-slate-900 to-indigo-950 border border-rose-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
             <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-300 z-10">
               <span>⚔️ ARENA DUEL SKOR KEMBAR</span>
               <span>${formatNumber(largestTie.score)} PTS</span>
@@ -1356,7 +1503,7 @@
           `Namun ketenangan ini hanyalah awal sebelum badai tantangan berikutnya dimulai. Begitu aba-aba guru berkumandang, setiap petualang siap melesat kembali!`
         ];
         ch3Scene = `
-          <div class="relative h-full min-h-[220px] rounded-2xl bg-gradient-to-br from-sky-950 via-slate-900 to-emerald-950 border border-sky-300/30 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-sky-950 via-slate-900 to-emerald-950 border border-sky-300/30 p-4 flex flex-col items-center justify-between overflow-hidden">
             <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-sky-300 z-10">
               <span>🛡️ KAMP LATIHAN ARENA</span>
               <span>SIAP BERTANDING</span>
@@ -1389,7 +1536,7 @@
       // -----------------------------------------------------------------------
       const runners = hotPlayers.length > 0 ? hotPlayers.slice(0, 3) : sorted.slice(7, 10);
       const ch4Scene = `
-        <div class="relative h-full min-h-[220px] rounded-2xl bg-gradient-to-br from-orange-950 via-amber-900 to-slate-900 border border-amber-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-orange-950 via-amber-900 to-slate-900 border border-amber-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
           <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-300 z-10">
             <span>🔥 GELORA PENANTANG 6B</span>
             <span>KEJAR TOP 7!</span>
@@ -1432,7 +1579,160 @@
         highlight: hotNames.length > 0 ? `🔥 On Fire: ${hotNames.join(', ')}` : `🚀 ${sorted.length} Petualang Aktif`
       };
 
-      return [ch1, ch2, ch3, ch4];
+      // -----------------------------------------------------------------------
+      // BAB 5: LEGENDA PUSAKA & BUTIK KOSTUM KELAS 6B
+      // -----------------------------------------------------------------------
+      const equippedList = sorted.filter(p => equippedCostumes[p.id] && equippedCostumes[p.id] !== 'none');
+      const showcaseHeroes = equippedList.length > 0 ? equippedList.slice(0, 3) : sorted.slice(0, 3);
+      const ch5Scene = `
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-emerald-950 via-teal-900 to-indigo-950 border border-emerald-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-emerald-300 z-10">
+            <span>🛍️ BALAI PUSAKA & KOSTUM</span>
+            <span>20 KOLEKSI LANGKA</span>
+          </div>
+          <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-5 my-2">
+            ${showcaseHeroes.length > 0
+              ? showcaseHeroes.map(p => renderStoryActorChip(p, 'story-hero-float', '✨', 'border-emerald-400', 'w-16 h-16 sm:w-20 sm:h-20')).join('')
+              : '<div class="story-hero-float text-6xl">⚔️</div>'
+            }
+          </div>
+          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-emerald-300/25 text-center text-[11px] font-bold text-emerald-200 z-10">
+            🛡️ ${equippedList.length} Petualang telah mengenakan pusaka & kostum khusus!
+          </div>
+        </div>
+      `;
+
+      const championName = top1 ? top1.name.split(' ')[0] : 'Para petualang';
+      const highestUnlockedCount = top1
+        ? COSTUME_ITEMS.filter(c => (Number(top1.score) || 0) >= c.minScore).length
+        : 2;
+
+      const ch5 = {
+        tag: `BAB 5 • LEGENDA PUSAKA & KOSTUM`,
+        icon: '⚔️',
+        title: 'Cahaya Pusaka dari Butik Petualang',
+        paragraphs: [
+          `Di sudut timur alun-alun arena berdiri Butik Kostum & Pusaka yang dijaga oleh para pandai besi cahaya. Dua puluh artefak legendaris—mulai dari Tunas Juara hingga Mahkota Semesta—hanya mau tunduk kepada pemilik skor yang memenuhi syarat kehormatan.`,
+          `Hingga saat ini, ${championName} telah membuka segel ${highestUnlockedCount} dari 20 koleksi pusaka arena! Sementara itu, tercatat ${equippedList.length} petualang telah mengenakan kostum, senjata, maupun aura kebanggaan mereka di panggung utama.`,
+          `Setiap murid dapat memilih dan memasang pusaka yang telah terbuka kapan saja tanpa mengurangi poin klasemen. Semakin tinggi skormu, semakin terang pula aura legendaris yang menyelimuti karaktermu!`
+        ],
+        sceneHtml: ch5Scene,
+        highlight: `🛍️ ${highestUnlockedCount}/20 Pusaka Terbuka`
+      };
+
+      // -----------------------------------------------------------------------
+      // BAB 6: RAMALAN LANGIT & MISI MENUJU TAMAN CAHAYA ABADI
+      // -----------------------------------------------------------------------
+      const finalTarget = EXPEDITION_STAGES[EXPEDITION_STAGES.length - 1].minPts;
+      const distToFinal = Math.max(0, finalTarget - totalScore);
+      const topTierName = top1 ? getTierInfo(top1.score).label : '🌱 Petualang Pemula';
+      const ch6Scene = `
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-fuchsia-950 via-purple-950 to-slate-950 border border-fuchsia-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-fuchsia-300 z-10">
+            <span>🌌 TAKDIR BINTANG 6B</span>
+            <span>14 TINGKAT GELAR</span>
+          </div>
+          <div class="relative z-10 flex items-center justify-center gap-4 my-2">
+            <div class="story-hero-float text-5xl sm:text-6xl select-none">🌌</div>
+            ${top1 ? renderStoryActorChip(top1, 'story-hero-float', '🔱', 'border-fuchsia-400', 'w-18 h-18 sm:w-20 sm:h-20') : ''}
+            <div class="story-hero-float text-5xl sm:text-6xl select-none">🏆</div>
+          </div>
+          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-fuchsia-300/25 text-center text-[11px] font-bold text-fuchsia-200 z-10">
+            ${distToFinal > 0 ? `🌠 Kurang ${formatNumber(distToFinal)} pts menuju Taman Cahaya Abadi!` : '✨ Taman Cahaya Abadi Telah Tercapai!'}
+          </div>
+        </div>
+      `;
+
+      const ch6 = {
+        tag: `BAB 6 • RAMALAN LANGIT & TAKDIR CAKRAWALA`,
+        icon: '🌌',
+        title: 'Menuju Taman Cahaya & Gelar Penjelajah Semesta',
+        paragraphs: [
+          `Kitab kuno Kelas 6B mencatat empat belas tingkatan gelar kehormatan—dari Petualang Pemula hingga puncak tertinggi Penjelajah Semesta 6B di angka 15.000 poin. Saat ini, gelar tertinggi yang berhasil diraih di kelas adalah ${topTierName}.`,
+          distToFinal > 0
+            ? `Di ujung peta ekspedisi kesepuluh, Taman Cahaya Abadi memancarkan sinar zamrud keemasan dari kejauhan. Rombongan Kelas 6B hanya terpaut ${formatNumber(distToFinal)} poin lagi untuk menuntaskan seluruh perjalanan epik ini bersama-sama!`
+            : `Ramalan langit telah tergenapi! Seluruh anggota Kelas 6B berhasil menembus Taman Cahaya Abadi dan mencatatkan sejarah yang tidak akan pernah terlupakan!`,
+          `Teruslah belajar dengan penuh semangat, bantu temanmu, dan jadilah bagian dari sejarah emas petualangan Kelas 6B!`
+        ],
+        sceneHtml: ch6Scene,
+        highlight: `🔱 Puncak Gelar • 14 Tingkatan`
+      };
+
+      // -----------------------------------------------------------------------
+      // BAB 7 (BARU): JEJAK PARA PENJELAJAH & PEJUANG KEBANGKITAN
+      // -----------------------------------------------------------------------
+      const climbers = sorted.filter(p => (rankChanges[p.id] || 0) > 0);
+      const climberHeroes = climbers.length > 0 ? climbers.slice(0, 3) : sorted.slice(4, 7);
+      const ch7Scene = `
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-sky-950 via-indigo-950 to-teal-950 border border-sky-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-sky-300 z-10">
+            <span>📈 JEJAK KEBANGKITAN</span>
+            <span>LANGKAH PASTI</span>
+          </div>
+          <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-5 my-2">
+            ${climberHeroes.length > 0
+              ? climberHeroes.map(p => renderStoryActorChip(p, 'story-march', '🚀', 'border-sky-400', 'w-16 h-16 sm:w-20 sm:h-20')).join('')
+              : '<div class="story-march text-6xl">🧭</div>'
+            }
+          </div>
+          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-sky-300/25 text-center text-[11px] font-bold text-sky-200 z-10">
+            🌟 Setiap langkah kecil hari ini adalah lompatan besar esok hari!
+          </div>
+        </div>
+      `;
+
+      const ch7 = {
+        tag: `BAB 7 • JEJAK PARA PEJUANG KEBANGKITAN`,
+        icon: '🧭',
+        title: 'Tidak Ada Langkah yang Sia-Sia di Arena 6B',
+        paragraphs: [
+          `Di balik gemerlap panggung utama, tersimpan kisah ketekunan para penjelajah yang terus melangkah perlahan namun pasti. Di Arena Kelas 6B, kemenangan sejati bukan hanya milik mereka yang berada di puncak, melainkan setiap siswa yang berani memperbaiki diri setiap hari.`,
+          climbers.length > 0
+            ? `Sorotan khusus hari ini tertuju pada ${climbers.map(c => c.name.split(' ')[0]).join(', ')} yang baru saja berhasil merangkak naik menembus peringkat di atasnya berkat kerja keras dan ketelitian!`
+            : `Para penjaga gerbang tengah seperti ${sorted[4] ? sorted[4].name.split(' ')[0] : 'para ksatria muda'} terus menjaga ritme belajar mereka, membuktikan bahwa konsistensi adalah kunci utama untuk menaklukkan tantangan tersulit.`,
+          `Ingatlah pesan para tetua arena: siapa pun yang hari ini berada di barisan belakang, besok bisa melesat ke barisan terdepan selama tidak pernah berhenti mencoba!`
+        ],
+        sceneHtml: ch7Scene,
+        highlight: `🧭 Semangat Pantang Menyerah`
+      };
+
+      // -----------------------------------------------------------------------
+      // BAB 8 (BARU): SUMPAH PERSAUDARAAN & KEBERSAMAAN KELAS 6B
+      // -----------------------------------------------------------------------
+      const fellowship = [sorted[0], sorted[Math.floor(sorted.length / 2)], sorted[sorted.length - 1]].filter(Boolean);
+      const uniqueFellowship = Array.from(new Map(fellowship.map(item => [item.id, item])).values());
+      const ch8Scene = `
+        <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-amber-950 via-rose-950 to-indigo-950 border border-amber-300/40 p-4 flex flex-col items-center justify-between overflow-hidden">
+          <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-300 z-10">
+            <span>🤝 SATU KELUARGA BESAR</span>
+            <span>KELAS 6B BERSATU</span>
+          </div>
+          <div class="relative z-10 flex items-center justify-center gap-3 sm:gap-5 my-2">
+            ${uniqueFellowship.length > 0
+              ? uniqueFellowship.map(p => renderStoryActorChip(p, 'story-hero-float', '🤝', 'border-amber-300', 'w-16 h-16 sm:w-20 sm:h-20')).join('')
+              : '<div class="story-hero-float text-6xl">🤝</div>'
+            }
+          </div>
+          <div class="w-full px-3 py-1.5 rounded-xl bg-black/45 border border-amber-300/25 text-center text-[11px] font-bold text-amber-200 z-10">
+            💛 Bersama kita kuat, bersama kita meraih bintang!
+          </div>
+        </div>
+      `;
+
+      const ch8 = {
+        tag: `BAB 8 • SUMPAH PERSAUDARAAN KELAS 6B`,
+        icon: '🤝',
+        title: 'Satu Tim, Satu Semangat, Satu Keluarga 6B',
+        paragraphs: [
+          `Ketika senja turun menyelimuti alun-alun arena, seluruh petualang dari peringkat pertama hingga terakhir berkumpul mengelilingi api unggun persahabatan. Tidak ada sekat di antara mereka, sebab setiap poin yang diraih satu siswa ikut menyalakan lentera ekspedisi bagi seluruh kelas.`,
+          `Di sinilah arti sesungguhnya dari petualangan Kelas 6B: saling menyemangati saat teman kesulitan, bertepuk tangan tulus saat teman meraih prestasi, serta menjaga kejujuran dan akhlak mulia di setiap langkah.`,
+          `Mari terus ukir kenangan terindah di tahun terakhir sekolah dasar ini. Jadilah generasi pemberani, santun, dan gemar berbagi ilmu di mana pun kalian berada!`
+        ],
+        sceneHtml: ch8Scene,
+        highlight: `🤝 Persaudaraan & Akhlak Mulia`
+      };
+
+      return [ch1, ch2, ch3, ch4, ch5, ch6, ch7, ch8];
     }
 
     function renderWorldStory(sorted) {
@@ -1496,7 +1796,7 @@
     }
 
     function updateStoryIndicators() {
-      const total = currentStoryChapters.length || 4;
+      const total = currentStoryChapters.length || 8;
       const ind = document.getElementById('storyChapterIndicator');
       if (ind) ind.textContent = `Bab ${currentStoryIndex + 1} / ${total}`;
 
@@ -1519,7 +1819,7 @@
     };
 
     // =========================================================================
-    // A. STOK KOSTUM, SENJATA & AKSESORIS KARAKTER (16 KOLEKSI)
+    // A. STOK KOSTUM, SENJATA & AKSESORIS KARAKTER (20 KOLEKSI)
     // =========================================================================
     const COSTUME_ITEMS = [
       { id: 'none', name: 'Polos Asli', icon: '✨', minScore: 0, badgeIcon: '', auraCls: '' },
@@ -1529,7 +1829,7 @@
       { id: 'cool', name: 'Kacamata Kece', icon: '🕶️', minScore: 250, badgeIcon: '🕶️', auraCls: '' },
       { id: 'helmet', name: 'Helm Ksatria', icon: '⛑️', minScore: 350, badgeIcon: '⛑️', auraCls: '' },
       { id: 'coat', name: 'Jubah Penjelajah', icon: '🧥', minScore: 450, badgeIcon: '🧥', auraCls: '' },
-      { id: 'wizard', name: 'Topi Penyihir', icon: '🧙‍♂️', minScore: 600, badgeIcon: '🧙‍♂️', auraCls: '' },
+      { id: 'wizard', name: 'Topi Cendekia', icon: '🧙‍♂️', minScore: 600, badgeIcon: '🧙‍♂️', auraCls: '' },
       { id: 'sword', name: 'Pedang Cahaya', icon: '⚔️', minScore: 750, badgeIcon: '⚔️', auraCls: '' },
       { id: 'shield', name: 'Perisai Emas', icon: '🛡️', minScore: 900, badgeIcon: '🛡️', auraCls: '' },
       { id: 'lightning', name: 'Aura Petir', icon: '⚡', minScore: 1050, badgeIcon: '⚡', auraCls: 'costume-aura-lightning' },
@@ -1537,7 +1837,11 @@
       { id: 'wings', name: 'Sayap Langit', icon: '🪽', minScore: 1550, badgeIcon: '🪽', auraCls: '' },
       { id: 'galaxy', name: 'Aura Galaksi', icon: '🌌', minScore: 1800, badgeIcon: '🌌', auraCls: 'costume-aura-galaxy' },
       { id: 'emperor', name: 'Mahkota Kaisar', icon: '👑', minScore: 2200, badgeIcon: '👑', auraCls: 'costume-aura-fire' },
-      { id: 'dragon', name: 'Naga Legenda', icon: '🐉', minScore: 2800, badgeIcon: '🐉', auraCls: 'costume-aura-dragon' }
+      { id: 'dragon', name: 'Naga Legenda', icon: '🐉', minScore: 2800, badgeIcon: '🐉', auraCls: 'costume-aura-dragon' },
+      { id: 'starwand', name: 'Tongkat Bintang', icon: '🪄', minScore: 3500, badgeIcon: '🪄', auraCls: 'costume-aura-lightning' },
+      { id: 'crystalarmor', name: 'Zirah Kristal', icon: '💎', minScore: 4200, badgeIcon: '💎', auraCls: 'costume-aura-galaxy' },
+      { id: 'horizoncloak', name: 'Jubah Cakrawala', icon: '🌠', minScore: 5000, badgeIcon: '🌠', auraCls: 'costume-aura-dragon' },
+      { id: 'universecrest', name: 'Mahkota Semesta', icon: '🏆', minScore: 6000, badgeIcon: '🏆', auraCls: 'costume-aura-fire' }
     ];
 
     let equippedCostumes = {};
@@ -1631,13 +1935,19 @@
     };
 
     // =========================================================================
-    // B. TANTANGAN KILAT / BOSS BATTLE KELAS ("SERANGAN MONSTER UJIAN")
+    // B. TANTANGAN KILAT / BOSS BATTLE KELAS (10 MONSTER RAKSASA)
     // =========================================================================
     const BOSS_ROSTER = [
       { name: 'Naga Matematika Purba', icon: '🐉', maxHp: 300 },
       { name: 'Raksasa Sains Galaksi', icon: '👾', maxHp: 500 },
       { name: 'Golem Batu Pengetahuan', icon: '🗿', maxHp: 750 },
-      { name: 'Sphinx Penjaga Ujian', icon: '🦁', maxHp: 1000 }
+      { name: 'Sphinx Penjaga Ujian', icon: '🦁', maxHp: 1000 },
+      { name: 'Kraken Samudra Dalam', icon: '🐙', maxHp: 1300 },
+      { name: 'Phoenix Api Abadi', icon: '🦅', maxHp: 1600 },
+      { name: 'Titan Es Kuno', icon: '❄️', maxHp: 2000 },
+      { name: 'Kaisar Naga Kosmik', icon: '🌌', maxHp: 2500 },
+      { name: 'Leviathan Awan Petir', icon: '⛈️', maxHp: 3000 },
+      { name: 'Naga Kristal Cakrawala', icon: '💎', maxHp: 3600 }
     ];
 
     let bossState = {
@@ -1701,6 +2011,7 @@
           bossState.hp = nextBoss.maxHp;
           statusBadge.textContent = 'Monster baru muncul! Kumpulkan poin untuk menyerang!';
           updateBossUI();
+          renderWorldStory(sortPlayers(players));
         }, 3500);
       } else {
         statusBadge.textContent = `Serangan masuk -${formatNumber(damageAmount)} HP dari ${attackerName}!`;
@@ -1708,18 +2019,78 @@
     }
 
     // =========================================================================
-    // C. 8 TINGKATAN TITEL / GELAR PETUALANG OTOMATIS
+    // C. 14 TINGKATAN TITEL / GELAR PETUALANG OTOMATIS (TANPA DEWA / MAHARAJA)
     // =========================================================================
     function getTierInfo(score) {
       const s = Number(score) || 0;
+      if (s >= 15000) {
+        return {
+          level: 14,
+          label: '💎 Penjelajah Semesta 6B',
+          cls: 'bg-gradient-to-r from-amber-400 via-rose-500 to-fuchsia-600 text-white',
+          frame: 'frame-cosmic',
+          nextLabel: 'Gelar Tertinggi Penjelajah Semesta 6B Tercapai!',
+          pct: 100
+        };
+      }
+      if (s >= 13000) {
+        return {
+          level: 13,
+          label: '🌠 Penjaga Cakrawala',
+          cls: 'bg-gradient-to-r from-teal-500 via-emerald-600 to-cyan-600 text-white',
+          frame: 'frame-cosmic',
+          nextLabel: `Kurang ${(15000 - s).toLocaleString('id-ID')} pts ke Penjelajah Semesta`,
+          pct: Math.round(((s - 13000) / 2000) * 100)
+        };
+      }
+      if (s >= 11000) {
+        return {
+          level: 12,
+          label: '🏆 Sultan Legenda Abadi',
+          cls: 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-600 text-white',
+          frame: 'frame-cosmic',
+          nextLabel: `Kurang ${(13000 - s).toLocaleString('id-ID')} pts ke Penjaga Cakrawala`,
+          pct: Math.round(((s - 11000) / 2000) * 100)
+        };
+      }
+      if (s >= 9000) {
+        return {
+          level: 11,
+          label: '🌌 Penguasa Galaksi',
+          cls: 'bg-gradient-to-r from-purple-600 via-fuchsia-600 to-pink-500 text-white',
+          frame: 'frame-cosmic',
+          nextLabel: `Kurang ${(11000 - s).toLocaleString('id-ID')} pts ke Sultan Legenda Abadi`,
+          pct: Math.round(((s - 9000) / 2000) * 100)
+        };
+      }
+      if (s >= 7200) {
+        return {
+          level: 10,
+          label: '🔱 Laksamana Arena 6B',
+          cls: 'bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-700 text-white',
+          frame: 'frame-emperor',
+          nextLabel: `Kurang ${(9000 - s).toLocaleString('id-ID')} pts ke Penguasa Galaksi`,
+          pct: Math.round(((s - 7200) / 1800) * 100)
+        };
+      }
+      if (s >= 5500) {
+        return {
+          level: 9,
+          label: '☄️ Penakluk Bintang',
+          cls: 'bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white',
+          frame: 'frame-emperor',
+          nextLabel: `Kurang ${(7200 - s).toLocaleString('id-ID')} pts ke Laksamana Arena 6B`,
+          pct: Math.round(((s - 5500) / 1700) * 100)
+        };
+      }
       if (s >= 4000) {
         return {
           level: 8,
           label: '🌟 Kaisar Abadi 6B',
           cls: 'bg-gradient-to-r from-rose-500 via-amber-500 to-yellow-400 text-white',
           frame: 'frame-emperor',
-          nextLabel: 'Gelar Tertinggi Kaisar Abadi Tercapai!',
-          pct: 100
+          nextLabel: `Kurang ${(5500 - s).toLocaleString('id-ID')} pts ke Penakluk Bintang`,
+          pct: Math.round(((s - 4000) / 1500) * 100)
         };
       }
       if (s >= 2800) {
