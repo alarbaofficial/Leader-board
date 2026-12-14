@@ -81,6 +81,29 @@
     }
     .crystal-glow { animation: crystalShimmer 2.8s ease-in-out infinite; }
 
+    /* ANIMASI PANORAMA PEMANDANGAN ALAM */
+    @keyframes panoramaFloatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+    @keyframes panoramaBirdGlide {
+      0% { transform: translateX(-30px) translateY(0px); }
+      50% { transform: translateX(18px) translateY(-7px); }
+      100% { transform: translateX(-30px) translateY(0px); }
+    }
+    @keyframes auroraWave {
+      0%, 100% { opacity: 0.45; transform: skewX(-6deg) scaleY(0.95); }
+      50% { opacity: 0.9; transform: skewX(6deg) scaleY(1.06); }
+    }
+    @keyframes sunRaySpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    .pano-float { animation: panoramaFloatSlow 4s ease-in-out infinite; }
+    .pano-bird { animation: panoramaBirdGlide 6s ease-in-out infinite; }
+    .pano-aurora { animation: auroraWave 5s ease-in-out infinite; }
+    .pano-sun-rays { transform-origin: center; animation: sunRaySpin 38s linear infinite; }
+
     /* BINTANG & PARTIKEL LATAR */
     @keyframes starTwinkle {
       0%, 100% { opacity: 0.25; transform: scale(0.85); }
@@ -682,8 +705,52 @@
 
   </div>
 
+  <!-- PANORAMA SUASANA PEMANDANGAN WILAYAH AKTIF (TEPAT SEBELUM KRONIK DUNIA PETUALANG) -->
+  <section id="regionPanoramaSection" class="relative z-10 w-full mt-2 bg-gradient-to-b from-slate-900/95 via-slate-950 to-slate-950 border-t-4 border-emerald-400 text-white shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-4">
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-4">
+        <div class="flex items-center gap-3">
+          <span id="panoRegionIcon" class="w-11 h-11 rounded-2xl bg-emerald-400/20 border-2 border-emerald-300/60 flex items-center justify-center text-2xl shrink-0">🌲</span>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="panoRegionTag" class="px-2.5 py-0.5 rounded-full bg-emerald-500/30 border border-emerald-300/40 text-emerald-200 font-extrabold text-[11px] uppercase tracking-wider">
+                PANORAMA WILAYAH 1 / 10
+              </span>
+              <span id="panoSensoryChip" class="text-xs font-bold text-amber-200">
+                🍃 Udara Sejuk • Embun Pagi & Kicau Burung
+              </span>
+            </div>
+            <h2 id="panoRegionTitle" class="font-display text-xl sm:text-2xl font-bold text-white mt-0.5">
+              Suasana Alam Hutan Rimba Hijau
+            </h2>
+          </div>
+        </div>
+
+        <button id="btnSpeakPanorama" title="Dengarkan Gambaran Suasana Wilayah Ini" class="self-start md:self-auto px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95 flex items-center gap-1.5 shrink-0">
+          <span>🎧</span>
+          <span>Dengarkan Suasana</span>
+        </button>
+      </div>
+
+      <!-- Kanvas Panorama Pemandangan Indah -->
+      <div class="relative rounded-3xl overflow-hidden border-2 border-white/20 shadow-2xl">
+        <div id="panoArtCanvas" class="w-full h-56 sm:h-72 md:h-80 relative overflow-hidden"></div>
+
+        <!-- Lapisan Deskripsi Puitis di Bagian Bawah Panorama -->
+        <div class="relative bg-gradient-to-t from-slate-950 via-slate-950/95 to-slate-900/90 px-5 sm:px-7 py-4 sm:py-5 border-t border-white/15">
+          <p id="panoAtmosphereLead" class="font-display text-sm sm:text-base font-bold text-amber-300 mb-1.5">
+            ✨ Seolah berdiri langsung di tengah hamparan alam ini...
+          </p>
+          <p id="panoDescriptionText" class="text-sm sm:text-base text-slate-100/95 leading-relaxed">
+            Memuat gambaran suasana wilayah...
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- KRONIK DUNIA PERMAINAN PENUH LAYAR PALING BAWAH (GESER KE KANAN UNTUK LANJUT MEMBACA) -->
-  <section id="worldStorySection" class="relative z-10 w-full mt-2 bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950 border-t-4 border-amber-400 shadow-2xl text-white">
+  <section id="worldStorySection" class="relative z-10 w-full bg-gradient-to-b from-slate-950 via-indigo-950 to-slate-950 border-t-4 border-amber-400 shadow-2xl text-white">
     <div class="max-w-7xl mx-auto px-4 sm:px-8 pt-6 pb-8">
       <!-- Header Bab Cerita -->
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-5 pb-3 border-b border-white/15">
@@ -869,6 +936,7 @@
     let previewMapStage = null;
     let currentCardPlayerId = null;
     let currentLandscapeKey = '';
+    let currentPanoramaKey = '';
     let currentStoryIndex = 0;
     let currentStoryChapters = [];
 
@@ -1011,6 +1079,308 @@
       `
     };
 
+    // =========================================================================
+    // 0B. PANORAMA PEMANDANGAN INDAH BERRESOLUSI TINGGI UNTUK SETIAP WILAYAH
+    // =========================================================================
+    const PANORAMA_SCENES = {
+      forest: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyForest" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7"/>
+              <stop offset="52%" stop-color="#67e8f9"/>
+              <stop offset="100%" stop-color="#fef9c3"/>
+            </linearGradient>
+            <linearGradient id="riverForest" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8"/>
+              <stop offset="100%" stop-color="#0d9488"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skyForest)"/>
+          <!-- Matahari Pagi & Sinar Hangat -->
+          <circle cx="940" cy="78" r="42" fill="#fef08a" opacity="0.95"/>
+          <circle cx="940" cy="78" r="68" fill="#fef08a" opacity="0.28"/>
+          <g stroke="#fef9c3" stroke-width="2.5" opacity="0.35">
+            <line x1="940" y1="78" x2="520" y2="270"/>
+            <line x1="940" y1="78" x2="720" y2="290"/>
+            <line x1="940" y1="78" x2="1080" y2="280"/>
+          </g>
+          <!-- Kawanan Burung Terbang -->
+          <g class="pano-bird" fill="none" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" opacity="0.65">
+            <path d="M320 75 Q330 66 340 75 Q350 66 360 75"/>
+            <path d="M375 60 Q383 52 391 60 Q399 52 407 60"/>
+            <path d="M280 95 Q288 88 296 95 Q304 88 312 95"/>
+          </g>
+          <!-- Pegunungan Kabut Jauh -->
+          <path d="M0,210 Q210,115 440,185 T880,145 T1200,190 L1200,320 L0,320 Z" fill="#0f766e" opacity="0.5"/>
+          <path d="M0,235 Q310,165 640,215 T1200,195 L1200,320 L0,320 Z" fill="#047857" opacity="0.8"/>
+          <!-- Sungai Jernih Berkelok -->
+          <path d="M560,225 Q630,245 520,275 T440,320 L660,320 Q720,280 650,250 T595,225 Z" fill="url(#riverForest)" opacity="0.9"/>
+          <!-- Pepohonan Raksasa & Cemara Rimba -->
+          <g fill="#064e3b">
+            <polygon points="80,275 125,130 170,275"/>
+            <polygon points="92,215 125,95 158,215"/>
+            <polygon points="180,285 215,165 250,285"/>
+            <polygon points="990,280 1035,135 1080,280"/>
+            <polygon points="1002,220 1035,100 1068,220"/>
+            <polygon points="1100,290 1135,175 1170,290"/>
+          </g>
+          <!-- Padang Rumput Depan & Kunang-kunang Cahaya -->
+          <path d="M0,275 Q360,245 720,280 T1200,265 L1200,320 L0,320 Z" fill="#065f46"/>
+          <g class="crystal-glow" fill="#fef08a">
+            <circle cx="290" cy="230" r="4"/>
+            <circle cx="480" cy="210" r="3.5"/>
+            <circle cx="790" cy="225" r="4.5"/>
+            <circle cx="910" cy="240" r="3.5"/>
+          </g>
+        </svg>
+      `,
+      crystal: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyCrystal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e3a8a"/>
+              <stop offset="55%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#a5f3fc"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skyCrystal)"/>
+          <!-- Puncak Tebing Kristal Belakang -->
+          <polygon points="0,320 0,190 180,95 360,210 580,115 810,200 1030,85 1200,175 1200,320" fill="#1d4ed8" opacity="0.55"/>
+          <!-- Danau Pantulan Kristal -->
+          <ellipse cx="600" cy="295" rx="540" ry="38" fill="#67e8f9" opacity="0.55"/>
+          <!-- Pilar Kristal Raksasa Bercahaya -->
+          <g class="crystal-glow">
+            <polygon points="110,320 155,105 205,320" fill="#38bdf8"/>
+            <polygon points="155,105 205,320 175,320" fill="#bae6fd"/>
+            <polygon points="215,320 255,155 295,320" fill="#0ea5e9"/>
+            <polygon points="895,320 940,125 985,320" fill="#22d3ee"/>
+            <polygon points="940,125 985,320 960,320" fill="#e0f2fe"/>
+            <polygon points="1010,320 1060,90 1110,320" fill="#38bdf8"/>
+            <polygon points="540,320 575,180 610,320" fill="#7dd3fc" opacity="0.85"/>
+          </g>
+          <!-- Kilau Permata Melayang -->
+          <g class="pano-float" fill="#ffffff">
+            <polygon points="410,120 416,134 430,140 416,146 410,160 404,146 390,140 404,134"/>
+            <polygon points="780,95 785,106 796,111 785,116 780,127 775,116 764,111 775,106"/>
+          </g>
+        </svg>
+      `,
+      canyon: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyCanyon" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0284c7"/>
+              <stop offset="48%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#fef3c7"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skyCanyon)"/>
+          <circle cx="600" cy="125" r="54" fill="#fef08a" opacity="0.92"/>
+          <!-- Tebing Batu Berlapis Ngarai -->
+          <polygon points="0,320 0,130 140,130 175,90 330,90 375,165 490,165 530,240 0,240" fill="#b45309"/>
+          <polygon points="0,155 345,155 365,185 0,185" fill="#d97706" opacity="0.7"/>
+          <polygon points="690,240 735,160 855,160 895,85 1065,85 1105,135 1200,135 1200,320 690,320" fill="#92400e"/>
+          <polygon points="735,160 1120,160 1140,190 715,190" fill="#f59e0b" opacity="0.65"/>
+          <!-- Hamparan Bukti Pasir Keemasan -->
+          <path d="M0,245 Q340,195 680,250 T1200,225 L1200,320 L0,320 Z" fill="#d97706"/>
+          <path d="M0,275 Q460,235 920,280 T1200,260 L1200,320 L0,320 Z" fill="#b45309"/>
+          <!-- Kaktus Gurun -->
+          <g fill="#065f46">
+            <rect x="240" y="190" width="14" height="65" rx="7"/>
+            <rect x="224" y="208" width="16" height="9" rx="4"/>
+            <rect x="224" y="195" width="9" height="22" rx="4"/>
+            <rect x="960" y="185" width="14" height="70" rx="7"/>
+            <rect x="974" y="204" width="16" height="9" rx="4"/>
+            <rect x="981" y="190" width="9" height="23" rx="4"/>
+          </g>
+        </svg>
+      `,
+      volcano: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyVolcano" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0f172a"/>
+              <stop offset="50%" stop-color="#7f1d1d"/>
+              <stop offset="100%" stop-color="#ea580c"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skyVolcano)"/>
+          <!-- Bintang Malam & Kepulan Asap -->
+          <g fill="#fef9c3" opacity="0.75">
+            <circle cx="150" cy="45" r="2"/><circle cx="310" cy="65" r="2.5"/><circle cx="890" cy="40" r="2"/><circle cx="1060" cy="70" r="2.5"/>
+          </g>
+          <!-- Gunung Api Raksasa -->
+          <polygon points="180,320 520,85 680,85 1020,320" fill="#292524"/>
+          <polygon points="0,320 140,175 340,320" fill="#1c1917"/>
+          <polygon points="860,320 1050,165 1200,320" fill="#1c1917"/>
+          <!-- Aliran Lava Menyala -->
+          <g class="lava-glow">
+            <polygon points="520,85 680,85 710,145 660,130 635,195 600,140 565,205 540,135 495,150" fill="#f97316"/>
+            <polygon points="545,85 655,85 668,120 625,112 600,160 575,112 532,122" fill="#fde047"/>
+            <path d="M0,285 Q300,255 600,285 T1200,270 L1200,320 L0,320 Z" fill="#dc2626"/>
+          </g>
+        </svg>
+      `,
+      skycastle: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyCastle" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#312e81"/>
+              <stop offset="52%" stop-color="#7c3aed"/>
+              <stop offset="100%" stop-color="#fde68a"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skyCastle)"/>
+          <!-- Kastil Megah di Atas Awan -->
+          <g class="pano-float">
+            <rect x="470" y="125" width="42" height="115" fill="#f8fafc"/>
+            <polygon points="464,125 491,75 518,125" fill="#f59e0b"/>
+            <rect x="520" y="145" width="160" height="95" fill="#e2e8f0"/>
+            <rect x="572" y="95" width="56" height="145" fill="#ffffff"/>
+            <polygon points="564,95 600,38 636,95" fill="#facc15"/>
+            <rect x="688" y="125" width="42" height="115" fill="#f8fafc"/>
+            <polygon points="682,125 709,75 736,125" fill="#f59e0b"/>
+            <!-- Jendela Bercahaya -->
+            <rect x="592" y="125" width="16" height="26" rx="8" fill="#fef08a"/>
+            <rect x="484" y="150" width="14" height="22" rx="7" fill="#fef08a"/>
+            <rect x="702" y="150" width="14" height="22" rx="7" fill="#fef08a"/>
+          </g>
+          <!-- Lautan Awan Lembut -->
+          <path d="M0,255 Q160,205 330,245 Q510,195 690,245 Q880,200 1050,245 Q1130,220 1200,245 L1200,320 L0,320 Z" fill="#ffffff" opacity="0.92"/>
+          <path d="M0,280 Q280,245 580,280 T1200,265 L1200,320 L0,320 Z" fill="#fef3c7"/>
+        </svg>
+      `,
+      ocean: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyOcean" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#0c4a6e"/>
+              <stop offset="50%" stop-color="#0284c7"/>
+              <stop offset="100%" stop-color="#2dd4bf"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skyOcean)"/>
+          <!-- Sinar Cahaya Menembus Air -->
+          <g fill="#bae6fd" opacity="0.18">
+            <polygon points="320,0 410,0 560,320 220,320"/>
+            <polygon points="740,0 840,0 980,320 650,320"/>
+          </g>
+          <!-- Terumbu Karang & Mutiara Bercahaya -->
+          <path d="M0,245 Q240,205 480,245 T960,245 T1200,235 L1200,320 L0,320 Z" fill="#0f766e"/>
+          <path d="M0,275 Q320,240 640,275 T1200,260 L1200,320 L0,320 Z" fill="#115e59"/>
+          <!-- Kerang Raksasa dengan Mutiara -->
+          <g class="crystal-glow">
+            <path d="M555,260 Q600,215 645,260 Z" fill="#f472b6"/>
+            <circle cx="600" cy="248" r="14" fill="#fef9c3"/>
+          </g>
+          <!-- Gelembung Udara Naik -->
+          <g class="pano-float" fill="none" stroke="#e0f2fe" stroke-width="2" opacity="0.8">
+            <circle cx="240" cy="180" r="10"/><circle cx="265" cy="135" r="6"/><circle cx="920" cy="165" r="12"/><circle cx="890" cy="115" r="7"/>
+          </g>
+        </svg>
+      `,
+      glacier: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyGlacier" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#1e3a8a"/>
+              <stop offset="55%" stop-color="#3b82f6"/>
+              <stop offset="100%" stop-color="#e0f2fe"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skyGlacier)"/>
+          <!-- Aurora Kutub -->
+          <path class="pano-aurora" d="M0,95 Q300,35 600,90 T1200,65 L1200,130 Q900,155 600,125 T0,145 Z" fill="#5eead4" opacity="0.45"/>
+          <!-- Puncak Gunung Es Raksasa -->
+          <polygon points="0,320 0,210 220,75 450,225 680,95 940,220 1120,85 1200,155 1200,320" fill="#bfdbfe"/>
+          <polygon points="220,75 310,225 130,225" fill="#ffffff"/>
+          <polygon points="680,95 785,225 575,225" fill="#ffffff"/>
+          <polygon points="1120,85 1195,225 1035,225" fill="#ffffff"/>
+          <!-- Dataran Salju -->
+          <path d="M0,255 Q420,220 840,255 T1200,240 L1200,320 L0,320 Z" fill="#eff6ff"/>
+        </svg>
+      `,
+      galaxy: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyGalaxy" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#090d16"/>
+              <stop offset="50%" stop-color="#3b0764"/>
+              <stop offset="100%" stop-color="#831843"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skyGalaxy)"/>
+          <!-- Nebula & Planet Bercincin -->
+          <ellipse cx="600" cy="145" rx="340" ry="75" fill="#c084fc" opacity="0.22"/>
+          <g class="pano-float">
+            <circle cx="880" cy="110" r="44" fill="#38bdf8"/>
+            <ellipse cx="880" cy="110" rx="82" ry="18" fill="none" stroke="#facc15" stroke-width="5"/>
+            <circle cx="290" cy="95" r="26" fill="#f472b6"/>
+          </g>
+          <!-- Bintang & Komet -->
+          <g fill="#fef9c3">
+            <circle cx="140" cy="55" r="2.5"/><circle cx="460" cy="45" r="3"/><circle cx="650" cy="70" r="2"/><circle cx="1070" cy="55" r="3"/>
+          </g>
+          <path d="M0,260 Q360,210 720,255 T1200,235 L1200,320 L0,320 Z" fill="#1e1b4b"/>
+        </svg>
+      `,
+      goldcity: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skyGoldCity" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#451a03"/>
+              <stop offset="52%" stop-color="#b45309"/>
+              <stop offset="100%" stop-color="#fef3c7"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skyGoldCity)"/>
+          <circle cx="600" cy="115" r="58" fill="#fef08a" opacity="0.85"/>
+          <!-- Kubah & Pilar Kota Emas -->
+          <g fill="#92400e">
+            <rect x="260" y="150" width="680" height="125" rx="8"/>
+            <path d="M310,150 Q380,85 450,150 Z" fill="#f59e0b"/>
+            <path d="M510,150 Q600,65 690,150 Z" fill="#facc15"/>
+            <path d="M750,150 Q820,85 890,150 Z" fill="#f59e0b"/>
+          </g>
+          <!-- Pilar Cahaya -->
+          <g fill="#fef3c7" opacity="0.85">
+            <rect x="340" y="170" width="16" height="95"/>
+            <rect x="410" y="170" width="16" height="95"/>
+            <rect x="560" y="170" width="18" height="95"/>
+            <rect x="622" y="170" width="18" height="95"/>
+            <rect x="774" y="170" width="16" height="95"/>
+            <rect x="844" y="170" width="16" height="95"/>
+          </g>
+          <path d="M0,275 Q600,245 1200,275 L1200,320 L0,320 Z" fill="#78350f"/>
+        </svg>
+      `,
+      sanctuary: `
+        <svg viewBox="0 0 1200 320" preserveAspectRatio="xMidYMid slice" class="w-full h-full">
+          <defs>
+            <linearGradient id="skySanctuary" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#064e3b"/>
+              <stop offset="48%" stop-color="#0d9488"/>
+              <stop offset="100%" stop-color="#fef9c3"/>
+            </linearGradient>
+          </defs>
+          <rect width="1200" height="320" fill="url(#skySanctuary)"/>
+          <!-- Matahari Zamrud & Pelangi Cahaya -->
+          <circle cx="600" cy="115" r="52" fill="#fef08a"/>
+          <path d="M220,255 A380,210 0 0,1 980,255" fill="none" stroke="#fde047" stroke-width="6" opacity="0.45"/>
+          <path d="M250,255 A350,190 0 0,1 950,255" fill="none" stroke="#5eead4" stroke-width="5" opacity="0.45"/>
+          <!-- Bukit Taman Zamrud & Mata Air Bintang -->
+          <path d="M0,235 Q320,175 600,225 T1200,205 L1200,320 L0,320 Z" fill="#047857"/>
+          <ellipse cx="600" cy="278" rx="220" ry="26" fill="#67e8f9" opacity="0.85"/>
+          <g class="crystal-glow" fill="#fef9c3">
+            <circle cx="600" cy="245" r="9"/>
+            <circle cx="360" cy="210" r="5"/>
+            <circle cx="840" cy="210" r="5"/>
+          </g>
+        </svg>
+      `
+    };
+
     function renderLandscapeDecoration(key) {
       if (currentLandscapeKey === key) return;
       currentLandscapeKey = key;
@@ -1024,7 +1394,7 @@
     }
 
     // =========================================================================
-    // 1. PETA PERJALANAN / EKSPEDISI KELAS (10 WILAYAH SINKRON MISI PETI)
+    // 1. PETA PERJALANAN / EKSPEDISI KELAS (10 WILAYAH + PANORAMA INDAH)
     // =========================================================================
     const QUEST_STEP_PTS = 2100;
     const EXPEDITION_STAGES = [
@@ -1039,6 +1409,9 @@
         stars: false,
         badgeCls: 'bg-emerald-100 text-emerald-800',
         stageBg: 'from-emerald-950 via-teal-900 to-slate-900',
+        sensoryTag: '🍃 Udara Sejuk • Embun Pagi & Gemericik Sungai',
+        atmosphereLead: '✨ Seolah berdiri di tepi sungai jernih di jantung Hutan Rimba Hijau...',
+        atmosphereDesc: 'Berkas sinar matahari pagi menembus celah dedaunan pohon-pohon raksasa yang menjulang tinggi, memantulkan kilau keemasan di atas aliran sungai jernih yang berkelok tenang. Udara terasa begitu sejuk dan segar beraroma embun dedaunan, diiringi kicau burung hutan yang bersahutan dan kerlip kunang-kunang cahaya di antara rerumputan zamrud.',
         lore: 'Kabut pagi menyelimuti pepohonan raksasa Hutan Rimba Hijau yang berusia ribuan tahun. Di balik sulur-sulur cahaya dan batu prasasti kuno, tersembunyi Peti Harta Karun pertama yang terkunci oleh segel pengetahuan.'
       },
       {
@@ -1052,6 +1425,9 @@
         stars: false,
         badgeCls: 'bg-sky-100 text-sky-800',
         stageBg: 'from-blue-950 via-cyan-900 to-slate-900',
+        sensoryTag: '💎 Kilau Permata • Gema Nada Kristal & Danau Cermin',
+        atmosphereLead: '✨ Seolah melangkah di tepi danau cermin di tengah Lembah Kristal Biru...',
+        atmosphereDesc: 'Ratusan pilar kristal biru raksasa berdiri menjulang bagai katedral kaca alami, membiaskan cahaya langit menjadi pelangi lembut ke segala penjuru lembah. Di bawah kaki terhampar danau sebening cermin yang memantulkan kerlip permata melayang, sementara embusan angin lembut menghasilkan denting nada merdu dari dinding-dinding kristal.',
         lore: 'Ribuan pilar kristal biru raksasa memantulkan cahaya ke seluruh penjuru Lembah Kristal. Konon, setiap kali seorang petualang memecahkan tantangan dengan tepat, kristal-kristal ini berdenting merdu dan membukakan jalan rahasia.'
       },
       {
@@ -1065,6 +1441,9 @@
         stars: false,
         badgeCls: 'bg-amber-100 text-amber-800',
         stageBg: 'from-amber-950 via-orange-900 to-slate-900',
+        sensoryTag: '☀️ Cahaya Keemasan • Bukit Pasir Hangat & Tebing Merah',
+        atmosphereLead: '✨ Seolah memandang cakrawala luas dari puncak tebing Ngarai Pasir Emas...',
+        atmosphereDesc: 'Hamparan bukit pasir keemasan bergelombang lembut bagai lautan madu yang berkilau diterpa cahaya matahari sore. Tebing-tebing batu merah bertingkat berdiri megah membingkai langit biru keemasan, sementara angin gurun yang hangat membawa butiran pasir halus menari di udara di samping kaktus-kaktus hijau yang tangguh.',
         lore: 'Angin gurun berhembus kencang di antara tebing-tebing keemasan Ngarai Pasir Emas. Medan yang terjal menguji ketekunan serta kekompakan seluruh pasukan Kelas 6B agar tidak tertinggal dari iring-iringan ekspedisi.'
       },
       {
@@ -1078,6 +1457,9 @@
         stars: true,
         badgeCls: 'bg-rose-100 text-rose-800',
         stageBg: 'from-red-950 via-rose-950 to-slate-900',
+        sensoryTag: '🔥 Langit Berbintang • Cahaya Lava Keemasan & Batu Vulkanik',
+        atmosphereLead: '✨ Seolah berdiri gagah di punggung bukit menghadap puncak Gunung Api Bara...',
+        atmosphereDesc: 'Di bawah langit malam bertabur bintang terang, puncak Gunung Api Bara memancarkan pendar cahaya jingga dan emas yang hangat menerangi lembah bebatuan hitam. Aliran bara berkilau bagai sungai cahaya yang mengalir tenang di lereng gunung, menciptakan pemandangan alam yang gagah, dramatis, dan penuh wibawa.',
         lore: 'Langit malam bertabur bintang menerangi kepulan asap dan aliran bara di lereng Gunung Api Bara. Hanya petualang bermental baja yang berani melangkah mendekati kawah legenda untuk merebut kunci gerbang langit.'
       },
       {
@@ -1091,6 +1473,9 @@
         stars: true,
         badgeCls: 'bg-purple-100 text-purple-800',
         stageBg: 'from-purple-950 via-indigo-900 to-amber-950',
+        sensoryTag: '☁️ Lautan Awan Putih • Menara Marmer & Cahaya Senja Ungu',
+        atmosphereLead: '✨ Seolah melayang di atas lautan kapas putih di pelataran Kastil Awan Langit...',
+        atmosphereDesc: 'Menara-menara marmer putih berkubah emas berdiri anggun mengapung di atas hamparan awan putih selembut kapas. Langit senja berwarna ungu keemasan memeluk seluruh benteng langit, sementara jendela-jendela kastil memancarkan cahaya hangat yang menuntun setiap pelancong udara menuju gerbang utama.',
         lore: 'Menara-menara marmer putih dan kubah emas Kastil Awan Langit berdiri megah di atas lautan awan. Dari balkon tertingginya, tampak samudra luas dan gugusan bintang yang menanti untuk dijelajahi!'
       },
       {
@@ -1104,6 +1489,9 @@
         stars: false,
         badgeCls: 'bg-cyan-100 text-cyan-900',
         stageBg: 'from-cyan-950 via-sky-900 to-slate-900',
+        sensoryTag: '🌊 Biru Zamrud • Berkas Cahaya Air & Mutiara Bercahaya',
+        atmosphereLead: '✨ Seolah menyelam tenang di taman terumbu Samudra Mutiara Dalam...',
+        atmosphereDesc: 'Berkas cahaya matahari menembus permukaan air biru zamrud, membentuk tirai sinar menari-nari hingga ke dasar samudra. Taman terumbu karang berwarna lembut menghampar luas, sementara kerang raksasa membuka cangkangnya memperlihatkan mutiara bercahaya keemasan di antara gelembung udara yang naik perlahan ke permukaan.',
         lore: 'Gelombang biru zamrud Samudra Mutiara Dalam menyimpan kuil bawah air kuno. Dengan kapal udara berlapis gelembung cahaya, rombongan Kelas 6B menyelami palung kebijaksanaan demi berburu mutiara skor langka.'
       },
       {
@@ -1117,6 +1505,9 @@
         stars: true,
         badgeCls: 'bg-blue-100 text-blue-900',
         stageBg: 'from-blue-950 via-indigo-950 to-slate-900',
+        sensoryTag: '❄️ Aurora Hijau Toska • Puncak Salju Putih & Udara Bening',
+        atmosphereLead: '✨ Seolah menatap langit aurora dari puncak salju Gletser Abadi...',
+        atmosphereDesc: 'Puncak-puncak gunung es putih bersih menjulang tajam membelah langit biru malam yang dihiasi gelombang aurora hijau toska yang menari gemulai. Hamparan salju abadi memantulkan cahaya aurora bagai permadani perak yang berkilau tenang dan damai di puncak tertinggi dunia.',
         lore: 'Badai salju berkilauan menyelimuti Puncak Gletser Abadi di ujung dunia. Api semangat di dada setiap siswa Kelas 6B mencairkan dinding es tebal, membuka tangga kristal menuju cakrawala antariksa.'
       },
       {
@@ -1130,6 +1521,9 @@
         stars: true,
         badgeCls: 'bg-fuchsia-100 text-fuchsia-900',
         stageBg: 'from-fuchsia-950 via-purple-950 to-slate-950',
+        sensoryTag: '🌌 Nebula Ungu Merah Muda • Planet Bercincin Emas & Gugusan Bintang',
+        atmosphereLead: '✨ Seolah berdiri di tepi cakrawala kosmik menatap Gerbang Galaksi Bintang...',
+        atmosphereDesc: 'Bentangan nebula berwarna ungu lembut dan merah muda membentang luas di angkasa raya, dihiasi jutaan bintang yang berkelip bagai taburan intan. Planet raksasa bercincin emas tampak melayang megah di kejauhan, menghadirkan panorama antariksa yang sunyi, agung, dan penuh keajaiban.',
         lore: 'Gerbang Galaksi Bintang memancarkan aurora kosmik penuh warna! Rombongan Kelas 6B melintas di antara gugusan nebula dan rasi bintang untuk menemukan jalan menuju kota emas di atas cakrawala.'
       },
       {
@@ -1143,6 +1537,9 @@
         stars: true,
         badgeCls: 'bg-amber-100 text-amber-900',
         stageBg: 'from-amber-950 via-yellow-900 to-slate-950',
+        sensoryTag: '🏛️ Kubah Keemasan • Pilar Cahaya Hangat & Langit Senja Agung',
+        atmosphereLead: '✨ Seolah berjalan menyusuri pelataran megah Kota Emas Cakrawala...',
+        atmosphereDesc: 'Kubah-kubah raksasa berlapis emas murni berkilau memantulkan cahaya matahari senja di balik barisan pilar marmer tinggi. Setiap sudut alun-alun kota terasa hangat, agung, dan penuh ketenangan, menyambut para penjelajah yang telah menempuh perjalanan panjang melintasi berbagai negeri.',
         lore: 'Kubah-kubah keemasan dan perpustakaan cahaya Kota Emas Cakrawala menyambut kedatangan para penjelajah 6B. Setiap sudut jalanannya dipenuhi lentera kebijaksanaan yang mencatat nama-nama murid berprestasi.'
       },
       {
@@ -1156,9 +1553,39 @@
         stars: true,
         badgeCls: 'bg-teal-100 text-teal-900',
         stageBg: 'from-emerald-950 via-teal-950 to-indigo-950',
+        sensoryTag: '🌈 Pelangi Emas & Toska • Bukit Zamrud & Mata Air Bintang',
+        atmosphereLead: '✨ Seolah tiba di surga ketenangan di tengah Taman Cahaya Abadi...',
+        atmosphereDesc: 'Lengkungan pelangi emas dan hijau toska memayungi perbukitan zamrud yang subur dan damai. Di tengah taman mengalir mata air bintang yang memancarkan sinar lembut ke langit cerah, menghadirkan rasa syukur, kebahagiaan, dan keindahan puncak ekspedisi yang tak terlupakan.',
         lore: 'Inilah puncak terjauh perjalanan ekspedisi: Taman Cahaya Abadi! Mata air bintang mengalir jernih di bawah langit zamrud, menjadi saksi bisu kekompakan, ketekunan, dan kejayaan seluruh keluarga besar Kelas 6B!'
       }
     ];
+
+    function renderRegionPanorama(region, totalRegions) {
+      if (!region) return;
+      const iconEl = document.getElementById('panoRegionIcon');
+      const tagEl = document.getElementById('panoRegionTag');
+      const sensoryEl = document.getElementById('panoSensoryChip');
+      const titleEl = document.getElementById('panoRegionTitle');
+      const canvasEl = document.getElementById('panoArtCanvas');
+      const leadEl = document.getElementById('panoAtmosphereLead');
+      const descEl = document.getElementById('panoDescriptionText');
+
+      if (iconEl) iconEl.textContent = region.icon;
+      if (tagEl) {
+        tagEl.textContent = previewMapStage !== null
+          ? `👁️ PRATINJAU WILAYAH ${region.stage + 1} / ${totalRegions}`
+          : `📍 POSISI ROMBONGAN • WILAYAH ${region.stage + 1} / ${totalRegions}`;
+      }
+      if (sensoryEl) sensoryEl.textContent = region.sensoryTag;
+      if (titleEl) titleEl.textContent = `Suasana Alam ${region.name}`;
+      if (leadEl) leadEl.textContent = region.atmosphereLead;
+      if (descEl) descEl.textContent = region.atmosphereDesc;
+
+      if (canvasEl && currentPanoramaKey !== region.landscapeKey) {
+        currentPanoramaKey = region.landscapeKey;
+        canvasEl.innerHTML = PANORAMA_SCENES[region.landscapeKey] || PANORAMA_SCENES.forest;
+      }
+    }
 
     const MANUAL_THEMES = {
       morning: { cls: 'theme-morning', icon: '🌤️', label: 'Pagi Cerah', stars: false, landscapeKey: 'forest' },
@@ -1207,6 +1634,9 @@
       const activeStageIdx = previewMapStage !== null ? previewMapStage : realStageIdx;
       const activeRegion = EXPEDITION_STAGES[activeStageIdx];
       const realRegion = EXPEDITION_STAGES[realStageIdx];
+
+      // Selalu perbarui Panorama Pemandangan Wilayah tepat di atas Kronik Cerita
+      renderRegionPanorama(activeRegion, totalRegions);
 
       if (themeMode === 'map' || previewMapStage !== null) {
         applyBackgroundAndStars(
@@ -1328,9 +1758,7 @@
       const hotPlayers = sorted.filter(p => hotStreakIds[p.id]);
       const hotNames = hotPlayers.map(p => p.name.split(' ')[0]);
 
-      // -----------------------------------------------------------------------
-      // BAB 1: KEADAAN DUNIA & EKSPEDISI WILAYAH SAAT INI
-      // -----------------------------------------------------------------------
+      // BAB 1
       const scouts = sorted.slice(0, 3);
       const ch1Scene = `
         <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br ${region.stageBg} border border-white/20 p-4 flex flex-col items-center justify-between overflow-hidden">
@@ -1367,9 +1795,7 @@
         highlight: `📍 Wilayah ${regionIdx + 1}/${totalRegions} • ${region.name}`
       };
 
-      // -----------------------------------------------------------------------
-      // BAB 2: SANG PENGUASA TAKHTA & PERSAINGAN PODIUM TOP 3
-      // -----------------------------------------------------------------------
+      // BAB 2
       const ch2Scene = `
         <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-indigo-950 via-purple-900 to-amber-950 border border-amber-300/40 p-4 flex flex-col items-center justify-between overflow-hidden">
           <div class="w-full flex items-center justify-between text-[11px] font-extrabold text-amber-300 z-10">
@@ -1418,9 +1844,7 @@
         highlight: top1 ? `👑 Peringkat #1 • ${top1.name.split(' ')[0]}` : '👑 Podium Arena'
       };
 
-      // -----------------------------------------------------------------------
-      // BAB 3: PERTARUNGAN BOSS MONSTER ATAU DUEL SKOR KEMBAR
-      // -----------------------------------------------------------------------
+      // BAB 3
       let ch3Icon = '⚔️';
       let ch3Title = 'Gema Pertarungan di Lapangan Duel';
       let ch3Paragraphs = [];
@@ -1531,9 +1955,7 @@
         highlight: ch3Highlight
       };
 
-      // -----------------------------------------------------------------------
-      // BAB 4: KEBANGKITAN PARA PENANTANG & GELOMBANG ON FIRE
-      // -----------------------------------------------------------------------
+      // BAB 4
       const runners = hotPlayers.length > 0 ? hotPlayers.slice(0, 3) : sorted.slice(7, 10);
       const ch4Scene = `
         <div class="relative h-full min-h-[225px] rounded-2xl bg-gradient-to-br from-orange-950 via-amber-900 to-slate-900 border border-amber-400/40 p-4 flex flex-col items-center justify-between overflow-hidden">
@@ -1579,9 +2001,7 @@
         highlight: hotNames.length > 0 ? `🔥 On Fire: ${hotNames.join(', ')}` : `🚀 ${sorted.length} Petualang Aktif`
       };
 
-      // -----------------------------------------------------------------------
-      // BAB 5: LEGENDA PUSAKA & BUTIK KOSTUM KELAS 6B
-      // -----------------------------------------------------------------------
+      // BAB 5
       const equippedList = sorted.filter(p => equippedCostumes[p.id] && equippedCostumes[p.id] !== 'none');
       const showcaseHeroes = equippedList.length > 0 ? equippedList.slice(0, 3) : sorted.slice(0, 3);
       const ch5Scene = `
@@ -1620,9 +2040,7 @@
         highlight: `🛍️ ${highestUnlockedCount}/20 Pusaka Terbuka`
       };
 
-      // -----------------------------------------------------------------------
-      // BAB 6: RAMALAN LANGIT & MISI MENUJU TAMAN CAHAYA ABADI
-      // -----------------------------------------------------------------------
+      // BAB 6
       const finalTarget = EXPEDITION_STAGES[EXPEDITION_STAGES.length - 1].minPts;
       const distToFinal = Math.max(0, finalTarget - totalScore);
       const topTierName = top1 ? getTierInfo(top1.score).label : '🌱 Petualang Pemula';
@@ -1646,9 +2064,9 @@
       const ch6 = {
         tag: `BAB 6 • RAMALAN LANGIT & TAKDIR CAKRAWALA`,
         icon: '🌌',
-        title: 'Menuju Taman Cahaya & Gelar Penjelajah Semesta',
+        title: 'Menuju Taman Cahaya & Gelar Mahaguru Semesta',
         paragraphs: [
-          `Kitab kuno Kelas 6B mencatat empat belas tingkatan gelar kehormatan—dari Petualang Pemula hingga puncak tertinggi Penjelajah Semesta 6B di angka 15.000 poin. Saat ini, gelar tertinggi yang berhasil diraih di kelas adalah ${topTierName}.`,
+          `Kitab kuno Kelas 6B mencatat empat belas tingkatan gelar kehormatan—dari Petualang Pemula hingga puncak tertinggi Mahaguru Semesta 6B di angka 15.000 poin. Saat ini, gelar tertinggi yang berhasil diraih di kelas adalah ${topTierName}.`,
           distToFinal > 0
             ? `Di ujung peta ekspedisi kesepuluh, Taman Cahaya Abadi memancarkan sinar zamrud keemasan dari kejauhan. Rombongan Kelas 6B hanya terpaut ${formatNumber(distToFinal)} poin lagi untuk menuntaskan seluruh perjalanan epik ini bersama-sama!`
             : `Ramalan langit telah tergenapi! Seluruh anggota Kelas 6B berhasil menembus Taman Cahaya Abadi dan mencatatkan sejarah yang tidak akan pernah terlupakan!`,
@@ -1658,9 +2076,7 @@
         highlight: `🔱 Puncak Gelar • 14 Tingkatan`
       };
 
-      // -----------------------------------------------------------------------
-      // BAB 7 (BARU): JEJAK PARA PENJELAJAH & PEJUANG KEBANGKITAN
-      // -----------------------------------------------------------------------
+      // BAB 7
       const climbers = sorted.filter(p => (rankChanges[p.id] || 0) > 0);
       const climberHeroes = climbers.length > 0 ? climbers.slice(0, 3) : sorted.slice(4, 7);
       const ch7Scene = `
@@ -1696,9 +2112,7 @@
         highlight: `🧭 Semangat Pantang Menyerah`
       };
 
-      // -----------------------------------------------------------------------
-      // BAB 8 (BARU): SUMPAH PERSAUDARAAN & KEBERSAMAAN KELAS 6B
-      // -----------------------------------------------------------------------
+      // BAB 8
       const fellowship = [sorted[0], sorted[Math.floor(sorted.length / 2)], sorted[sorted.length - 1]].filter(Boolean);
       const uniqueFellowship = Array.from(new Map(fellowship.map(item => [item.id, item])).values());
       const ch8Scene = `
@@ -1749,12 +2163,10 @@
         <article class="story-slide px-1">
           <div class="rounded-3xl bg-white/10 backdrop-blur-md border border-white/20 p-5 sm:p-7 shadow-xl">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-stretch">
-              <!-- Kolom Kiri: Panggung Animasi Karakter Sesuai Cerita -->
               <div class="lg:col-span-5">
                 ${ch.sceneHtml}
               </div>
 
-              <!-- Kolom Kanan: Narasi Cerita Panjang & Dramatis -->
               <div class="lg:col-span-7 flex flex-col justify-between">
                 <div>
                   <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
@@ -2026,10 +2438,10 @@
       if (s >= 15000) {
         return {
           level: 14,
-          label: '💎 Penjelajah Semesta 6B',
+          label: '💎 Mahaguru Semesta 6B',
           cls: 'bg-gradient-to-r from-amber-400 via-rose-500 to-fuchsia-600 text-white',
           frame: 'frame-cosmic',
-          nextLabel: 'Gelar Tertinggi Penjelajah Semesta 6B Tercapai!',
+          nextLabel: 'Gelar Tertinggi Mahaguru Semesta 6B Tercapai!',
           pct: 100
         };
       }
@@ -2039,7 +2451,7 @@
           label: '🌠 Penjaga Cakrawala',
           cls: 'bg-gradient-to-r from-teal-500 via-emerald-600 to-cyan-600 text-white',
           frame: 'frame-cosmic',
-          nextLabel: `Kurang ${(15000 - s).toLocaleString('id-ID')} pts ke Penjelajah Semesta`,
+          nextLabel: `Kurang ${(15000 - s).toLocaleString('id-ID')} pts ke Mahaguru Semesta`,
           pct: Math.round(((s - 13000) / 2000) * 100)
         };
       }
@@ -3155,6 +3567,18 @@
       renderAdventureMap(0);
       renderWorldStory([]);
 
+      // Tombol Narasi Audio Panorama Pemandangan Wilayah
+      document.getElementById('btnSpeakPanorama').addEventListener('click', () => {
+        const totalScore = players.reduce((acc, p) => acc + (Number(p.score) || 0), 0);
+        const realStageIdx = Math.min(EXPEDITION_STAGES.length - 1, Math.floor(totalScore / QUEST_STEP_PTS));
+        const activeIdx = previewMapStage !== null ? previewMapStage : realStageIdx;
+        const reg = EXPEDITION_STAGES[activeIdx];
+        if (!reg) return;
+        soundEnabled = true;
+        document.getElementById('soundIcon').textContent = '🔊';
+        speakCommentary(`Suasana Alam ${reg.name}. ${reg.atmosphereDesc}`, 150);
+      });
+
       const storyTrack = document.getElementById('storyCarouselTrack');
       if (storyTrack) {
         let scrollDebounce = null;
@@ -3287,61 +3711,66 @@
         }
       });
 
-      document.getElementById('btnRefresh').addEventListener('click', () => fetchLeaderboard(false));
+      document.getElementById('btnRefresh').addEventListener('click', () => {
+        getAudioCtx();
+        fetchLeaderboard(false);
+      });
 
       document.getElementById('btnSpeakNow').addEventListener('click', () => {
         soundEnabled = true;
         document.getElementById('soundIcon').textContent = '🔊';
-        const currentNews = document.getElementById('commentaryText').textContent;
-        playApplauseSound(1.6);
-        speakCommentary(currentNews, 350);
+        getAudioCtx();
+        const text = document.getElementById('commentaryText').textContent;
+        speakCommentary(text, 100);
+      });
+
+      document.getElementById('btnProjector').addEventListener('click', () => {
+        document.body.classList.toggle('projector-mode');
+        if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+          document.documentElement.requestFullscreen().catch(() => {});
+        } else if (document.fullscreenElement && document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        }
       });
 
       document.getElementById('btnSound').addEventListener('click', () => {
         soundEnabled = !soundEnabled;
         document.getElementById('soundIcon').textContent = soundEnabled ? '🔊' : '🔇';
         if (soundEnabled) {
-          playApplauseSound(1.5);
-          const currentNews = document.getElementById('commentaryText').textContent;
-          speakCommentary(currentNews, 400);
+          getAudioCtx();
+          playSoundEffect('coin');
         } else if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
         }
       });
 
-      document.getElementById('btnProjector').addEventListener('click', () => {
-        document.body.classList.toggle('projector-mode');
-        if (document.body.classList.contains('projector-mode') && document.documentElement.requestFullscreen) {
-          document.documentElement.requestFullscreen().catch(() => {});
-        } else if (!document.body.classList.contains('projector-mode') && document.fullscreenElement) {
-          document.exitFullscreen().catch(() => {});
-        }
+      document.getElementById('tabFrom8').addEventListener('click', () => {
+        filterMode = 'from8';
+        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm';
+        document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900';
+        renderAll();
       });
+
+      document.getElementById('tabAll').addEventListener('click', () => {
+        filterMode = 'all';
+        document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm';
+        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600 hover:text-slate-900';
+        renderAll();
+      });
+
+      document.getElementById('searchPlayer').addEventListener('input', () => renderAll());
 
       document.getElementById('btnCloseCard').addEventListener('click', () => {
         const modal = document.getElementById('playerCardModal');
         modal.classList.add('hidden');
         modal.classList.remove('flex');
       });
+
       document.getElementById('playerCardModal').addEventListener('click', e => {
         if (e.target.id === 'playerCardModal') {
           e.currentTarget.classList.add('hidden');
           e.currentTarget.classList.remove('flex');
         }
-      });
-
-      document.getElementById('searchPlayer').addEventListener('input', () => renderAll());
-      document.getElementById('tabFrom8').addEventListener('click', () => {
-        filterMode = 'from8';
-        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm';
-        document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600';
-        renderAll();
-      });
-      document.getElementById('tabAll').addEventListener('click', () => {
-        filterMode = 'all';
-        document.getElementById('tabAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-white text-indigo-700 shadow-sm';
-        document.getElementById('tabFrom8').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-600';
-        renderAll();
       });
     });
   </script>
