@@ -4,23 +4,93 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Portal Admin Guru — Klasemen Kelas 6B 🔐</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     body {
-      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%, #fef3c7 100%);
       min-height: 100vh;
+      overscroll-behavior-y: contain;
     }
     .font-display { font-family: 'Fredoka', cursive, sans-serif; }
+    button, a, label { touch-action: manipulation; }
+
+    /* Pengganti backdrop-blur yang ringan di browser TV / HP */
+    .modal-bg { background: rgba(2, 6, 23, 0.76); }
+
+    /* Optimasi render kartu di luar viewport */
+    .card-player {
+      content-visibility: auto;
+      contain-intrinsic-size: auto 136px;
+      border-radius: 1rem;
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      padding: 0.875rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+    .card-player:hover {
+      background: #ffffff;
+      border-color: #cbd5e1;
+    }
+
+    /* Ringkasan class tombol poin agar ukuran HTML/DOM jauh lebih kecil */
+    .btn-pt {
+      padding: 0.375rem 0.625rem;
+      border-radius: 0.75rem;
+      font-weight: 800;
+      font-size: 0.75rem;
+      line-height: 1rem;
+      transition: transform 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-pt:active { transform: scale(0.95); }
+    .btn-pt-neg { background: #ffe4e6; color: #be123c; }
+    .btn-pt-neg:hover { background: #fecdd3; }
+    .btn-pt-pos { background: #d1fae5; color: #065f46; }
+    .btn-pt-pos:hover { background: #a7f3d0; }
+    .btn-pt-hi { background: #10b981; color: #ffffff; box-shadow: 0 1px 2px rgba(16, 185, 129, 0.3); }
+    .btn-pt-hi:hover { background: #059669; }
+
+    .avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 9999px;
+      display: block;
+    }
+    .btn-emoji {
+      width: 2.25rem;
+      height: 2.25rem;
+      border-radius: 0.75rem;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      font-size: 1.25rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-emoji:hover { background: #fef3c7; }
+    .sync-badge {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 0.125rem 0.625rem;
+      border-radius: 9999px;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+    .spin-fast { display: inline-block; animation: spinSlow 0.8s linear infinite; }
   </style>
 </head>
 <body class="text-slate-800 antialiased">
 
   <!-- LAYAR LOGIN PIN GURU -->
-  <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/75 backdrop-blur-md p-4">
+  <div id="loginOverlay" class="fixed inset-0 z-50 flex items-center justify-center modal-bg p-4">
     <div class="w-full max-w-sm rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border-2 border-amber-300 text-center">
       <div class="w-16 h-16 rounded-2xl bg-amber-100 text-3xl flex items-center justify-center mx-auto mb-3 shadow-inner">
         🔐
@@ -29,10 +99,10 @@
       <p class="text-xs text-slate-500 mt-1 mb-5">Masukkan kata sandi admin untuk mengatur skor &amp; foto karakter siswa Kelas 6B.</p>
 
       <form id="loginForm" class="space-y-3">
-        <input id="pinInput" type="password" placeholder="Masukkan kata sandi..." required
+        <input id="pinInput" type="password" placeholder="Masukkan kata sandi..." autocomplete="current-password" required
           class="w-full px-4 py-3 rounded-2xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-center font-bold text-base tracking-wider" />
         <p id="loginError" class="hidden text-xs font-bold text-rose-600">Kata sandi salah! Silakan coba lagi.</p>
-        <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-lg transition active:scale-95">
+        <button type="submit" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition active:scale-95">
           Masuk ke Ruang Kontrol
         </button>
       </form>
@@ -47,15 +117,13 @@
   <div id="adminApp" class="hidden max-w-6xl mx-auto px-3 sm:px-6 py-5">
 
     <!-- HEADER ADMIN -->
-    <header class="rounded-3xl bg-white/95 backdrop-blur-md border border-slate-200/80 p-4 sm:p-5 shadow-md mb-5 flex flex-col lg:flex-row items-center justify-between gap-3">
+    <header class="rounded-3xl bg-white border border-slate-200 p-4 sm:p-5 shadow-sm mb-5 flex flex-col lg:flex-row items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-2xl bg-amber-400 text-2xl flex items-center justify-center shadow">🏆</div>
+        <div class="w-11 h-11 rounded-2xl bg-amber-400 text-2xl flex items-center justify-center shadow-sm">🏆</div>
         <div>
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="font-display text-lg sm:text-xl font-bold text-slate-900">Ruang Kontrol Arena 6B</h1>
-            <span id="adminSyncBadge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-sky-100 text-sky-700">
-              Menghubungkan...
-            </span>
+            <span id="adminSyncBadge" class="sync-badge bg-sky-100 text-sky-700">Menghubungkan...</span>
           </div>
           <p class="text-xs text-slate-500">Klik foto karakter untuk ubah profil, atau isi angka poin langsung pada kartu siswa.</p>
         </div>
@@ -74,7 +142,7 @@
           class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition flex items-center gap-1.5">
           <span id="adminRefreshIcon">🔄</span> Muat Ulang
         </button>
-        <a href="index.html" target="_blank"
+        <a href="index.html" target="_blank" rel="noopener"
           class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-1.5">
           <span>📺</span> Buka Layar Klasemen
         </a>
@@ -91,10 +159,10 @@
       <span id="toastText">Berhasil disimpan!</span>
     </div>
 
-    <!-- PANEL PENGUMUMAN & PENGATURAN CEPAT -->
+    <!-- PANEL PENGUMUMAN & TAMBAH SISWA -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
-      <div class="lg:col-span-2 rounded-3xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-sm">
-        <label class="block font-display text-sm font-bold text-slate-800 mb-2">
+      <div class="lg:col-span-2 rounded-3xl bg-white p-4 sm:p-5 border border-slate-200 shadow-sm">
+        <label for="commentaryInput" class="block font-display text-sm font-bold text-slate-800 mb-2">
           📣 Berita Pengumuman Arena (Tampil di Ticker Atas Layar)
         </label>
         <div class="flex flex-col sm:flex-row gap-2">
@@ -106,9 +174,9 @@
         </div>
       </div>
 
-      <div class="rounded-3xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col justify-between">
+      <div class="rounded-3xl bg-white p-4 sm:p-5 border border-slate-200 shadow-sm flex flex-col justify-between">
         <div>
-          <h2 class="font-display text-sm font-bold text-slate-800 mb-2">➕ Tambah Siswa Baru</h2>
+          <label for="newPlayerName" class="block font-display text-sm font-bold text-slate-800 mb-2">➕ Tambah Siswa Baru</label>
           <div class="flex gap-2">
             <input id="newPlayerName" type="text" placeholder="Nama lengkap siswa..."
               class="flex-1 px-3 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-semibold" />
@@ -121,7 +189,7 @@
     </div>
 
     <!-- DAFTAR KONTROL SISWA -->
-    <section class="rounded-3xl bg-white p-4 sm:p-6 border border-slate-200/80 shadow-md">
+    <section class="rounded-3xl bg-white p-4 sm:p-6 border border-slate-200 shadow-sm">
       <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mb-4 pb-3.5 border-b border-slate-100">
         <div class="flex items-center gap-2">
           <h2 class="font-display text-lg font-bold text-slate-900">Daftar Petualang Kelas 6B</h2>
@@ -130,16 +198,12 @@
 
         <div class="flex flex-wrap items-center gap-2">
           <!-- KONTROL POIN MASSAL ANGKA LANGSUNG -->
-          <div class="flex items-center gap-1.5 bg-amber-50/90 border border-amber-200 px-2.5 py-1.5 rounded-xl">
+          <div class="flex items-center gap-1.5 bg-amber-50 border border-amber-200 px-2.5 py-1.5 rounded-xl">
             <span class="text-[11px] font-extrabold text-amber-900">Semua Siswa:</span>
-            <button id="btnBulkSub" type="button" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs transition" title="Kurangi poin semua siswa">
-              −
-            </button>
+            <button id="btnBulkSub" type="button" class="px-2 py-1 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs transition" title="Kurangi poin semua siswa">−</button>
             <input id="bulkScoreInput" type="number" min="1" value="10"
               class="w-14 px-1.5 py-1 rounded-lg border border-amber-300 bg-white text-xs font-extrabold text-center text-slate-800 focus:border-indigo-500 focus:outline-none" />
-            <button id="btnBulkAdd" type="button" class="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs transition" title="Tambah poin semua siswa">
-              +
-            </button>
+            <button id="btnBulkAdd" type="button" class="px-2 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs transition" title="Tambah poin semua siswa">+</button>
           </div>
 
           <input id="adminSearch" type="search" placeholder="🔍 Cari nama siswa..."
@@ -159,7 +223,7 @@
   </div>
 
   <!-- MODAL 1: EDIT KARAKTER (UBAH NAMA & UPLOAD FOTO SISWA) -->
-  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+  <div id="editModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-bg p-4 overflow-y-auto" role="dialog" aria-modal="true">
     <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 my-auto">
       <div class="flex items-center justify-between mb-4">
         <h3 class="font-display text-lg font-bold text-slate-900">🎨 Ubah Foto / Avatar Karakter</h3>
@@ -169,9 +233,8 @@
       <input type="hidden" id="editPlayerId" />
 
       <div class="space-y-4">
-        <!-- PRATINJAU AVATAR + TOMBOL UNGGAH FOTO -->
-        <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200">
-          <div id="editAvatarPreview" class="w-16 h-16 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center overflow-hidden shrink-0 shadow">
+        <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-amber-50 border border-amber-200">
+          <div id="editAvatarPreview" class="w-16 h-16 rounded-full bg-white border-2 border-amber-400 flex items-center justify-center overflow-hidden shrink-0 shadow-sm">
             🐱
           </div>
           <div class="flex-1 min-w-0">
@@ -180,17 +243,17 @@
               <span>📷 Pilih File Gambar</span>
               <input id="editAvatarFile" type="file" accept="image/*" class="hidden" />
             </label>
-            <p class="text-[10px] text-slate-500 mt-1">Otomatis dipotong bulat &amp; dikompres ringan ke Google Sheets.</p>
+            <p class="text-[10px] text-slate-500 mt-1">Otomatis dipotong bulat &amp; dikompres ekstra ringan ke Google Sheets.</p>
           </div>
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nama Siswa</label>
+          <label for="editPlayerName" class="block text-xs font-bold text-slate-600 mb-1">Nama Siswa</label>
           <input id="editPlayerName" type="text" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-bold" />
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Julukan / Gelar Petualang</label>
+          <label for="editPlayerTitle" class="block text-xs font-bold text-slate-600 mb-1">Julukan / Gelar Petualang</label>
           <input id="editPlayerTitle" type="text" placeholder="Contoh: Penakluk Matematika"
             class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none text-sm font-semibold" />
         </div>
@@ -201,7 +264,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Nilai Avatar (Emoji / URL / Hasil Unggah)</label>
+          <label for="editPlayerAvatar" class="block text-xs font-bold text-slate-600 mb-1">Nilai Avatar (Emoji / URL / Hasil Unggah)</label>
           <input id="editPlayerAvatar" type="text" placeholder="Contoh: 🦁 atau https://..."
             class="w-full px-3.5 py-2 rounded-xl border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-bold text-slate-600" />
         </div>
@@ -214,7 +277,7 @@
             <button id="btnCancelEdit" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">
               Batal
             </button>
-            <button id="btnSaveProfile" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow">
+            <button id="btnSaveProfile" type="button" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs shadow-sm">
               Simpan Karakter
             </button>
           </div>
@@ -223,20 +286,19 @@
     </div>
   </div>
 
-  <!-- MODAL 2: KENDALI BOSS HARI INI & TIMER ULTIMATE (TERHUBUNG KE LAYAR TV) -->
-  <div id="bossModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/65 backdrop-blur-sm p-4 overflow-y-auto">
+  <!-- MODAL 2: KENDALI BOSS HARI INI & TIMER ULTIMATE -->
+  <div id="bossModal" class="fixed inset-0 z-50 hidden items-center justify-center modal-bg p-4 overflow-y-auto" role="dialog" aria-modal="true">
     <div class="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl border border-slate-200 my-auto space-y-4">
       <div class="flex items-center justify-between">
         <div>
           <h3 class="font-display text-lg font-bold text-slate-900">👑 Kendali Boss &amp; Timer Arena</h3>
-          <p class="text-xs text-slate-500">Muncul langsung di layar TV papan klasemen.</p>
+          <p class="text-xs text-slate-500">Muncul langsung di layar TV papan klasemen (browser yang sama).</p>
         </div>
         <button id="btnCloseBossModal" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
       </div>
 
-      <!-- Boss Hari Ini -->
-      <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-3">
-        <div class="flex items-center justify-between">
+      <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
+        <div class="flex items-center justify-between gap-2">
           <span class="font-display text-sm font-bold text-amber-950">🐉 Boss Hari Ini (Batas 16:00 WIB)</span>
           <span id="bossStatusText" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-white text-slate-600 border border-amber-200">Nonaktif</span>
         </div>
@@ -259,8 +321,7 @@
         </div>
       </div>
 
-      <!-- Timer Serangan Ultimate -->
-      <div class="p-4 rounded-2xl bg-rose-50/80 border border-rose-200 space-y-3">
+      <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-3">
         <div>
           <span class="font-display text-sm font-bold text-rose-950">⏳ Timer Serangan Ultimate (Detik)</span>
           <p class="text-[11px] text-rose-700">Jika waktu habis sebelum dihentikan, semua siswa terkena -5 poin.</p>
@@ -279,11 +340,17 @@
     </div>
   </div>
 
+  <!-- LANJUTKAN DENGAN TAHAP 2 TEPAT DI BAWAH BARIS INI -->
   <script>
+    // =========================================================================
+    // 1. KONFIGURASI BACKEND & STATE UTAMA
+    // =========================================================================
     const VERCEL_PROXY_URL = '/api/leaderboard';
     const GAS_DIRECT_URL = 'https://script.google.com/macros/s/AKfycbzVjvSebnnUyWhUCZp87000RstBGPESZa5DuuxHuiijBOr_BgL_OuBpXuZNW_d43Gk3/exec';
     const DAILY_BOSS_KEY = 'arena6b_daily_boss_state';
     const BOSS_TIMER_KEY = 'arena6b_boss_timer_state';
+    const AUTH_KEY = 'lb6b_admin_auth';
+    const SCORE_DEBOUNCE_MS = 450;
 
     const AVATAR_PRESETS = [
       '🦁','🐯','🐺','🦊','🐻','🐼','🐨','🐸',
@@ -292,25 +359,57 @@
       '🔥','💎','🚀','🛡️','⚔️','🏹','🌟','🐱'
     ];
 
+    const $ = id => document.getElementById(id);
+
     let players = [];
+    let playerMap = new Map();
     let undoStack = [];
     let adminPin = 'enambe';
+    let inFlightCount = 0;
 
+    // Antrean debounce agar klik poin beruntun pada siswa sama cukup 1x kirim
+    const pendingScoreTimers = new Map();
+    const pendingScorePayloads = new Map();
+
+    // =========================================================================
+    // 2. HELPER UI, FORMAT & KOMPRESI FOTO EKSTRA RINGAN
+    // =========================================================================
     function showToast(msg, icon = '✅') {
-      const box = document.getElementById('toastBox');
-      document.getElementById('toastText').textContent = msg;
-      document.getElementById('toastIcon').textContent = icon;
+      const box = $('toastBox');
+      if (!box) return;
+      $('toastText').textContent = msg;
+      $('toastIcon').textContent = icon;
       box.classList.remove('hidden');
       box.classList.add('flex');
       clearTimeout(window.__toastTimer);
       window.__toastTimer = setTimeout(() => {
         box.classList.add('hidden');
         box.classList.remove('flex');
-      }, 3000);
+      }, 2800);
+    }
+
+    function setSyncBadge(state, text) {
+      const badge = $('adminSyncBadge');
+      if (!badge) return;
+      const cls = state === 'ok'
+        ? 'bg-emerald-100 text-emerald-700'
+        : state === 'sync'
+          ? 'bg-amber-100 text-amber-700'
+          : state === 'err'
+            ? 'bg-rose-100 text-rose-700'
+            : 'bg-sky-100 text-sky-700';
+      badge.className = `sync-badge ${cls}`;
+      badge.textContent = text;
     }
 
     function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[m]);
+      return String(str ?? '').replace(/[&<>"']/g, m => (
+        { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]
+      ));
+    }
+
+    function formatScore(num) {
+      return (Number(num) || 0).toLocaleString('id-ID');
     }
 
     function isImageAvatar(val) {
@@ -320,54 +419,108 @@
     function renderAvatar(avatar, emojiSize = 'text-2xl') {
       const val = String(avatar || '🐱').trim();
       if (isImageAvatar(val)) {
-        return `<img src="${escapeHtml(val)}" alt="Avatar" class="w-full h-full object-cover rounded-full" onerror="this.outerHTML='<span class=\\'${emojiSize}\\'>🐱</span>'" />`;
+        return `<img src="${escapeHtml(val)}" alt="Avatar" loading="lazy" decoding="async" class="avatar-img" onerror="this.onerror=null;this.replaceWith(Object.assign(document.createElement('span'),{className:'${emojiSize} leading-none select-none',textContent:'🐱'}))" />`;
       }
       return `<span class="${emojiSize} leading-none select-none">${escapeHtml(val)}</span>`;
     }
 
     function updatePreviewBox(val) {
-      document.getElementById('editAvatarPreview').innerHTML = renderAvatar(val, 'text-4xl');
+      const box = $('editAvatarPreview');
+      if (box) box.innerHTML = renderAvatar(val, 'text-4xl');
     }
 
-    function compressImageToDataUrl(file) {
+    function rebuildPlayerMap() {
+      playerMap = new Map(players.map(p => [String(p.id), p]));
+    }
+
+    function normalizePlayer(p, i) {
+      return {
+        id: String(p.id || ('P' + (i + 1))),
+        name: String(p.name || ('Siswa ' + (i + 1))),
+        avatar: String(p.avatar || '🐱').trim() || '🐱',
+        score: Number(p.score) || 0,
+        title: String(p.title || 'Petualang 6B').trim() || 'Petualang 6B'
+      };
+    }
+
+    // Kompresi 96x96 WebP/JPEG agar ringan di Google Sheets maupun layar TV
+    function compressImageToDataUrl(file, size = 96, quality = 0.68) {
       return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = function(evt) {
-          const img = new Image();
-          img.onload = function() {
-            const size = 120;
+        const useObjectUrl = typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function';
+        const srcUrl = useObjectUrl ? URL.createObjectURL(file) : null;
+        const img = new Image();
+
+        function cleanup() {
+          if (srcUrl) URL.revokeObjectURL(srcUrl);
+        }
+
+        img.onload = () => {
+          try {
             const canvas = document.createElement('canvas');
             canvas.width = size;
             canvas.height = size;
             const ctx = canvas.getContext('2d');
+
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, size, size);
 
             const minSide = Math.min(img.width, img.height);
             const sx = (img.width - minSide) / 2;
             const sy = (img.height - minSide) / 2;
             ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
 
-            let dataUrl = canvas.toDataURL('image/webp', 0.72);
+            let dataUrl = canvas.toDataURL('image/webp', quality);
             if (!dataUrl.startsWith('data:image/webp')) {
-              dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+              dataUrl = canvas.toDataURL('image/jpeg', quality);
             }
+            cleanup();
             resolve(dataUrl);
-          };
-          img.onerror = () => reject(new Error('File gambar tidak dapat dibaca'));
-          img.src = evt.target.result;
+          } catch (err) {
+            cleanup();
+            reject(err);
+          }
         };
-        reader.onerror = () => reject(new Error('Gagal membaca file'));
-        reader.readAsDataURL(file);
+
+        img.onerror = () => {
+          cleanup();
+          reject(new Error('File gambar tidak dapat dibaca'));
+        };
+
+        if (srcUrl) {
+          img.src = srcUrl;
+        } else {
+          const reader = new FileReader();
+          reader.onload = evt => { img.src = evt.target.result; };
+          reader.onerror = () => reject(new Error('Gagal membaca file'));
+          reader.readAsDataURL(file);
+        }
       });
     }
 
-    function fetchViaJsonp(url) {
+    // =========================================================================
+    // 3. KONEKSI BACKEND (TIMEOUT, FALLBACK JSONP & ANTREAN PARALEL TERBATAS)
+    // =========================================================================
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+      if (typeof AbortController === 'undefined') {
+        return fetch(url, options);
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    function fetchViaJsonp(url, timeoutMs = 8000) {
       return new Promise((resolve, reject) => {
-        const cbName = '__lbAdminPublic_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
+        const cbName = '__lbAdmin_' + Date.now() + '_' + Math.floor(Math.random() * 99999);
         const script = document.createElement('script');
         const timer = setTimeout(() => {
           cleanup();
           reject(new Error('Timeout JSONP'));
-        }, 8000);
+        }, timeoutMs);
 
         function cleanup() {
           clearTimeout(timer);
@@ -375,12 +528,11 @@
           if (script.parentNode) script.parentNode.removeChild(script);
         }
 
-        window[cbName] = function(payload) {
+        window[cbName] = payload => {
           cleanup();
           resolve(payload);
         };
-
-        script.onerror = function() {
+        script.onerror = () => {
           cleanup();
           reject(new Error('Script JSONP gagal'));
         };
@@ -392,7 +544,12 @@
     }
 
     async function tryFetchJson(url) {
-      const res = await fetch(`${url}?t=${Date.now()}`, { method: 'GET', redirect: 'follow' });
+      const sep = url.includes('?') ? '&' : '?';
+      const res = await fetchWithTimeout(`${url}${sep}t=${Date.now()}`, {
+        method: 'GET',
+        redirect: 'follow',
+        cache: 'no-store'
+      }, 7000);
       const raw = await res.text();
       if (raw.trim().startsWith('<')) throw new Error('HTML_RESPONSE');
       const parsed = JSON.parse(raw);
@@ -403,18 +560,16 @@
     }
 
     async function loadData() {
-      const badge = document.getElementById('adminSyncBadge');
-      const icon = document.getElementById('adminRefreshIcon');
-      badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
-      badge.textContent = 'Menyinkronkan...';
-      icon.classList.add('animate-spin');
+      await flushPendingScores();
+      const icon = $('adminRefreshIcon');
+      setSyncBadge('sync', 'Menyinkronkan...');
+      icon?.classList.add('spin-fast');
 
       try {
         let data = null;
-
         try {
           data = await tryFetchJson(VERCEL_PROXY_URL);
-        } catch (e1) {
+        } catch (_) {
           data = await fetchViaJsonp(GAS_DIRECT_URL);
         }
 
@@ -422,186 +577,343 @@
           if (data.settings) {
             if (data.settings.admin_pin) adminPin = String(data.settings.admin_pin).trim();
             if (data.settings.last_commentary) {
-              document.getElementById('commentaryInput').value = data.settings.last_commentary;
+              $('commentaryInput').value = data.settings.last_commentary;
             }
           }
           players = Array.isArray(data.players)
-            ? data.players.map((p, i) => ({
-                id: String(p.id || ('P' + (i + 1))),
-                name: String(p.name || ('Siswa ' + (i + 1))),
-                avatar: String(p.avatar || '🐱').trim() || '🐱',
-                score: Number(p.score) || 0,
-                title: String(p.title || 'Petualang 6B').trim() || 'Petualang 6B'
-              }))
+            ? data.players.map(normalizePlayer)
             : [];
-          renderAdminList();
-          badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-          badge.textContent = `Terhubung (${players.length} Siswa)`;
+          rebuildPlayerMap();
+          if (typeof renderAdminList === 'function') renderAdminList(true);
+          setSyncBadge('ok', `Terhubung (${players.length} Siswa)`);
         } else {
           throw new Error('Respons data tidak valid');
         }
       } catch (err) {
         console.error('Admin loadData error:', err);
-        badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700';
-        badge.textContent = 'Perlu Izin Publik';
-        renderAdminList();
+        setSyncBadge('err', 'Perlu Izin Publik');
+        if (typeof renderAdminList === 'function') renderAdminList(true);
       } finally {
-        icon.classList.remove('animate-spin');
+        icon?.classList.remove('spin-fast');
       }
     }
 
     async function postToBackend(payload) {
-      const badge = document.getElementById('adminSyncBadge');
-      badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700';
-      badge.textContent = 'Menyimpan...';
-
+      inFlightCount++;
+      setSyncBadge('sync', 'Menyimpan...');
       let sent = false;
-      try {
-        const res = await fetch(VERCEL_PROXY_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(payload)
-        });
-        if (res.ok) sent = true;
-      } catch (e) {}
 
-      if (!sent) {
-        await fetch(GAS_DIRECT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
+      try {
+        try {
+          const res = await fetchWithTimeout(VERCEL_PROXY_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          }, 8000);
+          if (res.ok) sent = true;
+        } catch (_) {}
+
+        if (!sent) {
+          // Format text/plain + no-cors untuk menghindari kegagalan preflight CORS Apps Script
+          await fetchWithTimeout(GAS_DIRECT_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          }, 8000);
+          sent = true;
+        }
+      } catch (err) {
+        console.error('postToBackend error:', err);
+      } finally {
+        inFlightCount = Math.max(0, inFlightCount - 1);
+        if (inFlightCount === 0 && pendingScoreTimers.size === 0) {
+          setSyncBadge(sent ? 'ok' : 'err', sent ? `Terhubung (${players.length} Siswa)` : 'Gagal Sinkron');
+        }
+      }
+      return sent;
+    }
+
+    async function runWithConcurrency(items, worker, limit = 4) {
+      let index = 0;
+      const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+        while (index < items.length) {
+          const current = items[index++];
+          await worker(current);
+        }
+      });
+      await Promise.all(runners);
+    }
+
+    function queueScoreSync(player, commentary) {
+      const id = String(player.id);
+      const prev = pendingScorePayloads.get(id);
+      const payload = {
+        action: 'update_score',
+        id,
+        score: player.score,
+        player: { ...player }
+      };
+      if (commentary) {
+        payload.commentary = commentary;
+      } else if (prev?.commentary) {
+        payload.commentary = prev.commentary;
       }
 
-      badge.className = 'text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700';
-      badge.textContent = `Terhubung (${players.length} Siswa)`;
+      pendingScorePayloads.set(id, payload);
+      setSyncBadge('sync', 'Menyimpan...');
+
+      if (pendingScoreTimers.has(id)) {
+        clearTimeout(pendingScoreTimers.get(id));
+      }
+      const timer = setTimeout(() => {
+        pendingScoreTimers.delete(id);
+        const latest = pendingScorePayloads.get(id);
+        pendingScorePayloads.delete(id);
+        if (latest) postToBackend(latest);
+      }, SCORE_DEBOUNCE_MS);
+
+      pendingScoreTimers.set(id, timer);
+    }
+
+    async function flushPendingScores() {
+      if (pendingScoreTimers.size === 0 && pendingScorePayloads.size === 0) return;
+      pendingScoreTimers.forEach(t => clearTimeout(t));
+      pendingScoreTimers.clear();
+      const payloads = Array.from(pendingScorePayloads.values());
+      pendingScorePayloads.clear();
+      await runWithConcurrency(payloads, p => postToBackend(p), 4);
+    }
+
+    // Pastikan skor yang masih dalam jeda debounce tetap terkirim saat tab ditutup/dipindah
+    window.addEventListener('pagehide', () => { flushPendingScores(); });
+
+    // LANJUTKAN DENGAN TAHAP 3 TEPAT DI BAWAH BARIS INI
+    // =========================================================================
+    // 4. UNDO & RENDER HEMAT MEMORI (TANPA KEDIP GAMBAR / TANPA REBUILD TOTAL)
+    // =========================================================================
+    const cardProfileCache = new Map();
+
+    function updateUndoButton() {
+      const btn = $('btnUndo');
+      if (btn) btn.disabled = undoStack.length === 0;
     }
 
     function pushUndoSnapshot() {
-      undoStack.push(players.map(p => ({ id: p.id, score: p.score })));
+      undoStack.push(players.map(p => ({ id: String(p.id), score: Number(p.score) || 0 })));
       if (undoStack.length > 15) undoStack.shift();
-      document.getElementById('btnUndo').disabled = undoStack.length === 0;
+      updateUndoButton();
+    }
+
+    function cancelPendingScore(id) {
+      const key = String(id);
+      if (pendingScoreTimers.has(key)) {
+        clearTimeout(pendingScoreTimers.get(key));
+        pendingScoreTimers.delete(key);
+      }
+      pendingScorePayloads.delete(key);
     }
 
     async function performUndo() {
       if (undoStack.length === 0) return;
       const prevSnapshot = undoStack.pop();
-      document.getElementById('btnUndo').disabled = undoStack.length === 0;
+      updateUndoButton();
 
       const changed = [];
       prevSnapshot.forEach(item => {
-        const p = players.find(x => x.id === item.id);
+        const p = playerMap.get(String(item.id));
         if (p && p.score !== item.score) {
+          cancelPendingScore(p.id);
           p.score = item.score;
-          changed.push(p);
+          changed.push({ ...p });
         }
       });
 
-      renderAdminList();
+      renderAdminList(false);
       showToast('Perubahan poin terakhir dibatalkan!', '↩️');
 
-      for (const p of changed) {
-        await postToBackend({
+      if (changed.length > 0) {
+        await runWithConcurrency(changed, p => postToBackend({
           action: 'update_score',
           id: p.id,
           score: p.score,
           player: p
-        });
+        }), 4);
       }
     }
 
-    function renderAdminList() {
-      const q = document.getElementById('adminSearch').value.trim().toLowerCase();
+    function renderAvatarButtonInner(avatar) {
+      return `${renderAvatar(avatar)}<span class="absolute inset-0 bg-slate-900/50 text-[10px] font-extrabold text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition">Edit</span>`;
+    }
+
+    function createPlayerCard(p, rank) {
+      const safeId = escapeHtml(p.id);
+      const card = document.createElement('article');
+      card.className = 'card-player';
+      card.dataset.playerId = String(p.id);
+      card.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-3 min-w-0">
+            <span data-role="rank" class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-display font-bold text-xs flex items-center justify-center shrink-0">
+              #${rank}
+            </span>
+            <button type="button" data-action="edit" data-role="avatar" data-id="${safeId}" title="Klik karakter untuk ubah nama atau upload foto"
+              class="relative w-12 h-12 rounded-full bg-white border-2 border-amber-300 hover:border-indigo-500 flex items-center justify-center overflow-hidden shrink-0 shadow-sm transition group">
+              ${renderAvatarButtonInner(p.avatar)}
+            </button>
+            <div class="min-w-0">
+              <p data-action="edit" data-role="name" data-id="${safeId}" class="font-bold text-sm text-slate-900 truncate cursor-pointer hover:text-indigo-600 transition">
+                ${escapeHtml(p.name)}
+              </p>
+              <p data-role="title" class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(p.title)}</p>
+            </div>
+          </div>
+
+          <div class="text-right shrink-0">
+            <p data-role="score" class="font-display text-lg font-bold text-indigo-700">${formatScore(p.score)}</p>
+            <button type="button" data-action="edit" data-id="${safeId}" class="text-[11px] font-bold text-indigo-600 hover:underline">
+              📷 Ubah Gambar
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/70">
+          <button type="button" data-action="score" data-id="${safeId}" data-delta="-5" class="btn-pt btn-pt-neg">-5</button>
+          <button type="button" data-action="score" data-id="${safeId}" data-delta="-1" class="btn-pt btn-pt-neg">-1</button>
+          <button type="button" data-action="score" data-id="${safeId}" data-delta="1" class="btn-pt btn-pt-pos">+1</button>
+          <button type="button" data-action="score" data-id="${safeId}" data-delta="5" class="btn-pt btn-pt-pos">+5</button>
+          <button type="button" data-action="score" data-id="${safeId}" data-delta="10" class="btn-pt btn-pt-hi">+10</button>
+
+          <div class="flex items-center gap-1 ml-auto bg-white p-1 rounded-xl border border-slate-200">
+            <button type="button" data-action="custom-sub" data-id="${safeId}"
+              class="px-2 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs transition active:scale-95" title="Kurangi sesuai angka">−</button>
+            <input data-role="custom-input" data-id="${safeId}" type="number" min="1" step="1" placeholder="Angka"
+              class="w-16 px-1.5 py-1 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-extrabold text-center text-slate-800" />
+            <button type="button" data-action="custom-add" data-id="${safeId}"
+              class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition active:scale-95" title="Tambah sesuai angka">+</button>
+          </div>
+        </div>
+      `;
+      return card;
+    }
+
+    function updateCardElement(card, p, rank) {
+      const rankEl = card.querySelector('[data-role="rank"]');
+      const scoreEl = card.querySelector('[data-role="score"]');
+      const rankText = `#${rank}`;
+      const scoreText = formatScore(p.score);
+
+      if (rankEl && rankEl.textContent !== rankText) rankEl.textContent = rankText;
+      if (scoreEl && scoreEl.textContent !== scoreText) scoreEl.textContent = scoreText;
+
+      const prev = cardProfileCache.get(String(p.id));
+      if (!prev || prev.name !== p.name) {
+        const nameEl = card.querySelector('[data-role="name"]');
+        if (nameEl) nameEl.textContent = p.name;
+      }
+      if (!prev || prev.title !== p.title) {
+        const titleEl = card.querySelector('[data-role="title"]');
+        if (titleEl) titleEl.textContent = p.title;
+      }
+      if (!prev || prev.avatar !== p.avatar) {
+        const avatarEl = card.querySelector('[data-role="avatar"]');
+        if (avatarEl) avatarEl.innerHTML = renderAvatarButtonInner(p.avatar);
+      }
+
+      cardProfileCache.set(String(p.id), { name: p.name, title: p.title, avatar: p.avatar });
+    }
+
+    function renderAdminList(forceRebuild = false) {
+      const grid = $('adminPlayerGrid');
+      const emptyEl = $('adminEmptyState');
+      const query = ($('adminSearch')?.value || '').trim().toLowerCase();
+
       const sorted = [...players].sort((a, b) => b.score - a.score || a.name.localeCompare(b.name, 'id'));
-      document.getElementById('adminTotalBadge').textContent = `${sorted.length} Siswa`;
+      $('adminTotalBadge').textContent = `${sorted.length} Siswa`;
 
-      const filtered = q
-        ? sorted.filter(p => p.name.toLowerCase().includes(q) || p.title.toLowerCase().includes(q))
+      const rankMap = new Map();
+      sorted.forEach((p, idx) => rankMap.set(String(p.id), idx + 1));
+
+      const filtered = query
+        ? sorted.filter(p => p.name.toLowerCase().includes(query) || p.title.toLowerCase().includes(query))
         : sorted;
-
-      const grid = document.getElementById('adminPlayerGrid');
-      const emptyEl = document.getElementById('adminEmptyState');
 
       if (filtered.length === 0) {
         grid.innerHTML = '';
+        cardProfileCache.clear();
         emptyEl.classList.remove('hidden');
+        if (players.length > 0 && query) {
+          $('adminEmptyTitle').textContent = 'Siswa tidak ditemukan';
+          $('adminEmptySubtitle').textContent = 'Coba gunakan kata kunci nama atau julukan yang lain.';
+        } else {
+          $('adminEmptyTitle').textContent = 'Data siswa belum terbaca';
+          $('adminEmptySubtitle').textContent = 'Klik tombol Muat Ulang di atas untuk menyinkronkan data dari Google Sheets.';
+        }
         return;
       }
 
       emptyEl.classList.add('hidden');
-      grid.innerHTML = filtered.map(p => {
-        const rank = sorted.findIndex(x => x.id === p.id) + 1;
-        return `
-          <div class="rounded-2xl border border-slate-200 bg-slate-50/70 hover:bg-white p-3.5 transition shadow-sm flex flex-col justify-between gap-3">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-3 min-w-0">
-                <span class="w-7 h-7 rounded-full bg-indigo-100 text-indigo-700 font-display font-bold text-xs flex items-center justify-center shrink-0">
-                  #${rank}
-                </span>
-                <button type="button" onclick="openEditModal('${p.id}')" title="Klik karakter untuk ubah nama atau upload foto"
-                  class="relative w-12 h-12 rounded-full bg-white border-2 border-amber-300 hover:border-indigo-500 flex items-center justify-center overflow-hidden shrink-0 shadow-sm transition group">
-                  ${renderAvatar(p.avatar)}
-                  <span class="absolute inset-0 bg-slate-900/50 text-[10px] font-extrabold text-white opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
-                    Edit
-                  </span>
-                </button>
-                <div class="min-w-0">
-                  <p onclick="openEditModal('${p.id}')" class="font-bold text-sm text-slate-900 truncate cursor-pointer hover:text-indigo-600 transition">
-                    ${escapeHtml(p.name)}
-                  </p>
-                  <p class="text-[11px] font-semibold text-slate-500 truncate">${escapeHtml(p.title)}</p>
-                </div>
-              </div>
 
-              <div class="text-right shrink-0">
-                <p class="font-display text-lg font-bold text-indigo-700">${p.score.toLocaleString('id-ID')}</p>
-                <button type="button" onclick="openEditModal('${p.id}')" class="text-[11px] font-bold text-indigo-600 hover:underline">
-                  📷 Ubah Gambar
-                </button>
-              </div>
-            </div>
+      if (forceRebuild) {
+        grid.innerHTML = '';
+        cardProfileCache.clear();
+        const frag = document.createDocumentFragment();
+        filtered.forEach(p => {
+          const card = createPlayerCard(p, rankMap.get(String(p.id)));
+          cardProfileCache.set(String(p.id), { name: p.name, title: p.title, avatar: p.avatar });
+          frag.appendChild(card);
+        });
+        grid.appendChild(frag);
+        return;
+      }
 
-            <!-- TOMBOL CEPAT + KOLOM INPUT ANGKA LANGSUNG -->
-            <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-200/70">
-              <button type="button" onclick="adjustScore('${p.id}', -5)" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs transition active:scale-95">
-                -5
-              </button>
-              <button type="button" onclick="adjustScore('${p.id}', -1)" class="px-2.5 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 font-extrabold text-xs transition active:scale-95">
-                -1
-              </button>
-              <button type="button" onclick="adjustScore('${p.id}', 1)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-extrabold text-xs transition active:scale-95">
-                +1
-              </button>
-              <button type="button" onclick="adjustScore('${p.id}', 5)" class="px-2.5 py-1.5 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-extrabold text-xs transition active:scale-95">
-                +5
-              </button>
-              <button type="button" onclick="adjustScore('${p.id}', 10)" class="px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-xs shadow-sm transition active:scale-95">
-                +10
-              </button>
+      // Pemetaan kartu lama agar foto/elemen DOM yang sama tetap utuh tanpa berkedip
+      const existingCards = new Map();
+      Array.from(grid.children).forEach(el => {
+        if (el.dataset && el.dataset.playerId) {
+          existingCards.set(el.dataset.playerId, el);
+        }
+      });
 
-              <!-- KOLOM INPUT ANGKA LANGSUNG -->
-              <div class="flex items-center gap-1 ml-auto bg-white p-1 rounded-xl border border-slate-200">
-                <button type="button" onclick="applyCustomScore('${p.id}', 'sub')"
-                  class="px-2 py-1 rounded-lg bg-rose-500 hover:bg-rose-600 text-white font-extrabold text-xs transition active:scale-95" title="Kurangi sesuai angka">
-                  −
-                </button>
-                <input id="custom_${p.id}" type="number" min="1" placeholder="Angka"
-                  onkeydown="if(event.key==='Enter'){ event.preventDefault(); applyCustomScore('${p.id}', 'add'); }"
-                  class="w-16 px-1.5 py-1 rounded-lg border border-slate-200 focus:border-indigo-500 focus:outline-none text-xs font-extrabold text-center text-slate-800" />
-                <button type="button" onclick="applyCustomScore('${p.id}', 'add')"
-                  class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs transition active:scale-95" title="Tambah sesuai angka">
-                  +
-                </button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
+      const activeIds = new Set();
+      let orderChanged = existingCards.size !== filtered.length;
+      const orderedNodes = [];
+
+      filtered.forEach((p, idx) => {
+        const key = String(p.id);
+        activeIds.add(key);
+        const rank = rankMap.get(key);
+        let card = existingCards.get(key);
+
+        if (!card) {
+          card = createPlayerCard(p, rank);
+          cardProfileCache.set(key, { name: p.name, title: p.title, avatar: p.avatar });
+          orderChanged = true;
+        } else {
+          updateCardElement(card, p, rank);
+          if (grid.children[idx] !== card) orderChanged = true;
+        }
+        orderedNodes.push(card);
+      });
+
+      existingCards.forEach((card, key) => {
+        if (!activeIds.has(key)) {
+          card.remove();
+          cardProfileCache.delete(key);
+        }
+      });
+
+      // Susun ulang DOM hanya jika posisi peringkat atau hasil filter berubah
+      if (orderChanged) {
+        orderedNodes.forEach(node => grid.appendChild(node));
+      }
     }
 
-    window.adjustScore = async function(id, delta) {
-      const p = players.find(item => item.id === id);
+    // =========================================================================
+    // 5. AKSI SKOR INDIVIDU, INPUT ANGKA LANGSUNG & POIN MASSAL PARALEL
+    // =========================================================================
+    window.adjustScore = function(id, delta) {
+      const p = playerMap.get(String(id));
       if (!p) return;
       const numDelta = Number(delta) || 0;
       if (numDelta === 0) return;
@@ -610,39 +922,40 @@
       p.score = Math.max(0, (Number(p.score) || 0) + numDelta);
       const firstName = p.name.split(' ')[0];
       const msg = numDelta > 0
-        ? `🔥 ${firstName} meraih +${numDelta} poin! Total kini ${p.score.toLocaleString('id-ID')} pts!`
+        ? `🔥 ${firstName} meraih +${numDelta} poin! Total kini ${formatScore(p.score)} pts!`
         : `⚡ Penyesuaian skor untuk ${firstName} (${numDelta} pts).`;
 
-      document.getElementById('commentaryInput').value = msg;
-      renderAdminList();
-      showToast(`${firstName}: ${numDelta > 0 ? '+' : ''}${numDelta} poin tersimpan!`);
-
-      await postToBackend({
-        action: 'update_score',
-        id: p.id,
-        score: p.score,
-        player: p,
-        commentary: msg
-      });
+      $('commentaryInput').value = msg;
+      renderAdminList(false);
+      showToast(`${firstName}: ${numDelta > 0 ? '+' : ''}${numDelta} poin!`);
+      queueScoreSync(p, msg);
     };
 
-    window.applyCustomScore = function(id, mode = 'add') {
-      const input = document.getElementById(`custom_${id}`);
+    window.applyCustomScore = function(id, mode = 'add', cardEl = null) {
+      const card = cardEl || Array.from($('adminPlayerGrid').children)
+        .find(el => el.dataset && el.dataset.playerId === String(id));
+      const input = card ? card.querySelector('[data-role="custom-input"]') : null;
+      if (!input) return;
+
       const val = Number(input.value);
-      if (!val || isNaN(val) || val <= 0) {
+      if (!Number.isFinite(val) || val <= 0) {
         input.focus();
         return;
       }
       input.value = '';
       const amount = Math.round(val);
-      adjustScore(id, mode === 'sub' ? -amount : amount);
+      window.adjustScore(id, mode === 'sub' ? -amount : amount);
     };
 
     async function applyBulkScore(mode) {
-      const input = document.getElementById('bulkScoreInput');
+      const input = $('bulkScoreInput');
       const val = Number(input.value);
-      if (!val || isNaN(val) || val <= 0) {
+      if (!Number.isFinite(val) || val <= 0) {
         input.focus();
+        return;
+      }
+      if (players.length === 0) {
+        showToast('Belum ada data siswa.', '⚠️');
         return;
       }
 
@@ -650,6 +963,7 @@
       pushUndoSnapshot();
 
       players.forEach(p => {
+        cancelPendingScore(p.id);
         p.score = Math.max(0, (Number(p.score) || 0) + delta);
       });
 
@@ -658,8 +972,8 @@
         ? `🎉 Bonus Kekompakan Kelas! Seluruh siswa meraih ${sign} poin!`
         : `⚡ Penyesuaian skor kelas (${sign} poin untuk semua siswa).`;
 
-      document.getElementById('commentaryInput').value = msg;
-      renderAdminList();
+      $('commentaryInput').value = msg;
+      renderAdminList(false);
       showToast(`Semua siswa mendapatkan ${sign} poin!`);
 
       await postToBackend({
@@ -667,133 +981,197 @@
         settings: { last_commentary: msg }
       });
 
-      for (const p of players) {
-        await postToBackend({
-          action: 'update_score',
-          id: p.id,
-          score: p.score,
-          player: p
-        });
-      }
+      const snapshot = players.map(p => ({ ...p }));
+      await runWithConcurrency(snapshot, p => postToBackend({
+        action: 'update_score',
+        id: p.id,
+        score: p.score,
+        player: p
+      }), 4);
+    }
+
+    // =========================================================================
+    // 6. MODAL EDIT KARAKTER & MODAL BOSS / TIMER
+    // =========================================================================
+    function toggleModal(id, show) {
+      const modal = $(id);
+      if (!modal) return;
+      modal.classList.toggle('hidden', !show);
+      modal.classList.toggle('flex', show);
     }
 
     window.selectEmojiAvatar = function(em) {
-      document.getElementById('editPlayerAvatar').value = em;
+      $('editPlayerAvatar').value = em;
       updatePreviewBox(em);
     };
 
     window.openEditModal = function(id) {
-      const p = players.find(item => item.id === id);
+      const p = playerMap.get(String(id));
       if (!p) return;
-      document.getElementById('editPlayerId').value = p.id;
-      document.getElementById('editPlayerName').value = p.name;
-      document.getElementById('editPlayerTitle').value = p.title;
-      document.getElementById('editPlayerAvatar').value = p.avatar;
-      document.getElementById('editAvatarFile').value = '';
+      $('editPlayerId').value = p.id;
+      $('editPlayerName').value = p.name;
+      $('editPlayerTitle').value = p.title;
+      $('editPlayerAvatar').value = p.avatar;
+      $('editAvatarFile').value = '';
       updatePreviewBox(p.avatar);
-
-      const modal = document.getElementById('editModal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
+      toggleModal('editModal', true);
     };
 
     function closeEditModal() {
-      const modal = document.getElementById('editModal');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
+      toggleModal('editModal', false);
     }
 
     function refreshBossStatusText() {
       try {
         const boss = JSON.parse(localStorage.getItem(DAILY_BOSS_KEY) || 'null');
-        const el = document.getElementById('bossStatusText');
+        const el = $('bossStatusText');
         if (el) {
           el.textContent = (boss && boss.active) ? `Aktif: ${boss.name} (${boss.hp} HP)` : 'Nonaktif';
         }
       } catch (_) {}
     }
 
-    document.addEventListener('DOMContentLoaded', async () => {
-      const picker = document.getElementById('avatarPickerGrid');
-      picker.innerHTML = AVATAR_PRESETS.map(em => `
-        <button type="button" onclick="selectEmojiAvatar('${em}')"
-          class="w-9 h-9 rounded-xl bg-white hover:bg-amber-100 border border-slate-200 text-xl flex items-center justify-center transition">
-          ${em}
-        </button>
-      `).join('');
+    // =========================================================================
+    // 7. INISIALISASI & EVENT LISTENERS (LANGSUNG RESPONSIF SAAT HALAMAN DIBUKA)
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      // Isi 32 emoji preset dengan 1 delegasi klik
+      const picker = $('avatarPickerGrid');
+      picker.innerHTML = AVATAR_PRESETS.map(em =>
+        `<button type="button" data-emoji="${em}" class="btn-emoji transition">${em}</button>`
+      ).join('');
+      picker.addEventListener('click', e => {
+        const btn = e.target.closest('[data-emoji]');
+        if (btn) window.selectEmojiAvatar(btn.dataset.emoji);
+      });
 
-      document.getElementById('editAvatarFile').addEventListener('change', async e => {
+      // Delegasi event untuk seluruh kartu siswa (jauh lebih hemat memori)
+      const grid = $('adminPlayerGrid');
+      grid.addEventListener('click', e => {
+        const target = e.target.closest('[data-action]');
+        if (!target) return;
+        const action = target.dataset.action;
+        const id = target.dataset.id;
+        if (action === 'edit') {
+          window.openEditModal(id);
+        } else if (action === 'score') {
+          window.adjustScore(id, Number(target.dataset.delta));
+        } else if (action === 'custom-add') {
+          window.applyCustomScore(id, 'add', target.closest('.card-player'));
+        } else if (action === 'custom-sub') {
+          window.applyCustomScore(id, 'sub', target.closest('.card-player'));
+        }
+      });
+
+      grid.addEventListener('keydown', e => {
+        if (e.key !== 'Enter') return;
+        const input = e.target.closest('[data-role="custom-input"]');
+        if (!input) return;
+        e.preventDefault();
+        window.applyCustomScore(input.dataset.id, 'add', input.closest('.card-player'));
+      });
+
+      // Upload & kompresi foto profil (96x96 WebP/JPEG ekstra ringan)
+      $('editAvatarFile').addEventListener('change', async e => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
+        if (!file.type || !file.type.startsWith('image/')) {
+          e.target.value = '';
+          showToast('Pilih file gambar (JPG/PNG/WebP).', '⚠️');
+          return;
+        }
         try {
           showToast('Memproses & mengompres foto...', '⏳');
-          const compressedDataUrl = await compressImageToDataUrl(file);
-          document.getElementById('editPlayerAvatar').value = compressedDataUrl;
+          const compressedDataUrl = await compressImageToDataUrl(file, 96, 0.68);
+          $('editPlayerAvatar').value = compressedDataUrl;
           updatePreviewBox(compressedDataUrl);
           showToast('Foto siap disimpan! Klik Simpan Karakter.', '📷');
-        } catch (err) {
+        } catch (_) {
+          e.target.value = '';
           showToast('Gagal memproses file gambar.', '⚠️');
         }
       });
 
-      document.getElementById('editPlayerAvatar').addEventListener('input', e => {
-        updatePreviewBox(e.target.value);
+      // Pratinjau input URL/emoji dengan debounce ringan
+      let avatarInputTimer = null;
+      $('editPlayerAvatar').addEventListener('input', e => {
+        clearTimeout(avatarInputTimer);
+        avatarInputTimer = setTimeout(() => updatePreviewBox(e.target.value), 160);
       });
 
-      await loadData();
+      // Cek sesi login langsung tanpa menunggu fetch selesai
+      try {
+        if (sessionStorage.getItem(AUTH_KEY) === 'true') {
+          $('loginOverlay').classList.add('hidden');
+          $('adminApp').classList.remove('hidden');
+        }
+      } catch (_) {}
 
-      if (sessionStorage.getItem('lb6b_admin_auth') === 'true') {
-        document.getElementById('loginOverlay').classList.add('hidden');
-        document.getElementById('adminApp').classList.remove('hidden');
-      }
-
-      document.getElementById('loginForm').addEventListener('submit', e => {
+      $('loginForm').addEventListener('submit', e => {
         e.preventDefault();
-        const entered = document.getElementById('pinInput').value.trim();
+        const entered = $('pinInput').value.trim();
         if (entered === adminPin || entered === 'enambe') {
-          sessionStorage.setItem('lb6b_admin_auth', 'true');
-          document.getElementById('loginOverlay').classList.add('hidden');
-          document.getElementById('adminApp').classList.remove('hidden');
+          try { sessionStorage.setItem(AUTH_KEY, 'true'); } catch (_) {}
+          $('loginError').classList.add('hidden');
+          $('loginOverlay').classList.add('hidden');
+          $('adminApp').classList.remove('hidden');
         } else {
-          document.getElementById('loginError').classList.remove('hidden');
+          $('loginError').classList.remove('hidden');
         }
       });
 
-      document.getElementById('btnLogout').addEventListener('click', () => {
-        sessionStorage.removeItem('lb6b_admin_auth');
+      $('btnLogout').addEventListener('click', () => {
+        try { sessionStorage.removeItem(AUTH_KEY); } catch (_) {}
         location.reload();
       });
 
-      document.getElementById('btnUndo').addEventListener('click', performUndo);
-      document.getElementById('btnBulkAdd').addEventListener('click', () => applyBulkScore('add'));
-      document.getElementById('btnBulkSub').addEventListener('click', () => applyBulkScore('sub'));
-      document.getElementById('btnAdminRefresh').addEventListener('click', loadData);
-      document.getElementById('adminSearch').addEventListener('input', renderAdminList);
+      // Tombol toolbar utama
+      $('btnUndo').addEventListener('click', performUndo);
+      $('btnBulkAdd').addEventListener('click', () => applyBulkScore('add'));
+      $('btnBulkSub').addEventListener('click', () => applyBulkScore('sub'));
+      $('btnAdminRefresh').addEventListener('click', loadData);
 
-      document.getElementById('btnSaveCommentary').addEventListener('click', async () => {
-        const text = document.getElementById('commentaryInput').value.trim();
+      // Pencarian dengan debounce 100ms
+      let searchTimer = null;
+      $('adminSearch').addEventListener('input', () => {
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => renderAdminList(false), 100);
+      });
+
+      // Siarkan berita pengumuman (+ tekan Enter)
+      async function saveCommentary() {
+        const text = $('commentaryInput').value.trim();
         if (!text) return;
         showToast('Berita pengumuman disiarkan!', '📣');
         await postToBackend({
           action: 'save_settings',
           settings: { last_commentary: text }
         });
+      }
+      $('btnSaveCommentary').addEventListener('click', saveCommentary);
+      $('commentaryInput').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          saveCommentary();
+        }
       });
 
-      document.getElementById('btnAddPlayer').addEventListener('click', async () => {
-        const nameInput = document.getElementById('newPlayerName');
+      // Tambah siswa baru (+ tekan Enter)
+      async function addPlayer() {
+        const nameInput = $('newPlayerName');
         const name = nameInput.value.trim();
         if (!name) return;
         const newPlayer = {
           id: 'P' + Date.now(),
-          name: name,
+          name,
           avatar: '🐱',
           score: 0,
           title: 'Petualang 6B'
         };
         players.push(newPlayer);
+        rebuildPlayerMap();
         nameInput.value = '';
-        renderAdminList();
+        renderAdminList(false);
         showToast(`Siswa baru "${name}" ditambahkan!`);
 
         await postToBackend({
@@ -801,25 +1179,36 @@
           player: newPlayer,
           commentary: `🎉 Petualang baru ${name} bergabung ke Arena Kelas 6B!`
         });
+      }
+      $('btnAddPlayer').addEventListener('click', addPlayer);
+      $('newPlayerName').addEventListener('keydown', e => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          addPlayer();
+        }
       });
 
-      document.getElementById('btnCloseEdit').addEventListener('click', closeEditModal);
-      document.getElementById('btnCancelEdit').addEventListener('click', closeEditModal);
+      // Tutup, simpan & hapus pada Modal Edit Profil
+      $('btnCloseEdit').addEventListener('click', closeEditModal);
+      $('btnCancelEdit').addEventListener('click', closeEditModal);
+      $('editModal').addEventListener('click', e => {
+        if (e.target.id === 'editModal') closeEditModal();
+      });
 
-      document.getElementById('btnSaveProfile').addEventListener('click', async () => {
-        const id = document.getElementById('editPlayerId').value;
-        const name = document.getElementById('editPlayerName').value.trim();
-        const title = document.getElementById('editPlayerTitle').value.trim() || 'Petualang 6B';
-        const avatar = document.getElementById('editPlayerAvatar').value.trim() || '🐱';
+      $('btnSaveProfile').addEventListener('click', async () => {
+        const id = $('editPlayerId').value;
+        const name = $('editPlayerName').value.trim();
+        const title = $('editPlayerTitle').value.trim() || 'Petualang 6B';
+        const avatar = $('editPlayerAvatar').value.trim() || '🐱';
 
-        const p = players.find(item => item.id === id);
+        const p = playerMap.get(String(id));
         if (!p || !name) return;
         p.name = name;
         p.title = title;
         p.avatar = avatar;
 
         closeEditModal();
-        renderAdminList();
+        renderAdminList(false);
         showToast(`Profil & gambar ${name} diperbarui!`, '🎨');
 
         await postToBackend({
@@ -831,96 +1220,113 @@
         });
       });
 
-      document.getElementById('btnDeletePlayer').addEventListener('click', async () => {
-        const id = document.getElementById('editPlayerId').value;
-        const p = players.find(item => item.id === id);
+      $('btnDeletePlayer').addEventListener('click', async () => {
+        const id = $('editPlayerId').value;
+        const p = playerMap.get(String(id));
         if (!p) return;
         if (!confirm(`Yakin ingin menghapus ${p.name} dari klasemen?`)) return;
 
-        players = players.filter(item => item.id !== id);
+        cancelPendingScore(p.id);
+        players = players.filter(item => String(item.id) !== String(id));
+        rebuildPlayerMap();
         closeEditModal();
-        renderAdminList();
+        renderAdminList(false);
         showToast(`${p.name} dihapus dari daftar.`, '🗑️');
 
-        await postToBackend({
-          action: 'delete_player',
-          id: id
-        });
+        await postToBackend({ action: 'delete_player', id });
       });
 
-      // Kendali Modal Boss & Timer (Sinkron dengan index.html)
-      document.getElementById('btnOpenBossModal').addEventListener('click', () => {
+      // Modal Boss & Timer
+      $('btnOpenBossModal').addEventListener('click', () => {
         refreshBossStatusText();
-        const m = document.getElementById('bossModal');
-        m.classList.remove('hidden');
-        m.classList.add('flex');
+        toggleModal('bossModal', true);
       });
-      document.getElementById('btnCloseBossModal').addEventListener('click', () => {
-        const m = document.getElementById('bossModal');
-        m.classList.add('hidden');
-        m.classList.remove('flex');
+      $('btnCloseBossModal').addEventListener('click', () => toggleModal('bossModal', false));
+      $('bossModal').addEventListener('click', e => {
+        if (e.target.id === 'bossModal') toggleModal('bossModal', false);
       });
 
-      document.getElementById('btnSpawnBoss').addEventListener('click', () => {
-        const [name, icon, evolutionTitle, hpStr] = document.getElementById('bossPresetSelect').value.split('|');
+      // Tutup modal dengan tombol Escape
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape') {
+          closeEditModal();
+          toggleModal('bossModal', false);
+        }
+      });
+
+      $('btnSpawnBoss').addEventListener('click', () => {
+        const [name, icon, evolutionTitle, hpStr] = $('bossPresetSelect').value.split('|');
         const maxHp = Number(hpStr) || 600;
         const now = Date.now();
         const deadline = new Date();
         deadline.setHours(16, 0, 0, 0);
         if (deadline.getTime() <= now) deadline.setDate(deadline.getDate() + 1);
 
-        localStorage.setItem(DAILY_BOSS_KEY, JSON.stringify({
-          id: `boss_${now}`,
-          active: true,
-          defeated: false,
-          failed: false,
-          name,
-          icon,
-          evolutionTitle,
-          hp: maxHp,
-          maxHp,
-          lore: `Kalahkan ${name} sebelum pukul 16.00 WIB untuk meraih +20 poin bagi seluruh siswa!`,
-          spawnedAt: now,
-          lastHourlyAttackTs: now,
-          deadlineTs: deadline.getTime()
-        }));
-        refreshBossStatusText();
-        showToast(`${name} dimunculkan di layar TV!`, '🐉');
+        try {
+          localStorage.setItem(DAILY_BOSS_KEY, JSON.stringify({
+            id: `boss_${now}`,
+            active: true,
+            defeated: false,
+            failed: false,
+            name,
+            icon,
+            evolutionTitle,
+            hp: maxHp,
+            maxHp,
+            lore: `Kalahkan ${name} sebelum pukul 16.00 WIB untuk meraih +20 poin bagi seluruh siswa!`,
+            spawnedAt: now,
+            lastHourlyAttackTs: now,
+            deadlineTs: deadline.getTime()
+          }));
+          refreshBossStatusText();
+          showToast(`${name} dimunculkan di layar TV!`, '🐉');
+        } catch (_) {
+          showToast('Penyimpanan browser tidak tersedia.', '⚠️');
+        }
       });
 
-      document.getElementById('btnStrikeBoss').addEventListener('click', () => {
+      $('btnStrikeBoss').addEventListener('click', () => {
         try {
           const boss = JSON.parse(localStorage.getItem(DAILY_BOSS_KEY) || 'null');
           if (!boss || !boss.active) return showToast('Munculkan Boss terlebih dahulu.', '⚠️');
           boss.manualStrikeNonce = String(Date.now());
           localStorage.setItem(DAILY_BOSS_KEY, JSON.stringify(boss));
           showToast('Serangan acak Boss (-1 poin) dipicu ke TV!', '☄️');
-        } catch (_) {}
+        } catch (_) {
+          showToast('Gagal memicu serangan Boss.', '⚠️');
+        }
       });
 
-      document.getElementById('btnClearBoss').addEventListener('click', () => {
-        localStorage.removeItem(DAILY_BOSS_KEY);
+      $('btnClearBoss').addEventListener('click', () => {
+        try { localStorage.removeItem(DAILY_BOSS_KEY); } catch (_) {}
         refreshBossStatusText();
         showToast('Boss Hari Ini ditutup.');
       });
 
-      document.getElementById('btnStartTimer').addEventListener('click', () => {
-        const sec = Math.max(10, Number(document.getElementById('timerSecondsInput').value) || 60);
+      $('btnStartTimer').addEventListener('click', () => {
+        const sec = Math.max(10, Math.min(3600, Number($('timerSecondsInput').value) || 60));
         const now = Date.now();
-        localStorage.setItem(BOSS_TIMER_KEY, JSON.stringify({
-          id: `timer_${now}`,
-          active: true,
-          durationSec: sec,
-          endTs: now + sec * 1000,
-          triggeredUltimate: false
-        }));
-        showToast(`Timer Ultimate (${sec} detik) dimulai di TV!`, '⏳');
+        try {
+          localStorage.setItem(BOSS_TIMER_KEY, JSON.stringify({
+            id: `timer_${now}`,
+            active: true,
+            durationSec: sec,
+            endTs: now + sec * 1000,
+            triggeredUltimate: false
+          }));
+          showToast(`Timer Ultimate (${sec} detik) dimulai di TV!`, '⏳');
+        } catch (_) {
+          showToast('Penyimpanan browser tidak tersedia.', '⚠️');
+        }
       });
 
-      document.getElementById('btnStopTimer').addEventListener('click', () => {
-        localStorage.removeItem(BOSS_TIMER_KEY);
+      $('btnStopTimer').addEventListener('click', () => {
+        try { localStorage.removeItem(BOSS_TIMER_KEY); } catch (_) {}
         showToast('Timer dihentikan dengan aman.', '🛡️');
       });
+
+      // Muat data siswa di latar belakang setelah seluruh tombol siap
+      loadData();
     });
   </script>
 </body>
